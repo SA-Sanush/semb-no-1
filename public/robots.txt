@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sa-sanush.github.io/semb-no-1/sitemap.xml

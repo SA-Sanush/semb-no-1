@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/*
+ * SEMB (Semb No. 1) — Design Tokens
+ * Derived from Fibonacci HSB seed H = 156° (converted to Hex / CSS hsl()).
+ * Soft hue-tinted light (#F9FBFA) and soft-dark (#121815) avoid pure glare.
+ */
+
+:root,
+[data-theme="light"] {
+  --canvas: #F9FBFA;
+  --surface: #EAF0ED;
+  --surface-hover: #DFE8E3;
+  --border: #C8D3CD;
+  --border-strong: #6E7E75;
+  --ink-primary: #141D18;
+  --ink-secondary: #43514A;
+  --ink-muted: #55655C;
+  --action-upi: #0F5A3C;
+  --action-hover: #0B442D;
+  --action-ink: #F9FBFA;
+  --action-tint: #E2EFE8;
+  --brass-mark: #8F6F35;
+  --semantic-warn: #8A4B08;
+  --warn-tint: #FBF3E8;
+  --semantic-err: #9E2A2B;
+  --err-tint: #FAEDED;
+  --cta-shadow: 0 6px 18px -6px rgba(15, 90, 60, 0.34);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #121815;
+  --surface: #1B2420;
+  --surface-hover: #24302A;
+  --border: #2F3E37;
+  --border-strong: #6D8076;
+  --ink-primary: #EBF1EE;
+  --ink-secondary: #B6C4BC;
+  --ink-muted: #8FA197;
+  --action-upi: #63C99F;
+  --action-hover: #4EB88E;
+  --action-ink: #0E1C15;
+  --action-tint: #192E24;
+  --brass-mark: #C5A263;
+  --semantic-warn: #E5A862;
+  --warn-tint: #2A2218;
+  --semantic-err: #EC8C8D;
+  --err-tint: #2B1C1D;
+  --cta-shadow: 0 6px 18px -6px rgba(99, 201, 159, 0.22);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-action-upi: var(--action-upi);
+  --color-action-hover: var(--action-hover);
+  --color-action-ink: var(--action-ink);
+  --color-action-tint: var(--action-tint);
+  --color-brass-mark: var(--brass-mark);
+  --color-semantic-warn: var(--semantic-warn);
+  --color-warn-tint: var(--warn-tint);
+  --color-semantic-err: var(--semantic-err);
+  --color-err-tint: var(--err-tint);
+
+  --font-sans: "IBM Plex Sans", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-ledger: 0px;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    hanging-punctuation: first;
+  }
+
+  body {
+    min-height: 100svh;
+    background-color: var(--canvas);
+    color: var(--ink-primary);
+    overflow-x: clip;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action-upi);
+    outline-offset: 2px;
+  }
+
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  p,
+  li,
+  dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+.num-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.num-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.cta-primary {
+  background-color: var(--action-upi);
+  color: var(--action-ink);
+  box-shadow: var(--cta-shadow);
+  border-radius: 8px;
+  min-height: 48px;
+  white-space: nowrap;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.cta-primary:hover {
+  background-color: var(--action-hover);
+}
+
+.cta-primary:active {
+  transform: scale(0.99);
+}
+
+.nav-active-pill {
+  padding-inline: 10px;
+  margin-inline: -10px;
+  padding-block: 4px;
+  border-radius: 4px;
+  background-color: var(--action-tint);
+  color: var(--action-upi);
+}
+
+/* Circular View Transitions dark-mode wipe (Reel 9 #1) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2147483646;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+/* Pointer-gated hover utilities (Reel 8 #5 & Reel 10 #1, #8, #19) */
+.learn-more-arrow {
+  transition: transform 180ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .learn-more-link:hover .learn-more-arrow {
+    transform: translateX(3px);
+  }
+}
+
+/* Ensure crisp horizontal scroll immunity on narrow devices */
+@media (max-width: 640px) {
+  .mobile-hero-frame {
+    aspect-ratio: 4 / 5;
+  }
+}
+

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+blender/renders/
+blender/previews/
+blender/__pycache__/
+*.pyc
+*.blend1
+.env
+.env.*
+*.zip
+*.tsbuildinfo

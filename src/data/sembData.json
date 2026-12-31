@@ -1,0 +1,84 @@
+{
+  "brand": {
+    "name": "SEMB",
+    "product": "Semb No. 1 Brass Brewer",
+    "skuPrefix": "SMB-01",
+    "conceptNote": "Fictional hardware concept built by S A Sanush, Thiruvananthapuram. No orders placed or payments processed.",
+    "demoAddress": "Demo Studio, Thirumala, Thiruvananthapuram, Kerala 695012",
+    "demoEmail": "demo@sembhardware.example",
+    "demoPhone": "+91 00000 00000",
+    "grievanceOfficer": {
+      "name": "Demo Grievance Desk",
+      "email": "grievance@sembhardware.example",
+      "responseHours": 48,
+      "reference": "IT Rules, 2021 (Demo Placeholder)"
+    }
+  },
+  "variants": [
+    {
+      "id": "200ml",
+      "label": "200 ml",
+      "mrp": 2490,
+      "upiDiscount": 100,
+      "codFee": 49,
+      "weightGrams": 540,
+      "cups": "2–3 decoction cups"
+    },
+    {
+      "id": "350ml",
+      "label": "350 ml",
+      "mrp": 3190,
+      "upiDiscount": 100,
+      "codFee": 49,
+      "weightGrams": 720,
+      "cups": "4–5 decoction cups"
+    }
+  ],
+  "pincodes": {
+    "695001": {
+      "city": "Thiruvananthapuram",
+      "state": "Kerala",
+      "etaDays": "3–4 days",
+      "cod": true
+    },
+    "560001": {
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "etaDays": "2–3 days",
+      "cod": true
+    },
+    "400001": {
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "etaDays": "3–4 days",
+      "cod": true
+    },
+    "110001": {
+      "city": "New Delhi",
+      "state": "Delhi",
+      "etaDays": "4–5 days",
+      "cod": true
+    },
+    "600001": {
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "etaDays": "2–3 days",
+      "cod": true
+    }
+  },
+  "simulatorDefaults": {
+    "orders": 100,
+    "price": 2490,
+    "cogs": 920,
+    "fwdShip": 95,
+    "revShip": 85,
+    "codRemittanceFee": 45,
+    "waVerifyCost": 2,
+    "blendedPrepaidPgRate": 0.005,
+    "codFeeCharged": 49,
+    "prepaidCancelRate": 0.02,
+    "prepaidShare": 0.70,
+    "codRtoRate": 0.16,
+    "upiDiscount": 100
+  }
+}

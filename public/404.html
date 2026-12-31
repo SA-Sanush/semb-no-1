@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting — SEMB</title>
+    <script>
+      // GitHub Pages SPA redirect restricted strictly to same-origin /semb-no-1/ paths.
+      (function () {
+        var base = '/semb-no-1/';
+        var path = window.location.pathname || base;
+        if (path.indexOf(base) !== 0 || path.indexOf('//') !== -1) {
+          window.location.replace(base);
+          return;
+        }
+        var target = path + (window.location.search || '') + (window.location.hash || '');
+        window.location.replace(base + '?p=' + encodeURIComponent(target));
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href="/semb-no-1/">SEMB</a>...</p>
+  </body>
+</html>

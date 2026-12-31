@@ -1,0 +1,232 @@
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { Header } from './components/Header';
+import { CookieBanner } from './components/CookieBanner';
+import { ToastStack, type ToastItem, type ToastTone } from './components/ToastStack';
+import { ThemeProvider } from './lib/theme';
+import { HomePage } from './pages/HomePage';
+import { injectJsonLd } from './lib/schema';
+import type { CartItem, PaymentMethod, VariantId } from './lib/pricing';
+
+// Code-split legal routes + drawers/modals so the Hero route stays lean.
+const CheckoutDrawer = lazy(() =>
+  import('./components/CheckoutDrawer').then((m) => ({ default: m.CheckoutDrawer })),
+);
+const UxNotesModal = lazy(() =>
+  import('./components/UxNotesModal').then((m) => ({ default: m.UxNotesModal })),
+);
+
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })),
+);
+const PricingPage = lazy(() =>
+  import('./pages/PricingPage').then((m) => ({ default: m.PricingPage })),
+);
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
+);
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })),
+);
+const RefundPage = lazy(() =>
+  import('./pages/RefundPage').then((m) => ({ default: m.RefundPage })),
+);
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto w-full max-w-[760px] px-5 py-16 text-sm text-ink-muted">
+      Loading page...
+    </div>
+  );
+}
+
+function AppShell() {
+  const location = useLocation();
+  const [selectedVariant, setSelectedVariant] = useState<VariantId>('200ml');
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [uxNotesOpen, setUxNotesOpen] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastCounter = useRef(0);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    injectJsonLd(location.pathname);
+  }, [location.pathname]);
+
+  const pushToast = useCallback((message: string, tone: ToastTone = 'info') => {
+    toastCounter.current += 1;
+    const id = `toast-${toastCounter.current}`;
+    setToasts((prev) => [...prev, { id, message, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3400);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const addToCart = useCallback(
+    (variantId: VariantId) => {
+      setCartItems((prev) => {
+        const existing = prev.find((item) => item.variantId === variantId);
+        if (existing) {
+          return prev.map((item) =>
+            item.variantId === variantId
+              ? { ...item, qty: Math.min(10, item.qty + 1) }
+              : item,
+          );
+        }
+        return [...prev, { variantId, qty: 1 }];
+      });
+      pushToast(`Added Semb No. 1 (${variantId}) to cart`, 'success');
+    },
+    [pushToast],
+  );
+
+  const updateQty = useCallback((variantId: VariantId, nextQty: number) => {
+    if (nextQty < 1 || nextQty > 10) return;
+    setCartItems((prev) =>
+      prev.map((item) => (item.variantId === variantId ? { ...item, qty: nextQty } : item)),
+    );
+  }, []);
+
+  const removeItem = useCallback(
+    (variantId: VariantId) => {
+      setCartItems((prev) => prev.filter((item) => item.variantId !== variantId));
+      pushToast(`Removed ${variantId} from cart`, 'info');
+    },
+    [pushToast],
+  );
+
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+  }, []);
+
+  const openDrawer = (method?: PaymentMethod) => {
+    lastTriggerRef.current = document.activeElement as HTMLElement | null;
+    if (method) setPaymentMethod(method);
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = useCallback(() => {
+    setDrawerOpen(false);
+    window.setTimeout(() => {
+      lastTriggerRef.current?.focus();
+    }, 20);
+  }, []);
+
+  const openUxNotes = () => {
+    lastTriggerRef.current = document.activeElement as HTMLElement | null;
+    setUxNotesOpen(true);
+  };
+
+  const closeUxNotes = useCallback(() => {
+    setUxNotesOpen(false);
+    window.setTimeout(() => {
+      lastTriggerRef.current?.focus();
+    }, 20);
+  }, []);
+
+  const handleBuyUpi = () => {
+    addToCart(selectedVariant);
+    openDrawer('upi');
+  };
+
+  const handleBuyCod = () => {
+    addToCart(selectedVariant);
+    openDrawer('cod');
+  };
+
+  const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+
+  return (
+    <div className="flex min-h-[100svh] flex-col bg-canvas text-ink-primary">
+      <Header
+        cartCount={cartCount}
+        onOpenCart={() => openDrawer()}
+        onOpenUxNotes={openUxNotes}
+      />
+
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={location.pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1"
+        >
+          <Suspense fallback={<RouteFallback />}>
+            <Routes location={location}>
+              <Route
+                path="/"
+                element={
+                  <HomePage
+                    selectedVariant={selectedVariant}
+                    onSelectVariant={setSelectedVariant}
+                    onBuyUpi={handleBuyUpi}
+                    onBuyCod={handleBuyCod}
+                    onOpenUxNotes={openUxNotes}
+                  />
+                }
+              />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/refund" element={<RefundPage />} />
+            </Routes>
+          </Suspense>
+        </motion.main>
+      </AnimatePresence>
+
+      <Suspense fallback={null}>
+        {drawerOpen && (
+          <CheckoutDrawer
+            open={drawerOpen}
+            items={cartItems}
+            paymentMethod={paymentMethod}
+            onChangePaymentMethod={setPaymentMethod}
+            onAddItem={addToCart}
+            onUpdateQty={updateQty}
+            onRemoveItem={removeItem}
+            onClearCart={clearCart}
+            onClose={closeDrawer}
+            onNotify={pushToast}
+          />
+        )}
+      </Suspense>
+
+      <Suspense fallback={null}>
+        {uxNotesOpen && (
+          <UxNotesModal open={uxNotesOpen} onClose={closeUxNotes} />
+        )}
+      </Suspense>
+
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
+      <CookieBanner />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
+          <AppShell />
+        </BrowserRouter>
+      </ThemeProvider>
+    </MotionConfig>
+  );
+}
+
+export default App;

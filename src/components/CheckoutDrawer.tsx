@@ -1,0 +1,1174 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  Copy,
+  CreditCard,
+  Download,
+  MessageSquare,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  CheckoutDeliverySchema,
+  formatINR,
+  getVariant,
+  lookupPincode,
+  calculateOrderSummary,
+  type CartItem,
+  type PaymentMethod,
+  type VariantId,
+} from '../lib/pricing';
+import type { ToastTone } from './ToastStack';
+
+/**
+ * Security note (backend contract):
+ * A live deployment MUST recompute item totals, discounts, and COD fees on the server
+ * and verify Razorpay webhook signatures using HMAC-SHA256 over the raw request body.
+ */
+
+interface CheckoutDrawerProps {
+  open: boolean;
+  items: CartItem[];
+  paymentMethod: PaymentMethod;
+  onChangePaymentMethod: (method: PaymentMethod) => void;
+  onAddItem: (variantId: VariantId) => void;
+  onUpdateQty: (variantId: VariantId, nextQty: number) => void;
+  onRemoveItem: (variantId: VariantId) => void;
+  onClearCart: () => void;
+  onClose: () => void;
+  onNotify: (message: string, tone?: ToastTone) => void;
+}
+
+type CheckoutStep = 1 | 2 | 3;
+type UpiApp = 'GPay' | 'PhonePe' | 'Paytm' | 'Other';
+type ConfirmedKind = 'upi' | 'cod-gate' | 'cod-confirmed' | 'card' | 'verifying';
+
+interface FieldErrors {
+  fullName?: string;
+  phone?: string;
+  pincode?: string;
+  address?: string;
+  upiId?: string;
+  consent?: string;
+}
+
+const STEP_LABELS: Record<CheckoutStep, string> = {
+  1: 'Delivery',
+  2: 'Payment',
+  3: 'Confirmed',
+};
+
+const UPI_ID_REGEX = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/;
+
+function ClearableInput({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  error,
+  shakeKey,
+  prefix,
+  inputMode,
+  maxLength,
+  autoComplete,
+  helperText,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+  error?: string;
+  shakeKey: number;
+  prefix?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  maxLength?: number;
+  autoComplete?: string;
+  helperText?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-medium text-ink-primary">
+        {label}
+      </label>
+      <motion.div
+        key={`${id}-${shakeKey}`}
+        animate={error && shakeKey > 0 ? { x: [0, -6, 5, -3, 1, 0] } : { x: 0 }}
+        transition={{ duration: 0.3, ease: 'easeOut' }}
+        className="relative mt-1.5 flex items-center"
+      >
+        {prefix && (
+          <span className="pointer-events-none absolute left-3 text-sm text-ink-muted">
+            {prefix}
+          </span>
+        )}
+        <input
+          id={id}
+          type="text"
+          inputMode={inputMode}
+          maxLength={maxLength}
+          autoComplete={autoComplete}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={`h-11 w-full rounded-[4px] border bg-canvas pr-12 text-sm text-ink-primary placeholder:text-ink-muted ${
+            prefix ? 'pl-11 num-code' : 'pl-3'
+          } ${error ? 'border-semantic-err' : 'border-border-strong'}`}
+        />
+        <AnimatePresence>
+          {value.length > 0 && (
+            <motion.button
+              type="button"
+              onClick={() => onChange('')}
+              aria-label={`Clear ${label}`}
+              initial={{ opacity: 0, filter: 'blur(2px)' }}
+              animate={{ opacity: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, filter: 'blur(3px)' }}
+              transition={{ duration: 0.14 }}
+              className="absolute right-0 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </motion.div>
+      {helperText && !error && (
+        <p className="mt-1 text-xs text-ink-muted">{helperText}</p>
+      )}
+      {error && (
+        <p className="mt-1 flex items-center gap-1 text-xs font-medium text-semantic-err">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function SvgCheckmark() {
+  return (
+    <motion.svg
+      viewBox="0 0 56 56"
+      className="h-14 w-14 text-action-upi"
+      initial={{ filter: 'blur(6px)', opacity: 0.4 }}
+      animate={{ filter: 'blur(0px)', opacity: 1 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      aria-hidden="true"
+    >
+      <motion.circle
+        cx="28"
+        cy="28"
+        r="24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      />
+      <motion.path
+        d="M17 29l7 7 15-16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 0.32, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      />
+    </motion.svg>
+  );
+}
+
+export function CheckoutDrawer({
+  open,
+  items,
+  paymentMethod,
+  onChangePaymentMethod,
+  onAddItem,
+  onUpdateQty,
+  onRemoveItem,
+  onClearCart,
+  onClose,
+  onNotify,
+}: CheckoutDrawerProps) {
+  const [step, setStep] = useState<CheckoutStep>(1);
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [cityState, setCityState] = useState('');
+  const [address, setAddress] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [upiApp, setUpiApp] = useState<UpiApp>('GPay');
+  const [otherDropdownOpen, setOtherDropdownOpen] = useState(false);
+  const [upiId, setUpiId] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [shakeKey, setShakeKey] = useState(0);
+  const [confirmedKind, setConfirmedKind] = useState<ConfirmedKind>('upi');
+  const [orderId, setOrderId] = useState('SMB-2604');
+  const [copiedSummary, setCopiedSummary] = useState(false);
+  const verifyTimerRef = useRef<number | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  const summary = useMemo(
+    () => calculateOrderSummary(items, paymentMethod),
+    [items, paymentMethod],
+  );
+
+  // Body scroll lock & Escape handler
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleCloseDrawer();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    return () => {
+      if (verifyTimerRef.current !== null) {
+        window.clearTimeout(verifyTimerRef.current);
+      }
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Auto-reset completed Step 3 order when drawer closes so reopening starts fresh.
+  const handleCloseDrawer = () => {
+    if (
+      step === 3 &&
+      (confirmedKind === 'upi' ||
+        confirmedKind === 'cod-confirmed' ||
+        confirmedKind === 'card')
+    ) {
+      onClearCart();
+      setStep(1);
+      setConfirmedKind('upi');
+      setConsent(false);
+      setErrors({});
+    }
+    onClose();
+  };
+
+  // Clear stale UPI ID error whenever user switches back from Other UPI ID.
+  useEffect(() => {
+    if (upiApp !== 'Other' && errors.upiId) {
+      setErrors((e) => ({ ...e, upiId: undefined }));
+    }
+  }, [upiApp, errors.upiId]);
+
+  // Auto-fill city/state when a valid 6-digit Indian pincode is typed
+  useEffect(() => {
+    if (pincode.length !== 6) {
+      setCityState('');
+      return;
+    }
+    const res = lookupPincode(pincode);
+    if ('error' in res) {
+      setCityState('');
+    } else {
+      setCityState(`${res.city}, ${res.state}`);
+    }
+  }, [pincode]);
+
+  // Reset confirmation if user empties cart
+  useEffect(() => {
+    if (items.length === 0 && step !== 1) {
+      setStep(1);
+    }
+  }, [items.length, step]);
+
+  // Optimistic stepper with documented error-rollback helper (low-stakes qty only)
+  const handleOptimisticQty = (variantId: VariantId, prevQty: number, nextQty: number) => {
+    if (nextQty < 1 || nextQty > 10) return;
+    try {
+      onUpdateQty(variantId, nextQty);
+    } catch {
+      onUpdateQty(variantId, prevQty);
+      onNotify('Could not update quantity. Reverted to previous count.', 'error');
+    }
+  };
+
+  const validateStep1 = (): boolean => {
+    const partial = CheckoutDeliverySchema.safeParse({
+      fullName,
+      phone,
+      pincode,
+      address,
+      landmark,
+      consentAccepted: true, // Checked in Step 2
+    });
+
+    if (partial.success) {
+      setErrors({});
+      return true;
+    }
+
+    const nextErrs: FieldErrors = {};
+    for (const issue of partial.error.issues) {
+      const key = issue.path[0] as keyof FieldErrors;
+      if (key && key !== 'consent') {
+        nextErrs[key] = issue.message;
+      }
+    }
+    setErrors(nextErrs);
+    setShakeKey((k) => k + 1);
+    return false;
+  };
+
+  const handleContinueToPayment = () => {
+    if (validateStep1()) {
+      setStep(2);
+    }
+  };
+
+  const runUpiVerification = () => {
+    setOrderId('SMB-2604');
+    setConfirmedKind('verifying');
+    setStep(3);
+    if (verifyTimerRef.current !== null) {
+      window.clearTimeout(verifyTimerRef.current);
+    }
+    // Non-optimistic verification pause (~1.1s) before showing success draw
+    verifyTimerRef.current = window.setTimeout(() => {
+      setConfirmedKind('upi');
+    }, 1100);
+  };
+
+  const handlePlaceOrder = () => {
+    const nextErrs: FieldErrors = {};
+    if (paymentMethod === 'upi' && upiApp === 'Other' && !UPI_ID_REGEX.test(upiId.trim())) {
+      nextErrs.upiId = 'Enter a valid UPI ID, like name@bank.';
+    }
+    if (!consent) {
+      nextErrs.consent = 'Confirm consent before proceeding with this concept order.';
+    }
+
+    if (Object.keys(nextErrs).length > 0) {
+      setErrors(nextErrs);
+      setShakeKey((k) => k + 1);
+      return;
+    }
+
+    setErrors({});
+
+    if (paymentMethod === 'upi') {
+      runUpiVerification();
+    } else if (paymentMethod === 'cod') {
+      setConfirmedKind('cod-gate');
+      setStep(3);
+    } else {
+      setOrderId('SMB-2604-CRD');
+      setConfirmedKind('card');
+      setStep(3);
+    }
+  };
+
+  const handleSwitchCodToUpi = () => {
+    onChangePaymentMethod('upi');
+    onNotify('Switched to UPI — ₹100 saved', 'success');
+    runUpiVerification();
+  };
+
+  const buildOrderSummaryText = () => {
+    return [
+      'SEMB — Order Summary (DEMO CONCEPT)',
+      `Order ID: ${confirmedKind === 'cod-gate' ? 'Pending WhatsApp Confirmation' : orderId}`,
+      `Payment Method: ${paymentMethod.toUpperCase()}`,
+      `Name: ${fullName || 'Demo Buyer'}`,
+      `Phone: +91 ${phone}`,
+      `Address: ${address}${landmark ? `, Landmark: ${landmark}` : ''}, ${pincode}${cityState ? ` (${cityState})` : ''}`,
+      'Items: ' + items.map((it) => `${getVariant(it.variantId).label} x ${it.qty}`).join(', '),
+      `Total Payable: ${formatINR(summary.totalPayable)}`,
+      'Note: Concept demo only. No payment collected.',
+    ].join('\n');
+  };
+
+  const handleCopySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(buildOrderSummaryText());
+      setCopiedSummary(true);
+      onNotify('Order summary copied', 'success');
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      onNotify('Could not copy summary. Please copy it manually.', 'error');
+    }
+  };
+
+  const handleDownloadReceipt = () => {
+    const lines = [
+      'SEMB — DEMO CONCEPT RECEIPT (NO PAYMENT PROCESSED)',
+      `Order ID: ${orderId}`,
+      `Payment Method: ${paymentMethod.toUpperCase()}`,
+      `Name: ${fullName || 'Demo Buyer'}`,
+      `Phone: +91 ${phone}`,
+      `Address: ${address}${landmark ? `, Landmark: ${landmark}` : ''}`,
+      `Pincode: ${pincode}${cityState ? ` (${cityState})` : ''}`,
+      '---',
+      ...items.map((item) => {
+        const v = getVariant(item.variantId);
+        return `${v.label} x ${item.qty} = ${formatINR(v.mrp * item.qty)}`;
+      }),
+      `Discount: -${formatINR(summary.discount)}`,
+      `Handling Fee: ${formatINR(summary.handlingFee)}`,
+      `Shipping: Free`,
+      `Total Payable: ${formatINR(summary.totalPayable)}`,
+      '---',
+      'Fictional concept demo by S A Sanush. Zero charges collected.',
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${orderId.toLowerCase()}-demo-receipt.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    onNotify('Demo receipt downloaded', 'info');
+  };
+
+  const progressPct =
+    step === 1
+      ? 33
+      : step === 2
+        ? 66
+        : confirmedKind === 'cod-gate'
+          ? 85
+          : confirmedKind === 'verifying'
+            ? 90
+            : 100;
+
+  const stepLabel =
+    step === 3 && confirmedKind === 'cod-gate'
+      ? 'Verify COD'
+      : step === 3 && confirmedKind === 'verifying'
+        ? 'Verifying UPI'
+        : STEP_LABELS[step];
+
+  const upiOrderSummary = useMemo(
+    () => calculateOrderSummary(items, 'upi'),
+    [items],
+  );
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-drawer-title"
+        >
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={handleCloseDrawer}
+            className="absolute inset-0 bg-ink-primary/45 backdrop-blur-[2px]"
+          />
+
+          {/* Slide-over panel (440px desktop / full-width mobile) */}
+          <motion.div
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex h-full w-full max-w-[440px] flex-col border-l border-border-strong bg-canvas text-ink-primary"
+          >
+            {/* Header + Goal-Gradient bar */}
+            <div className="border-b border-border px-5 py-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 id="checkout-drawer-title" className="text-lg font-semibold text-ink-primary">
+                    {items.length === 0 ? 'Your cart' : 'Checkout'}
+                  </h2>
+                  {items.length > 0 && (
+                    <p className="text-xs text-ink-muted">
+                      Step {step} of 3 — {stepLabel}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCloseDrawer}
+                  aria-label="Close checkout drawer"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {items.length > 0 && (
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[4px] bg-surface">
+                  <motion.div
+                    className="h-full bg-action-upi"
+                    initial={false}
+                    animate={{ width: `${progressPct}%` }}
+                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              {items.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface text-ink-secondary">
+                    <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-semibold text-ink-primary">
+                    Your cart is empty
+                  </h3>
+                  <p className="mt-1 max-w-[260px] text-sm text-ink-secondary">
+                    Pick a brewer size to preview the transparent UPI-first checkout flow.
+                  </p>
+                  <div className="mt-6 flex w-full flex-col gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onAddItem('200ml')}
+                      className="cta-primary w-full px-4 text-sm font-medium"
+                    >
+                      Add 200 ml — ₹2,390 UPI
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddItem('350ml')}
+                      className="h-12 w-full rounded-[8px] border border-border-strong bg-surface px-4 text-sm font-medium text-ink-primary hover:bg-surface-hover"
+                    >
+                      Add 350 ml — ₹3,090 UPI
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Line items shown in Steps 1 & 2 */}
+                  {step !== 3 && (
+                    <div className="mb-6">
+                      <AnimatePresence initial={false}>
+                        {items.map((item) => {
+                          const v = getVariant(item.variantId);
+                          return (
+                            <motion.div
+                              key={item.variantId}
+                              layout
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                              transition={{ duration: 0.2 }}
+                              drag="x"
+                              dragConstraints={{ left: -96, right: 0 }}
+                              dragElastic={0.1}
+                              onDragEnd={(_, info) => {
+                                if (info.offset.x < -76) {
+                                  onRemoveItem(item.variantId);
+                                }
+                              }}
+                              className="flex items-center justify-between gap-3 border-b border-border py-3"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-ink-primary">
+                                  Semb No. 1 ({v.label})
+                                </p>
+                                <p className="num-price text-xs text-ink-muted">
+                                  {formatINR(v.mrp)} MRP each
+                                </p>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <div className="inline-flex items-center rounded-[4px] border border-border-strong bg-surface">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOptimisticQty(item.variantId, item.qty, item.qty - 1)
+                                    }
+                                    disabled={item.qty <= 1}
+                                    aria-label={`Decrease quantity for ${v.label}`}
+                                    className="inline-flex h-11 w-11 items-center justify-center text-ink-primary disabled:opacity-40"
+                                  >
+                                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                  <span className="num-price min-w-[24px] text-center text-sm font-medium">
+                                    {item.qty}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleOptimisticQty(item.variantId, item.qty, item.qty + 1)
+                                    }
+                                    disabled={item.qty >= 10}
+                                    aria-label={`Increase quantity for ${v.label}`}
+                                    className="inline-flex h-11 w-11 items-center justify-center text-ink-primary disabled:opacity-40"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                                  </button>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => onRemoveItem(item.variantId)}
+                                  aria-label={`Remove ${v.label} from cart`}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted hover:bg-err-tint hover:text-semantic-err"
+                                >
+                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                            </motion.div>
+                          );
+                        })}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
+                  {/* Step 1: Delivery (DPDP minimized) */}
+                  {step === 1 && (
+                    <div className="space-y-4">
+                      <ClearableInput
+                        id="ck-name"
+                        label="Full Name"
+                        value={fullName}
+                        onChange={(val) => {
+                          setFullName(val);
+                          if (errors.fullName) setErrors((e) => ({ ...e, fullName: undefined }));
+                        }}
+                        placeholder="e.g. Ananya Nair"
+                        autoComplete="name"
+                        error={errors.fullName}
+                        shakeKey={shakeKey}
+                      />
+
+                      <ClearableInput
+                        id="ck-phone"
+                        label="Mobile Number"
+                        prefix="+91"
+                        inputMode="numeric"
+                        maxLength={10}
+                        autoComplete="tel-national"
+                        value={phone}
+                        onChange={(val) => {
+                          const digits = val.replace(/\D/g, '').slice(0, 10);
+                          setPhone(digits);
+                          if (errors.phone) setErrors((e) => ({ ...e, phone: undefined }));
+                        }}
+                        placeholder="9876543210"
+                        error={errors.phone}
+                        shakeKey={shakeKey}
+                      />
+
+                      <ClearableInput
+                        id="ck-pincode"
+                        label="Pincode"
+                        inputMode="numeric"
+                        maxLength={6}
+                        autoComplete="postal-code"
+                        value={pincode}
+                        onChange={(val) => {
+                          const digits = val.replace(/\D/g, '').slice(0, 6);
+                          setPincode(digits);
+                          if (errors.pincode) setErrors((e) => ({ ...e, pincode: undefined }));
+                        }}
+                        placeholder="e.g. 560001"
+                        helperText={cityState ? `Detected: ${cityState}` : undefined}
+                        error={errors.pincode}
+                        shakeKey={shakeKey}
+                      />
+
+                      <ClearableInput
+                        id="ck-address"
+                        label="Flat / Street"
+                        autoComplete="street-address"
+                        value={address}
+                        onChange={(val) => {
+                          setAddress(val);
+                          if (errors.address) setErrors((e) => ({ ...e, address: undefined }));
+                        }}
+                        placeholder="House no., apartment, street name"
+                        error={errors.address}
+                        shakeKey={shakeKey}
+                      />
+
+                      <ClearableInput
+                        id="ck-landmark"
+                        label="Landmark (optional)"
+                        value={landmark}
+                        onChange={setLandmark}
+                        placeholder="Near temple, metro gate, or bakery"
+                        helperText="Helps prevent failed doorstep delivery."
+                        shakeKey={shakeKey}
+                      />
+                    </div>
+                  )}
+
+                  {/* Step 2: Payment (UPI-first) */}
+                  {step === 2 && (
+                    <div className="space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="text-xs font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary"
+                      >
+                        Edit delivery address
+                      </button>
+
+                      {/* Option A: UPI pre-selected */}
+                      <div
+                        className={`rounded-[8px] border p-4 transition-colors ${
+                          paymentMethod === 'upi'
+                            ? 'border-action-upi bg-action-tint'
+                            : 'border-border bg-canvas'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onChangePaymentMethod('upi')}
+                          className="flex w-full items-start justify-between gap-3 text-left"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-ink-primary">
+                              Pay via UPI
+                            </p>
+                            <p className="mt-0.5 text-xs text-action-upi font-medium">
+                              Save {formatINR(summary.itemCount * 100)} instantly, 24h dispatch
+                            </p>
+                          </div>
+                          <span className="num-price text-sm font-semibold text-ink-primary">
+                            {formatINR(
+                              calculateOrderSummary(items, 'upi').totalPayable,
+                            )}
+                          </span>
+                        </button>
+
+                        {paymentMethod === 'upi' && (
+                          <div className="mt-3 border-t border-border/70 pt-3">
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {(['GPay', 'PhonePe', 'Paytm'] as const).map((app) => (
+                                <button
+                                  key={app}
+                                  type="button"
+                                  onClick={() => {
+                                    setUpiApp(app);
+                                    setOtherDropdownOpen(false);
+                                    setErrors((e) => ({ ...e, upiId: undefined }));
+                                  }}
+                                  className={`h-9 rounded-[4px] border text-xs font-medium ${
+                                    upiApp === app
+                                      ? 'border-action-upi bg-canvas text-action-upi'
+                                      : 'border-border bg-canvas text-ink-secondary hover:text-ink-primary'
+                                  }`}
+                                >
+                                  {app}
+                                </button>
+                              ))}
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUpiApp('Other');
+                                setOtherDropdownOpen((v) => !v);
+                              }}
+                              className="mt-2 inline-flex h-9 w-full items-center justify-between rounded-[4px] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-primary"
+                            >
+                              <span>Other UPI ID</span>
+                              <ChevronDown
+                                className={`h-3.5 w-3.5 transition-transform ${
+                                  otherDropdownOpen || upiApp === 'Other' ? 'rotate-180' : ''
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </button>
+
+                            <AnimatePresence>
+                              {(otherDropdownOpen || upiApp === 'Other') && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  transition={{ duration: 0.18 }}
+                                  className="overflow-hidden"
+                                >
+                                  <div className="pt-2.5">
+                                    <ClearableInput
+                                      id="ck-upi-id"
+                                      label="UPI handle"
+                                      value={upiId}
+                                      onChange={(val) => {
+                                        setUpiId(val);
+                                        if (errors.upiId)
+                                          setErrors((e) => ({ ...e, upiId: undefined }));
+                                      }}
+                                      placeholder="name@bank"
+                                      error={errors.upiId}
+                                      shakeKey={shakeKey}
+                                    />
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Option B: Cash on Delivery */}
+                      <div
+                        className={`rounded-[8px] border p-4 transition-colors ${
+                          paymentMethod === 'cod'
+                            ? 'border-border-strong bg-surface'
+                            : 'border-border bg-canvas'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onChangePaymentMethod('cod')}
+                          className="flex w-full items-start justify-between gap-3 text-left"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-ink-primary">
+                              Cash on Delivery
+                            </p>
+                            <p className="mt-0.5 text-xs text-ink-secondary">
+                              Includes ₹49 handling fee shown upfront
+                            </p>
+                          </div>
+                          <span className="num-price text-sm font-semibold text-ink-primary">
+                            {formatINR(
+                              calculateOrderSummary(items, 'cod').totalPayable,
+                            )}
+                          </span>
+                        </button>
+                        <p className="mt-2.5 flex items-start gap-1.5 rounded-[4px] bg-warn-tint px-2.5 py-2 text-xs font-medium text-semantic-warn">
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Confirmed via 1-tap WhatsApp message before dispatch.</span>
+                        </p>
+                      </div>
+
+                      {/* Option C: Cards & Netbanking */}
+                      <div
+                        className={`rounded-[8px] border p-4 transition-colors ${
+                          paymentMethod === 'card'
+                            ? 'border-border-strong bg-surface'
+                            : 'border-border bg-canvas'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onChangePaymentMethod('card')}
+                          className="flex w-full items-center justify-between gap-3 text-left"
+                        >
+                          <div className="flex items-center gap-2">
+                            <CreditCard className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                            <div>
+                              <p className="text-sm font-semibold text-ink-primary">
+                                Cards & Netbanking
+                              </p>
+                              <p className="text-xs text-ink-muted">Mock demo flow, zero hidden fees</p>
+                            </div>
+                          </div>
+                          <span className="num-price text-sm font-semibold text-ink-primary">
+                            {formatINR(
+                              calculateOrderSummary(items, 'card').totalPayable,
+                            )}
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Un-prechecked consent checkbox with SVG stroke draw */}
+                      <label className="mt-4 flex cursor-pointer items-start gap-2.5 pt-2 text-xs leading-relaxed text-ink-secondary">
+                        <span className="relative mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-canvas">
+                          <input
+                            type="checkbox"
+                            checked={consent}
+                            onChange={(e) => {
+                              setConsent(e.target.checked);
+                              if (errors.consent) setErrors((er) => ({ ...er, consent: undefined }));
+                            }}
+                            className="sr-only"
+                          />
+                          {consent && (
+                            <motion.svg
+                              viewBox="0 0 16 16"
+                              className="h-3.5 w-3.5 text-action-upi"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                            >
+                              <motion.path
+                                d="M3 8.5l3 3 7-7"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                initial={{ pathLength: 0 }}
+                                animate={{ pathLength: 1 }}
+                                transition={{ duration: 0.22 }}
+                              />
+                            </motion.svg>
+                          )}
+                        </span>
+                        <span>
+                          I agree to order status updates on WhatsApp and SMS (demo only).
+                        </span>
+                      </label>
+                      {errors.consent && (
+                        <p className="flex items-center gap-1 text-xs font-medium text-semantic-err">
+                          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>{errors.consent}</span>
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Step 3: Confirmation / COD WhatsApp Gate */}
+                  {step === 3 && (
+                    <div className="py-2">
+                      {confirmedKind === 'verifying' && (
+                        <div className="flex flex-col items-center py-12 text-center">
+                          <div className="h-14 w-14 rounded-full bg-surface" />
+                          <p className="mt-4 text-base font-medium text-ink-primary">
+                            Verifying UPI demo confirmation...
+                          </p>
+                          <p className="mt-1 text-xs text-ink-muted">
+                            Non-optimistic confirmation check (no funds charged).
+                          </p>
+                        </div>
+                      )}
+
+                      {confirmedKind === 'cod-gate' && (
+                        <div className="space-y-4">
+                          <div className="rounded-[8px] border border-border-strong bg-surface p-4">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
+                              <MessageSquare
+                                className="h-4 w-4 text-action-upi"
+                                aria-hidden="true"
+                              />
+                              <span>Simulated WhatsApp Verification</span>
+                            </div>
+                            <div className="mt-3 rounded-[8px] border border-border bg-canvas p-3 text-xs leading-relaxed text-ink-secondary">
+                              <p className="font-medium text-ink-primary">
+                                Confirm your Semb No. 1 COD order:
+                              </p>
+                              <p className="mt-1.5">Buyer: {fullName}</p>
+                              <p>
+                                Items:{' '}
+                                {items
+                                  .map((it) => `${getVariant(it.variantId).label} x ${it.qty}`)
+                                  .join(', ')}
+                              </p>
+                              <p className="break-words">
+                                Address: {address}
+                                {landmark ? `, ${landmark}` : ''}, {pincode}
+                              </p>
+                              <p className="num-price mt-1.5 font-semibold text-ink-primary">
+                                COD Total: {formatINR(calculateOrderSummary(items, 'cod').totalPayable)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div>
+                            <button
+                              type="button"
+                              onClick={handleSwitchCodToUpi}
+                              className="cta-primary w-full px-4 text-sm font-medium whitespace-nowrap"
+                            >
+                              Switch to UPI — {formatINR(upiOrderSummary.totalPayable)}
+                            </button>
+                            <p className="mt-1.5 text-center text-xs text-ink-secondary">
+                              Saves {formatINR(upiOrderSummary.discount)} off MRP and waives
+                              the ₹49 COD fee.
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOrderId('SMB-2604-COD');
+                              setConfirmedKind('cod-confirmed');
+                            }}
+                            className="h-11 w-full rounded-[8px] border border-border-strong bg-surface text-sm font-medium text-ink-primary hover:bg-surface-hover"
+                          >
+                            Confirm COD Order
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={handleCopySummary}
+                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
+                          >
+                            {copiedSummary ? (
+                              <Check className="h-4 w-4 text-action-upi" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                            )}
+                            <span>{copiedSummary ? 'Order summary copied' : 'Copy order summary'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setStep(1)}
+                            className="h-10 w-full text-sm font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary"
+                          >
+                            Edit Address
+                          </button>
+                        </div>
+                      )}
+
+                      {(confirmedKind === 'upi' ||
+                        confirmedKind === 'cod-confirmed' ||
+                        confirmedKind === 'card') && (
+                        <div className="flex flex-col items-center py-4 text-center">
+                          <SvgCheckmark />
+                          <h3 className="mt-4 text-xl font-semibold text-ink-primary">
+                            Order confirmed (DEMO)
+                          </h3>
+                          <p className="num-code mt-1 text-sm font-medium text-action-upi">
+                            {orderId}
+                          </p>
+                          <p className="mt-2 max-w-[300px] text-sm text-ink-secondary">
+                            Estimated dispatch within 24 hours. No payment was collected in this
+                            concept demo.
+                          </p>
+
+                          <div className="mt-6 w-full rounded-[8px] border border-border bg-surface p-4 text-left text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-ink-secondary">Payment</span>
+                              <span className="font-medium text-ink-primary">
+                                {confirmedKind === 'upi'
+                                  ? `UPI (${upiApp})`
+                                  : confirmedKind === 'cod-confirmed'
+                                    ? 'Cash on Delivery'
+                                    : 'Cards & Netbanking'}
+                              </span>
+                            </div>
+                            <div className="mt-2 flex justify-between">
+                              <span className="text-ink-secondary">Total</span>
+                              <span className="num-price font-semibold text-ink-primary">
+                                {formatINR(summary.totalPayable)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="mt-5 flex w-full flex-col gap-2.5">
+                            <button
+                              type="button"
+                              onClick={handleCopySummary}
+                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
+                            >
+                              {copiedSummary ? (
+                                <Check className="h-4 w-4 text-action-upi" aria-hidden="true" />
+                              ) : (
+                                <Copy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                              )}
+                              <span>{copiedSummary ? 'Order summary copied' : 'Copy order summary'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleDownloadReceipt}
+                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border-strong bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
+                            >
+                              <Download className="h-4 w-4" aria-hidden="true" />
+                              <span>Download demo receipt (.txt)</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleCloseDrawer}
+                              className="cta-primary w-full text-sm font-medium"
+                            >
+                              Back to store
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Sticky Footer Summary + Primary Action (Steps 1 & 2) */}
+            {items.length > 0 && step !== 3 && (
+              <div className="border-t border-border bg-surface px-5 py-4">
+                <dl className="space-y-1.5 text-xs text-ink-secondary">
+                  <div className="flex justify-between">
+                    <dt>Subtotal (MRP)</dt>
+                    <dd className="num-price text-ink-primary">{formatINR(summary.subtotalMrp)}</dd>
+                  </div>
+                  {summary.discount > 0 && (
+                    <div className="flex justify-between text-action-upi">
+                      <dt>UPI discount</dt>
+                      <dd className="num-price font-medium">-{formatINR(summary.discount)}</dd>
+                    </div>
+                  )}
+                  {summary.handlingFee > 0 && (
+                    <div className="flex justify-between text-semantic-warn">
+                      <dt>COD handling fee</dt>
+                      <dd className="num-price font-medium">+{formatINR(summary.handlingFee)}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <dt>Shipping</dt>
+                    <dd className="font-medium text-action-upi">Free</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>GST</dt>
+                    <dd>Included</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-border pt-2 text-sm font-semibold text-ink-primary">
+                    <dt>Total Payable</dt>
+                    <dd className="num-price">{formatINR(summary.totalPayable)}</dd>
+                  </div>
+                </dl>
+
+                {step === 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleContinueToPayment}
+                    className="cta-primary mt-4 w-full text-sm font-medium"
+                  >
+                    Continue to Payment
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handlePlaceOrder}
+                    className="cta-primary mt-4 w-full text-sm font-medium"
+                  >
+                    {paymentMethod === 'upi'
+                      ? `Pay ${formatINR(summary.totalPayable)} with UPI`
+                      : paymentMethod === 'cod'
+                        ? `Review COD (${formatINR(summary.totalPayable)})`
+                        : `Place Demo Order (${formatINR(summary.totalPayable)})`}
+                  </button>
+                )}
+              </div>
+            )}
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
