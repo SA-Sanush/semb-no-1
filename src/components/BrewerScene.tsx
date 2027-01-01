@@ -460,14 +460,15 @@ function BrewerRig({
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
     const targetExit = smoothstep(0.88, 0.96, p);
 
-    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 0.95, dt);
+    // Responsive yet weighty physical damping (real 540 g brass mass)
+    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 2.0, dt);
     const pr = partRefs.current;
-    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 1.35, dt);
-    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 1.35, dt);
-    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 1.35, dt);
-    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 1.35, dt);
-    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 1.35, dt);
-    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 1.6, dt);
+    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 2.8, dt);
+    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 2.8, dt);
+    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 2.8, dt);
+    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 2.8, dt);
+    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 2.8, dt);
+    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 3.0, dt);
 
     // Keep scrollY=0 strictly locked
     if (p === 0 && travelRef.current < 0.0005) travelRef.current = 0;
@@ -477,25 +478,30 @@ function BrewerRig({
     const brewerAlpha = 1 - pr.exit;
 
     if (brewerGroupRef.current) {
-      // Smooth S-arc: sweeps gracefully LEFT first, then curves right into Anatomy center-right
+      // 1. Real physical lift + left-first S-curve + forward Z depth arc into Anatomy spot
       const invT = 1 - t1;
-      brewerGroupRef.current.position.x =
-        invT * invT * -0.022 + 2 * invT * t1 * -0.155 + t1 * t1 * 0.056;
+      const arcX = invT * invT * -0.022 + 2 * invT * t1 * -0.175 + t1 * t1 * 0.056;
+      const liftArcY = Math.sin(t1 * Math.PI) * 0.028;
+      const arcZ = Math.sin(t1 * Math.PI) * 0.055;
+
+      brewerGroupRef.current.position.x = arcX;
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.056, t1) - 0.028 * explodePresence;
-      brewerGroupRef.current.position.z = THREE.MathUtils.lerp(-0.015, 0.0, t1);
+        THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.028 * explodePresence;
+      brewerGroupRef.current.position.z =
+        THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
 
-      // Weighted pitch arc: 0.04 → -0.14 dip → settles at -0.06
-      const pitchDip = Math.sin(t1 * Math.PI) * -0.13;
+      // 2. Weighty 3D twist, banking roll, and pitch following the path tangent
+      const pitchSweep = Math.sin(t1 * Math.PI) * -0.26;
       brewerGroupRef.current.rotation.x =
-        THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchDip;
+        THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep;
 
-      // Smooth turn (+0.65 rad travel + gentle +0.10 rad Lower_Chamber showcase)
+      // Smooth ~205° continuous spin so spun-brass light rolls around the barrel
       brewerGroupRef.current.rotation.y =
-        -0.18 + 0.65 * t1 + 0.10 * pr.lowerTurn;
+        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn;
 
-      // Subtle roll sway
-      brewerGroupRef.current.rotation.z = Math.sin(t1 * Math.PI) * 0.045;
+      // Organic banking sway: leans left while curving left, rights itself smoothly at Anatomy
+      brewerGroupRef.current.rotation.z =
+        Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45);
 
       // Gentle scale tuck during explode + slight shrink on exit
       const scale =
