@@ -138,11 +138,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     <header
       className={
         transparent
-          ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full text-[#EDE1CE] transition-colors duration-300 ${
-              overHero
-                ? 'bg-transparent'
-                : 'bg-[#120D0A]/78 backdrop-blur-md'
-            }`
+          ? 'fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent text-[#EDE1CE]'
           : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
       }
     >
