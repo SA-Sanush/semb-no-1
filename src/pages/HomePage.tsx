@@ -44,6 +44,8 @@ export function HomePage({
       {/* 0. Persistent 3D Semb Kaapi Hero → Exploded Anatomy → Let It Bloom Pour Stage */}
       <Experience />
 
+      {/* 1..7: Solid z-30 storefront sections slide cleanly over the pinned 3D stage */}
+      <div className="relative z-30 bg-canvas">
       {/* 1. Product Buy Box */}
       <HeroBuyBox
         selectedVariant={selectedVariant}
@@ -334,6 +336,7 @@ export function HomePage({
       </section>
 
       <Footer onOpenUxNotes={onOpenUxNotes} />
+      </div>
     </div>
   );
 }

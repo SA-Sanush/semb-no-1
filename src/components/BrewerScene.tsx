@@ -219,6 +219,7 @@ function BrewerRig({
   const { viewport } = useThree();
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
+  const pourCupGroupRef = useRef<THREE.Group>(null);
 
   // Frame-rate independent damped state refs
   const travelRef = useRef(0);
@@ -250,6 +251,7 @@ function BrewerRig({
   const {
     heroScene,
     brewerScene,
+    pourCupScene,
     partRecords,
     brewerFadeMaterials,
     steamOrigin,
@@ -307,6 +309,7 @@ function BrewerRig({
 
     const heroGroup = new THREE.Group();
     const brewerGrp = new THREE.Group();
+    const pourCupGrp = new THREE.Group();
     const meshes: THREE.Mesh[] = [];
 
     copy.traverse((child) => {
@@ -397,6 +400,14 @@ function BrewerRig({
         mesh.position.x += 0.006;
         mesh.position.z -= 0.008;
         heroGroup.add(mesh);
+        // Clone centered directly beneath the brewer spout for Chapter 02 → 03 pour landing
+        const pourClone = mesh.clone();
+        pourClone.position.set(
+          mesh.position.x - 0.084,
+          mesh.position.y,
+          mesh.position.z + 0.036,
+        );
+        pourCupGrp.add(pourClone);
       } else {
         brewerGrp.add(mesh);
         const matchedKey = Object.keys(EXPLODE_TARGET_Y).find((k) =>
@@ -425,6 +436,7 @@ function BrewerRig({
     return {
       heroScene: heroGroup,
       brewerScene: brewerGrp,
+      pourCupScene: pourCupGrp,
       partRecords: parts,
       brewerFadeMaterials: [brassMat, perfDiscMat, kalaiMat, siliconeMat],
       steamOrigin: origin,
@@ -470,7 +482,8 @@ function BrewerRig({
     const targetPerfs = easeInOutCubic((p - 0.52) / 0.12);
     const targetLowerTurn = easeInOutCubic((p - 0.64) / 0.10);
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
-    const targetExit = smoothstep(0.88, 0.99, brewP);
+    // Keep brewer + tumbler 100% solid opaque until ₹2,390 product card slides cleanly over it
+    const targetExit = 0;
 
     // Ultra-slow, silky physical damping preserving the full 3D lift/twist/bank arc
     travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 1.05, dt);
@@ -515,9 +528,7 @@ function BrewerRig({
     const baseAnatomyScale =
       THREE.MathUtils.lerp(0.85, 0.86, t1) *
       (1 - 0.19 * explodePresence);
-    const scale =
-      THREE.MathUtils.lerp(baseAnatomyScale, 0.72, brewGlide) *
-      (1 - 0.05 * pr.exit);
+    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.56, brewGlide);
 
     if (brewerGroupRef.current) {
       // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
@@ -529,9 +540,9 @@ function BrewerRig({
       const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
-      // Glide smoothly from Anatomy center (0, anatomyY) to right-side focal area above PourSequence
-      brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.072, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, 0.012, brewGlide);
+      // Stay well below the navbar (top finial clears Specs/FAQ by ~100px) aligned with headline
+      brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.064, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.022, brewGlide);
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -539,7 +550,7 @@ function BrewerRig({
       const pitchSweep = Math.sin(t1 * Math.PI) * -0.26;
       brewerGroupRef.current.rotation.x = THREE.MathUtils.lerp(
         THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep,
-        0.02,
+        0.04,
         brewGlide,
       );
 
@@ -553,6 +564,19 @@ function BrewerRig({
 
       brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
+    }
+
+    // Bring brass Tumbler & Davara directly beneath the brewer spout during Let It Bloom / Pour
+    if (pourCupGroupRef.current) {
+      const cupEnter = easeInOutCubic((brewP - 0.14) / 0.24);
+      pourCupGroupRef.current.visible = cupEnter > 0.01;
+      pourCupGroupRef.current.position.set(
+        0.064,
+        THREE.MathUtils.lerp(-0.155, -0.118, cupEnter),
+        0.008,
+      );
+      pourCupGroupRef.current.rotation.set(0.04, -0.12, 0);
+      pourCupGroupRef.current.scale.setScalar(0.62 * (0.94 + 0.06 * cupEnter));
     }
 
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
@@ -619,6 +643,17 @@ function BrewerRig({
         scale={0.85}
       >
         <primitive object={brewerScene} />
+      </group>
+
+      {/* Centered Tumbler & Davara anchored beneath the brewer spout for Chapter 02 → 03 */}
+      <group
+        ref={pourCupGroupRef}
+        position={[0.064, -0.155, 0.008]}
+        rotation={[0.04, -0.12, 0]}
+        scale={0.62}
+        visible={false}
+      >
+        <primitive object={pourCupScene} />
       </group>
     </>
   );

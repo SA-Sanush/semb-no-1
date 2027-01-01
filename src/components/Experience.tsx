@@ -49,16 +49,11 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && stageRaw < 0.995;
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
-
-        // Smooth exit strictly at very end of BrewStory as ₹2,390 buy box slides in
-        if (stageRaw >= 0.93) {
-          setCanvasOpacity(Math.max(0, 1 - (stageRaw - 0.93) / 0.065));
-        } else {
-          setCanvasOpacity(1);
-        }
+        // Stay 100% solid opaque until the z-30 ₹2,390 product section physically slides over it
+        setCanvasOpacity(1);
       }
       ticking = false;
     };
