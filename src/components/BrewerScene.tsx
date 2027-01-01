@@ -144,15 +144,15 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   const clonedScene = useMemo(() => {
     const copy = scene.clone(true);
 
-    // Warm golden satin spun brass matching sunlit window highlights
+    // Natural aged spun brass — middle ground between matte taupe and vivid yellow-gold
     const brassMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#D4A654'),
-      metalness: 0.92,
-      roughness: 0.28,
+      color: new THREE.Color('#B8914A'),
+      metalness: 0.90,
+      roughness: 0.34,
       roughnessMap: textures.brassMap ?? undefined,
       bumpMap: textures.brassMap ?? undefined,
       bumpScale: 0.0038,
-      envMapIntensity: 0.85,
+      envMapIntensity: 0.55,
     });
 
     const kalaiMat = new THREE.MeshStandardMaterial({
@@ -313,28 +313,28 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         frameloop={active ? 'always' : 'never'}
         dpr={[1, 2]}
         camera={{ position: [0.015, 0.195, 0.455], fov: 32, near: 0.01, far: 10 }}
-        style={{ filter: 'contrast(1.02) saturate(1.05)' }}
+        style={{ filter: 'contrast(0.97) saturate(0.88) brightness(0.95)' }}
         gl={{
           alpha: true,
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.94,
+          toneMappingExposure: 0.78,
         }}
       >
         <CameraLookTarget />
-        {/* Warm bronze hemisphere bounce so shadow side stays rich and never turns flat grey-brown */}
-        <hemisphereLight args={['#E0C090', '#302116', 0.42]} />
+        {/* Subtle warm stone bounce so the shadow side stays warm bronze */}
+        <hemisphereLight args={['#C4A67E', '#241911', 0.28]} />
 
-        {/* Warm upper-left window sun key matching the sunlit streaks on stone */}
+        {/* Strong warm left-back window beam key (not front-lit) for deep left-to-right falloff */}
         <directionalLight
-          position={[-4.5, 4.8, 2.2]}
-          intensity={2.8}
-          color="#FFE7C2"
+          position={[-6, 4.5, 0.8]}
+          intensity={2.6}
+          color="#FFE4BD"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-normalBias={0.004}
           shadow-bias={-0.0002}
-          shadow-radius={6}
+          shadow-radius={5}
           shadow-camera-left={-0.24}
           shadow-camera-right={0.28}
           shadow-camera-top={0.24}
@@ -344,7 +344,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         />
 
         <Suspense fallback={null}>
-          <Environment preset="apartment" environmentIntensity={0.62} />
+          <Environment preset="apartment" environmentIntensity={0.35} />
 
           {/* Invisible shadow-catcher plane seated at Base_Ring / Davara ground level */}
           <mesh
@@ -353,7 +353,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.42} color="#160E09" />
+            <shadowMaterial transparent opacity={0.55} color="#120B06" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
@@ -362,9 +362,9 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           <ContactShadows
             position={[0.003, -0.064, -0.010]}
             resolution={512}
-            opacity={0.78}
+            opacity={0.82}
             scale={0.40}
-            blur={1.8}
+            blur={1.5}
             far={0.12}
             color="#0D0804"
           />
