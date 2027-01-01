@@ -220,6 +220,9 @@ function BrewerRig({
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
   const pourCupGroupRef = useRef<THREE.Group>(null);
+  const pourCremaMeshRef = useRef<THREE.Mesh | null>(null);
+  const pourCremaFullYRef = useRef<number>(0.070);
+  const pourCremaMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
   // Frame-rate independent damped state refs
   const travelRef = useRef(0);
@@ -310,6 +313,12 @@ function BrewerRig({
     const heroGroup = new THREE.Group();
     const brewerGrp = new THREE.Group();
     const pourCupGrp = new THREE.Group();
+    const pourCremaMat = cremaMat.clone();
+    pourCremaMat.transparent = true;
+    pourCremaMat.opacity = 0;
+    pourCremaMatRef.current = pourCremaMat;
+    let foundPourCrema: THREE.Mesh | null = null;
+    let foundPourCremaFullY = 0.070;
     const meshes: THREE.Mesh[] = [];
 
     copy.traverse((child) => {
@@ -408,6 +417,11 @@ function BrewerRig({
           mesh.position.y,
           mesh.position.z + 0.036,
         );
+        if (mesh.name.includes('Crema')) {
+          pourClone.material = pourCremaMat;
+          foundPourCrema = pourClone;
+          foundPourCremaFullY = pourClone.position.y;
+        }
         pourCupGrp.add(pourClone);
       } else {
         brewerGrp.add(mesh);
@@ -433,6 +447,9 @@ function BrewerRig({
       box.getCenter(center);
       origin = new THREE.Vector3(center.x, box.max.y + 0.002, center.z);
     }
+
+    pourCremaMeshRef.current = foundPourCrema;
+    pourCremaFullYRef.current = foundPourCremaFullY;
 
     return {
       heroScene: heroGroup,
@@ -578,6 +595,22 @@ function BrewerRig({
       );
       pourCupGroupRef.current.rotation.set(0.04, 0.0, 0);
       pourCupGroupRef.current.scale.setScalar(0.62 * (0.94 + 0.06 * cupEnter));
+    }
+
+    // Animate Tumbler filling from EMPTY → BRIMMING FULL synchronously with pour (brewP: 0.44 → 0.84)
+    if (pourCremaMeshRef.current && pourCremaMatRef.current) {
+      const fillT = easeInOutCubic((brewP - 0.44) / 0.40);
+      const cremaOpacity = smoothstep(0.44, 0.50, brewP);
+      const fullY = pourCremaFullYRef.current;
+      const floorY = fullY - 0.056;
+      const ripple =
+        fillT > 0.02 && fillT < 0.99
+          ? Math.sin(performance.now() * 0.008) * 0.0014 * (1 - fillT)
+          : 0;
+      pourCremaMeshRef.current.position.y =
+        THREE.MathUtils.lerp(floorY, fullY, fillT) + ripple;
+      pourCremaMeshRef.current.visible = cremaOpacity > 0.01;
+      pourCremaMatRef.current.opacity = cremaOpacity;
     }
 
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
