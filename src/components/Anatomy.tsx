@@ -83,6 +83,7 @@ export function Anatomy({ progress }: AnatomyProps) {
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
       className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#EDE8DF] pb-0 text-[#1C140E]"
+      style={{ fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif' }}
     >
       <div
         className="sticky top-0 flex h-[100svh] w-full items-stretch px-6 md:px-12 2xl:px-[96px]"
@@ -100,10 +101,7 @@ export function Anatomy({ progress }: AnatomyProps) {
         {/* Left column: bolder editorial serif headline, larger summary, and grounded bottom specs */}
         <div className="relative z-10 flex w-full flex-col justify-between pt-[108px] pb-[48px] lg:w-[37%] 2xl:pt-[124px]">
           <div className="max-w-[540px]">
-            <h2
-              className="text-[42px] leading-[1.04] font-normal tracking-[-0.025em] text-[#1C140E] md:text-[54px] 2xl:text-[66px]"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-            >
+            <h2 className="text-[40px] leading-[1.06] font-medium tracking-[-0.02em] text-[#1C140E] md:text-[50px] 2xl:text-[62px]">
               Five solid parts built for slow morning decoction
             </h2>
             <p className="mt-6 max-w-[40ch] text-[17px] leading-[1.52] text-[#3E3228] md:text-[19px] 2xl:text-[21px]">
@@ -117,19 +115,19 @@ export function Anatomy({ progress }: AnatomyProps) {
           <dl className="grid max-w-[500px] grid-cols-3 gap-8">
             <div>
               <dt className="text-[13px] font-medium text-[#7A5B2B] 2xl:text-[15px]">Height</dt>
-              <dd className="num-code mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
+              <dd className="num-price mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
                 17 cm
               </dd>
             </div>
             <div>
               <dt className="text-[13px] font-medium text-[#7A5B2B] 2xl:text-[15px]">Wall Gauge</dt>
-              <dd className="num-code mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
+              <dd className="num-price mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
                 1.4 mm
               </dd>
             </div>
             <div>
               <dt className="text-[13px] font-medium text-[#7A5B2B] 2xl:text-[15px]">Perforation</dt>
-              <dd className="num-code mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
+              <dd className="num-price mt-1 text-[24px] font-medium text-[#1C140E] md:text-[28px] 2xl:text-[34px]">
                 0.8 mm
               </dd>
             </div>
@@ -149,10 +147,7 @@ export function Anatomy({ progress }: AnatomyProps) {
                 style={{ opacity: t }}
                 className="border-t border-[#1C140E]/15 pt-2"
               >
-                <p
-                  className="text-[14px] text-[#1C140E]"
-                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                >
+                <p className="text-[14px] font-medium text-[#1C140E]">
                   {layer.label}
                 </p>
                 <p className="text-[12px] text-[#3E3228]">{layer.detail}</p>
@@ -197,13 +192,10 @@ export function Anatomy({ progress }: AnatomyProps) {
                   className="ml-4 w-[320px] shrink-0 text-left 2xl:w-[380px]"
                   style={{ transform: `translate3d(${textShiftX}px, 0, 0)` }}
                 >
-                  <p
-                    className="text-[20px] leading-[1.18] font-normal text-[#1C140E] 2xl:text-[22px]"
-                    style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-                  >
+                  <p className="text-[20px] leading-[1.18] font-medium text-[#1C140E] 2xl:text-[22px]">
                     {layer.label}
                   </p>
-                  <p className="num-code mt-0.5 text-[13px] font-medium text-[#7A5B2B] 2xl:text-[14px]">
+                  <p className="num-price mt-0.5 text-[13px] font-medium text-[#7A5B2B] 2xl:text-[14px]">
                     {layer.spec}
                   </p>
                   <p className="mt-1 text-[14.5px] leading-[1.42] text-[#3E3228] 2xl:text-[15.5px]">
