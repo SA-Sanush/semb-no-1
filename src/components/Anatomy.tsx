@@ -170,14 +170,17 @@ export function Anatomy({ progress }: AnatomyProps) {
                   className="pointer-events-none absolute right-0 flex w-[44%] items-center"
                 >
                   <span className="h-px flex-1 bg-border-strong" />
-                  <div className="ml-4 w-[264px] shrink-0 text-left">
-                    <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink-primary">
+                  <div
+                    className="ml-4 w-[276px] shrink-0 text-left"
+                    style={{ fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif' }}
+                  >
+                    <p className="text-[16px] font-medium tracking-[-0.01em] text-ink-primary">
                       {layer.label}
                     </p>
-                    <p className="num-code mt-0.5 text-[13px] font-normal text-ink-secondary">
+                    <p className="mt-0.5 text-[13px] font-normal text-ink-secondary">
                       {layer.spec}
                     </p>
-                    <p className="mt-1 text-[13px] leading-[1.45] text-ink-secondary">
+                    <p className="mt-1 text-[13px] leading-[1.45] font-normal text-ink-secondary">
                       {layer.detail}
                     </p>
                   </div>
