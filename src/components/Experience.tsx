@@ -49,11 +49,12 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        const inStage = rect.bottom > 0 && rect.top < window.innerHeight;
+        // Fade out cleanly across 0.86 → 0.94 and hide before the ₹2,390 product card enters midpoint
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && stageRaw < 0.95;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
-        // Stay 100% solid opaque until the z-30 ₹2,390 product section physically slides over it
-        setCanvasOpacity(1);
+        const fadeOut = stageRaw >= 0.86 ? Math.max(0, 1 - (stageRaw - 0.86) / 0.08) : 1;
+        setCanvasOpacity(fadeOut);
       }
       ticking = false;
     };

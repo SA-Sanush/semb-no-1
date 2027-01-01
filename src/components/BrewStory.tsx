@@ -89,15 +89,15 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
           <div className="relative hidden h-[78vh] lg:col-span-7 lg:block" />
         </div>
 
-        {/* Stream-only PourSequence anchored directly from closed brewer bottom lip into Tumbler rim */}
+        {/* Stream-only PourSequence aligned plumb on world x=0.064 (screen ~61.2%) between brewer lip & tumbler rim */}
         <div
-          className="pointer-events-none absolute top-[48%] left-[66%] z-10 hidden h-[28vh] w-[260px] -translate-x-1/2 lg:block"
+          className="pointer-events-none absolute top-[50%] left-[61.2%] z-10 hidden h-[24vh] w-[140px] -translate-x-1/2 overflow-hidden lg:block"
           style={{
-            // Soft mask keeps the glossy falling espresso stream crisp and hides the lower collision shape
+            // Tight top/bottom mask clips out the blocky lower splash shape before the tumbler rim
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 10%, black 66%, transparent 80%)',
+              'linear-gradient(to bottom, transparent 0%, black 8%, black 60%, transparent 72%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 10%, black 66%, transparent 80%)',
+              'linear-gradient(to bottom, transparent 0%, black 8%, black 60%, transparent 72%)',
           }}
         >
           <PourSequence progressRef={progressRef} className="h-full w-full" />

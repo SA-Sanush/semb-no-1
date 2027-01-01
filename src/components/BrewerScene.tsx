@@ -400,7 +400,8 @@ function BrewerRig({
         mesh.position.x += 0.006;
         mesh.position.z -= 0.008;
         heroGroup.add(mesh);
-        // Clone centered directly beneath the brewer spout for Chapter 02 → 03 pour landing
+        // Clone centered on exact GLB bounding-box center (0.078 + 0.006, -0.028 - 0.008)
+        // so Tumbler, Davara & Coffee_Crema sit plumb directly beneath the brewer spout.
         const pourClone = mesh.clone();
         pourClone.position.set(
           mesh.position.x - 0.084,
@@ -566,16 +567,16 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Bring brass Tumbler & Davara directly beneath the brewer spout during Let It Bloom / Pour
+    // Bring brass Tumbler & Davara directly beneath the brewer spout on the EXACT same plumb axis (x: 0.064, z: 0.0)
     if (pourCupGroupRef.current) {
       const cupEnter = easeInOutCubic((brewP - 0.14) / 0.24);
       pourCupGroupRef.current.visible = cupEnter > 0.01;
       pourCupGroupRef.current.position.set(
         0.064,
         THREE.MathUtils.lerp(-0.155, -0.118, cupEnter),
-        0.008,
+        0.0,
       );
-      pourCupGroupRef.current.rotation.set(0.04, -0.12, 0);
+      pourCupGroupRef.current.rotation.set(0.04, 0.0, 0);
       pourCupGroupRef.current.scale.setScalar(0.62 * (0.94 + 0.06 * cupEnter));
     }
 
@@ -645,11 +646,11 @@ function BrewerRig({
         <primitive object={brewerScene} />
       </group>
 
-      {/* Centered Tumbler & Davara anchored beneath the brewer spout for Chapter 02 → 03 */}
+      {/* Centered Tumbler & Davara anchored plumb beneath the brewer spout for Chapter 02 → 03 */}
       <group
         ref={pourCupGroupRef}
-        position={[0.064, -0.155, 0.008]}
-        rotation={[0.04, -0.12, 0]}
+        position={[0.064, -0.155, 0.0]}
+        rotation={[0.04, 0.0, 0]}
         scale={0.62}
         visible={false}
       >
