@@ -99,6 +99,20 @@
     margin: 0;
   }
 
+  /* Hide native scrollbars site-wide while keeping scrolling fully active */
+  html,
+  body,
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--action-upi);
     outline-offset: 2px;
