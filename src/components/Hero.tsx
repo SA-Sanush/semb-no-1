@@ -55,10 +55,10 @@ export function Hero() {
       {/* z-10: Single oversized bold script title strictly behind the 3D canvas */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 flex w-full -translate-y-[24px] select-none items-center justify-between px-6 md:px-12 2xl:px-[96px]"
+        className="pointer-events-none absolute inset-0 z-10 flex w-full -translate-y-[24px] select-none items-center justify-between overflow-visible px-6 md:px-12 2xl:px-[96px]"
       >
         <h1
-          className="flex w-full items-center justify-between whitespace-nowrap font-normal text-[#EDE1CE]"
+          className="flex w-full items-center justify-between overflow-visible whitespace-nowrap font-normal text-[#EDE1CE]"
           style={{
             fontFamily: '"Great Vibes", cursive',
             fontSize: 'clamp(5.5rem, 15.1vw, 18.2rem)',
@@ -66,16 +66,8 @@ export function Hero() {
             textShadow: '0 6px 26px rgba(10, 7, 5, 0.36)',
           }}
         >
-          <span>Semb</span>
-          <span
-            className="-translate-x-[36px] translate-y-[8px]"
-            style={{
-              WebkitMaskImage:
-                'linear-gradient(to right, transparent 0%, transparent 7%, black 10%)',
-              maskImage:
-                'linear-gradient(to right, transparent 0%, transparent 7%, black 10%)',
-            }}
-          >
+          <span className="overflow-visible">Semb</span>
+          <span className="translate-x-[28px] -translate-y-[10px] overflow-visible">
             Kaapi
           </span>
         </h1>
