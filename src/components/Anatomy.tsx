@@ -7,10 +7,11 @@ interface AnatomyLayer {
   fadeEnd: number;
   jumpProgress: number;
   topPercent: string;
+  anchorOffsetPx: number;
 }
 
-// Left column: clean hairline index (titles + click-to-jump).
-// Right leader-line callouts: exclusive home of technical specs & descriptions.
+// Left column: clean Nippo index (titles + click-to-jump).
+// Right leader-line callouts: anchored directly from each exploded 3D part edge to the text.
 const ANATOMY_LAYERS: AnatomyLayer[] = [
   {
     id: 'lid',
@@ -20,7 +21,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.33,
     fadeEnd: 0.40,
     jumpProgress: 0.41,
-    topPercent: '18%',
+    topPercent: '23%',
+    anchorOffsetPx: 82,
   },
   {
     id: 'upper',
@@ -30,7 +32,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.45,
     fadeEnd: 0.52,
     jumpProgress: 0.53,
-    topPercent: '34%',
+    topPercent: '39%',
+    anchorOffsetPx: 74,
   },
   {
     id: 'perforations',
@@ -40,7 +43,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.57,
     fadeEnd: 0.64,
     jumpProgress: 0.65,
-    topPercent: '49%',
+    topPercent: '56%',
+    anchorOffsetPx: 66,
   },
   {
     id: 'lower',
@@ -50,7 +54,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.68,
     fadeEnd: 0.74,
     jumpProgress: 0.75,
-    topPercent: '65%',
+    topPercent: '71%',
+    anchorOffsetPx: 70,
   },
   {
     id: 'base',
@@ -60,7 +65,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.78,
     fadeEnd: 0.84,
     jumpProgress: 0.85,
-    topPercent: '80%',
+    topPercent: '86%',
+    anchorOffsetPx: 66,
   },
 ];
 
@@ -152,42 +158,69 @@ export function Anatomy({ progress }: AnatomyProps) {
             </ul>
           </div>
 
-          {/* Center-right open stage for the persistent 3D brewer + hairline leader lines */}
-          <div className="relative hidden h-[78vh] lg:col-span-8 lg:block">
-            {ANATOMY_LAYERS.map((layer) => {
-              const t = clamp01(
-                (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
-              );
-              const shiftX = (1 - t) * 14;
-              return (
-                <div
-                  key={layer.id}
+        </div>
+
+        {/* Viewport-anchored precision leader lines running directly from each 3D part edge to its callout */}
+        <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
+          {ANATOMY_LAYERS.map((layer) => {
+            const t = clamp01(
+              (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
+            );
+            const textShiftX = (1 - t) * 10;
+            return (
+              <div
+                key={layer.id}
+                style={{
+                  top: layer.topPercent,
+                  left: `calc(50% + ${layer.anchorOffsetPx}px)`,
+                  opacity: t,
+                }}
+                className="absolute right-6 flex -translate-y-1/2 items-center md:right-12 2xl:right-[96px]"
+              >
+                {/* Machined brass anchor ring right at the 3D part edge */}
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full border border-brass-mark bg-canvas"
                   style={{
-                    top: layer.topPercent,
-                    opacity: t,
-                    transform: `translate3d(${shiftX}px, 0, 0)`,
+                    transform: `scale(${0.6 + 0.4 * t})`,
                   }}
-                  className="pointer-events-none absolute right-0 flex w-[44%] items-center"
+                />
+                {/* Gradient hairline drawing smoothly out from the part edge toward the text */}
+                <span
+                  aria-hidden="true"
+                  className="h-px flex-1 origin-left"
+                  style={{
+                    background:
+                      'linear-gradient(to right, var(--brass-mark), var(--border-strong))',
+                    transform: `scaleX(${t})`,
+                  }}
+                />
+                {/* Fine vertical terminus tick meeting the text block */}
+                <span
+                  aria-hidden="true"
+                  className="h-2.5 w-px shrink-0 bg-border-strong"
+                  style={{ opacity: t }}
+                />
+                <div
+                  className="ml-4 w-[276px] shrink-0 text-left"
+                  style={{
+                    fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
+                    transform: `translate3d(${textShiftX}px, 0, 0)`,
+                  }}
                 >
-                  <span className="h-px flex-1 bg-border-strong" />
-                  <div
-                    className="ml-4 w-[276px] shrink-0 text-left"
-                    style={{ fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif' }}
-                  >
-                    <p className="text-[16px] font-medium tracking-[-0.01em] text-ink-primary">
-                      {layer.label}
-                    </p>
-                    <p className="mt-0.5 text-[13px] font-normal text-ink-secondary">
-                      {layer.spec}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-[1.45] font-normal text-ink-secondary">
-                      {layer.detail}
-                    </p>
-                  </div>
+                  <p className="text-[16px] font-medium tracking-[-0.01em] text-ink-primary">
+                    {layer.label}
+                  </p>
+                  <p className="mt-0.5 text-[13px] font-normal text-ink-secondary">
+                    {layer.spec}
+                  </p>
+                  <p className="mt-1 text-[13px] leading-[1.45] font-normal text-ink-secondary">
+                    {layer.detail}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
