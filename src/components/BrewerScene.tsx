@@ -261,7 +261,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   });
 
   return (
-    <group ref={rigRef} position={[0.0, -0.072, 0]} scale={0.83}>
+    <group ref={rigRef} position={[-0.008, -0.075, 0]} scale={0.92}>
       <primitive object={clonedScene} />
       <CoffeeSteam origin={steamOrigin} />
     </group>
@@ -270,7 +270,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
 
 function CameraLookTarget() {
   useFrame(({ camera }) => {
-    camera.lookAt(0.022, 0.012, 0);
+    camera.lookAt(0.015, 0.005, 0);
   });
   return null;
 }
@@ -298,7 +298,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         shadows="percentage"
         frameloop={active ? 'always' : 'never'}
         dpr={[1, 2]}
-        camera={{ position: [0.0, 0.225, 0.50], fov: 34, near: 0.01, far: 10 }}
+        camera={{ position: [0, 0.138, 0.445], fov: 35, near: 0.01, far: 10 }}
         gl={{
           alpha: true,
           antialias: true,
@@ -340,7 +340,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           {/* Invisible shadow-catcher plane seated at Base_Ring / Davara plane */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
-            position={[0.02, -0.072, 0]}
+            position={[0.012, -0.075, 0]}
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
@@ -351,9 +351,9 @@ export function BrewerScene({ active }: BrewerSceneProps) {
 
           {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
           <ContactShadows
-            position={[0.025, -0.070, 0.01]}
+            position={[0.017, -0.073, 0.01]}
             opacity={0.82}
-            scale={0.46}
+            scale={0.48}
             blur={1.0}
             far={0.14}
             color="#120C07"

@@ -138,7 +138,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     <header
       className={
         transparent
-          ? 'fixed top-0 right-0 left-0 z-40 h-14 bg-transparent text-[#EDE1CE] transition-colors duration-200'
+          ? 'fixed top-0 right-0 left-0 z-40 h-[72px] w-full bg-transparent text-[#EDE1CE] transition-colors duration-200'
           : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
       }
     >
@@ -146,28 +146,47 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       {transparent && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[72px]"
+          className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[84px]"
           style={{
             background: 'linear-gradient(to bottom, rgba(21,16,13,0.42), transparent)',
           }}
         />
       )}
 
-      <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8">
+      <div
+        className={
+          transparent
+            ? 'flex h-full w-full items-center justify-between px-6 md:px-12 2xl:px-[96px]'
+            : 'mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8'
+        }
+      >
         <Link
           to="/"
           className={`inline-flex items-center gap-2 whitespace-nowrap font-semibold tracking-[0.14em] ${
             transparent
-              ? 'text-[1.15rem] text-[#EDE1CE]'
+              ? 'text-[19px] text-[#EDE1CE] 2xl:text-[22px]'
               : 'text-base text-ink-primary'
           }`}
           style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
         >
-          <BrewerMarkIcon className="h-5 w-4 shrink-0 -translate-y-[1px]" />
+          <BrewerMarkIcon
+            className={
+              transparent
+                ? 'h-[22px] w-[18px] shrink-0 -translate-y-[1px]'
+                : 'h-5 w-4 shrink-0 -translate-y-[1px]'
+            }
+          />
           <span>{sembData.brand.name}</span>
         </Link>
 
-        <nav aria-label="Page sections" className="hidden items-center gap-6 md:flex">
+        <nav
+          aria-label="Page sections"
+          className={
+            transparent
+              ? 'hidden items-center gap-7 md:flex 2xl:gap-[40px]'
+              : 'hidden items-center gap-6 md:flex'
+          }
+        >
           {isHome
             ? SECTION_LINKS.map((item) => {
                 const active = activeSection === item.id;
@@ -177,7 +196,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                     href={`#${item.id}`}
                     className={
                       transparent
-                        ? 'text-sm font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap'
+                        ? 'text-[14px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[15px]'
                         : active
                           ? 'nav-active-pill text-sm font-medium whitespace-nowrap'
                           : 'text-sm font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap'
@@ -209,14 +228,14 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
               })}
         </nav>
 
-        <div className="flex items-center gap-5">
+        <div className={transparent ? 'flex items-center gap-5 2xl:gap-[28px]' : 'flex items-center gap-5'}>
           <button
             type="button"
             onClick={onOpenUxNotes}
-            className={`hidden h-9 items-center text-sm font-medium md:inline-flex whitespace-nowrap ${
+            className={`hidden h-9 items-center font-medium md:inline-flex whitespace-nowrap ${
               transparent
-                ? 'text-[#EDE1CE]/92 hover:text-[#EDE1CE]'
-                : 'rounded-[4px] border border-border px-3 text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+                ? 'text-[14px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[15px]'
+                : 'rounded-[4px] border border-border px-3 text-sm text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
             }`}
           >
             UX Notes
@@ -226,10 +245,10 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             type="button"
             onClick={handleThemeToggle}
             aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
-            className={`inline-flex h-9 items-center gap-1.5 text-sm font-medium whitespace-nowrap ${
+            className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
               transparent
-                ? 'text-[#EDE1CE]/92 hover:text-[#EDE1CE]'
-                : 'rounded-[4px] border border-border-strong px-2.5 text-ink-primary hover:bg-surface-hover'
+                ? 'text-[14px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[15px]'
+                : 'rounded-[4px] border border-border-strong px-2.5 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
             {!transparent &&
@@ -244,10 +263,10 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           <button
             type="button"
             onClick={onOpenCart}
-            className={`inline-flex h-9 items-center gap-1.5 text-sm font-medium whitespace-nowrap ${
+            className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
               transparent
-                ? 'text-[#EDE1CE] hover:text-[#EDE1CE]/80'
-                : 'rounded-[4px] border border-border-strong bg-surface px-3 text-ink-primary hover:bg-surface-hover'
+                ? 'text-[14px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[15px]'
+                : 'rounded-[4px] border border-border-strong bg-surface px-3 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
             {!transparent && <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />}

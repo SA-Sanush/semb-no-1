@@ -52,21 +52,21 @@ export function Hero() {
         }}
       />
 
-      {/* z-10: Oversized bold script title across the middle */}
+      {/* z-10: Oversized bold script title across the middle (edge-locked to 96px at 1920px) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 flex select-none items-center justify-center px-4 translate-y-[4%]"
+        className="pointer-events-none absolute inset-0 z-10 flex w-full -translate-y-[24px] select-none items-center justify-between px-6 md:px-12 2xl:px-[96px]"
       >
         <h1
-          className="flex items-center justify-center gap-[clamp(3rem,10vw,8.5rem)] whitespace-nowrap text-center font-normal text-[#EDE1CE]"
+          className="flex w-full items-center justify-between whitespace-nowrap font-normal text-[#EDE1CE]"
           style={{
             fontFamily: '"Great Vibes", cursive',
-            fontSize: 'clamp(5.8rem, 14vw, 13.5rem)',
-            lineHeight: 0.88,
+            fontSize: 'clamp(5.5rem, 15.1vw, 18.2rem)',
+            lineHeight: 0.85,
             textShadow: '0 6px 26px rgba(10, 7, 5, 0.36)',
           }}
         >
-          <span className="-translate-x-8 md:-translate-x-10">Semb</span>
+          <span>Semb</span>
           <span>Kaapi</span>
         </h1>
       </div>
@@ -74,19 +74,19 @@ export function Hero() {
       {/* z-20: Live Blender 3D Canvas + z-25 GLSL Coffee Steam */}
       <BrewerScene active={inView} />
 
-      {/* z-30: Bottom two-column floating copy (IBM Plex Sans matching UI) */}
+      {/* z-30: Bottom two-column floating copy (locked to 96px edges at 1920px) */}
       <div
-        className="relative z-30 grid w-full grid-cols-2 items-end gap-4 px-8 pb-8 text-[#EDE1CE] md:px-12"
+        className="relative z-30 flex w-full items-end justify-between gap-4 px-6 pb-8 text-[#EDE1CE] md:px-12 2xl:px-[96px] 2xl:pb-[56px]"
         style={{
           textShadow: '0 2px 12px rgba(10, 7, 5, 0.45)',
         }}
       >
-        <p className="text-left text-[15px] leading-[1.35] font-normal md:text-[18px]">
+        <p className="text-left text-[15px] leading-[1.3] font-normal md:text-[18px] 2xl:text-[24px]">
           Rich morning decoction
           <br />
           without thin-tin heat loss
         </p>
-        <p className="text-right text-[15px] leading-[1.35] font-normal md:text-[18px]">
+        <p className="text-right text-[15px] leading-[1.3] font-normal md:text-[18px] 2xl:text-[24px]">
           1.4 mm spun brass, hand-tinned kalai
           <br />
           10-year weld warranty
