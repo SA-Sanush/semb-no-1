@@ -486,7 +486,7 @@ function BrewerRig({
 
       brewerGroupRef.current.position.x = arcX;
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.062, t1) + liftArcY - 0.036 * explodePresence;
+        THREE.MathUtils.lerp(-0.065, -0.072, t1) + liftArcY - 0.058 * explodePresence;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
 
@@ -503,10 +503,10 @@ function BrewerRig({
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45);
 
-      // Bold centered scale during explode + slight shrink on exit
+      // Bold centered scale fitting cleanly beneath the display headline
       const scale =
-        THREE.MathUtils.lerp(0.85, 0.88, t1) *
-        (1 - 0.14 * explodePresence) *
+        THREE.MathUtils.lerp(0.85, 0.86, t1) *
+        (1 - 0.19 * explodePresence) *
         (1 - 0.05 * pr.exit);
       brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
