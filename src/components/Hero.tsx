@@ -52,7 +52,7 @@ export function Hero() {
         }}
       />
 
-      {/* z-10: Oversized bold script title across the middle (edge-locked to 96px at 1920px) */}
+      {/* z-10: Single oversized bold script title strictly behind the 3D canvas */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 flex w-full -translate-y-[24px] select-none items-center justify-between px-6 md:px-12 2xl:px-[96px]"
@@ -67,26 +67,36 @@ export function Hero() {
           }}
         >
           <span>Semb</span>
-          <span>Kaapi</span>
+          <span
+            style={{
+              WebkitMaskImage:
+                'linear-gradient(to right, transparent 0%, transparent 7%, black 10%)',
+              maskImage:
+                'linear-gradient(to right, transparent 0%, transparent 7%, black 10%)',
+            }}
+          >
+            Kaapi
+          </span>
         </h1>
       </div>
 
       {/* z-20: Live Blender 3D Canvas + z-25 GLSL Coffee Steam */}
       <BrewerScene active={inView} />
 
-      {/* z-30: Bottom two-column floating copy (locked to 96px edges at 1920px) */}
+      {/* z-30: Bottom two-column floating copy (matching editorial serif weight) */}
       <div
         className="relative z-30 flex w-full items-end justify-between gap-4 px-6 pb-8 text-[#EDE1CE] md:px-12 2xl:px-[96px] 2xl:pb-[56px]"
         style={{
+          fontFamily: 'Georgia, "Times New Roman", serif',
           textShadow: '0 2px 12px rgba(10, 7, 5, 0.45)',
         }}
       >
-        <p className="text-left text-[15px] leading-[1.3] font-normal md:text-[18px] 2xl:text-[24px]">
+        <p className="font-serif text-left text-[17px] leading-[1.28] font-medium md:text-[20px] 2xl:text-[26px]">
           Rich morning decoction
           <br />
           without thin-tin heat loss
         </p>
-        <p className="text-right text-[15px] leading-[1.3] font-normal md:text-[18px] 2xl:text-[24px]">
+        <p className="font-serif text-right text-[17px] leading-[1.28] font-medium md:text-[20px] 2xl:text-[26px]">
           1.4 mm spun brass, hand-tinned kalai
           <br />
           10-year weld warranty

@@ -17,13 +17,13 @@ const SECTION_LINKS = [
   { id: 'faq', label: 'FAQ' },
 ] as const;
 
-function BrewerMarkIcon({ className }: { className?: string }) {
+function BrewerMarkIcon({ className, strokeWidth = 1.5 }: { className?: string; strokeWidth?: number }) {
   return (
     <svg
       viewBox="0 0 16 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -162,17 +162,18 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       >
         <Link
           to="/"
-          className={`inline-flex items-center gap-2 whitespace-nowrap font-semibold tracking-[0.14em] ${
+          className={`inline-flex items-center gap-[8px] whitespace-nowrap font-serif font-semibold tracking-[0.14em] ${
             transparent
-              ? 'text-[19px] text-[#EDE1CE] 2xl:text-[22px]'
+              ? 'text-[20px] text-[#EDE1CE] 2xl:text-[24px]'
               : 'text-base text-ink-primary'
           }`}
           style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
         >
           <BrewerMarkIcon
+            strokeWidth={transparent ? 1.75 : 1.5}
             className={
               transparent
-                ? 'h-[22px] w-[18px] shrink-0 -translate-y-[1px]'
+                ? 'h-[24px] w-[20px] shrink-0 -translate-y-[1px]'
                 : 'h-5 w-4 shrink-0 -translate-y-[1px]'
             }
           />
