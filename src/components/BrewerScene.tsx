@@ -226,15 +226,14 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
         mesh.material = brassMat;
       }
 
-      // Shift only Tumbler, Davara, and Coffee_Crema clear of the scattered coffee beans
+      // Keep Tumbler, Davara, and Coffee_Crema on the exact same Y ground plane as the brewer (zero floating Y offset)
       if (
         mesh.name.includes('Tumbler') ||
         mesh.name.includes('Davara') ||
         mesh.name.includes('Coffee_Crema')
       ) {
-        mesh.position.x += 0.008;
-        mesh.position.y += 0.014;
-        mesh.position.z -= 0.018;
+        mesh.position.x += 0.006;
+        mesh.position.z -= 0.008;
       }
     });
 
@@ -273,7 +272,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   return (
     <group
       ref={rigRef}
-      position={[-0.016, -0.065, 0]}
+      position={[-0.022, -0.065, -0.015]}
       rotation={[0.04, -0.18, 0]}
       scale={0.85}
     >
@@ -328,7 +327,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
 
         {/* Strong upper-left sunbeam key casting crisp diagonal shadow down-right */}
         <directionalLight
-          position={[-4.8, 5.2, 2.2]}
+          position={[-4.5, 4.8, 2.2]}
           intensity={3.1}
           color="#FFE4B5"
           castShadow
@@ -361,26 +360,26 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         <Suspense fallback={null}>
           <Environment preset="apartment" environmentIntensity={0.38} />
 
-          {/* Invisible shadow-catcher plane seated at Base_Ring / Davara plane */}
+          {/* Invisible shadow-catcher plane seated at Base_Ring / Davara ground level */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
-            position={[0.004, -0.065, 0]}
+            position={[-0.002, -0.065, -0.015]}
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.58} color="#140D08" />
+            <shadowMaterial transparent opacity={0.55} color="#140D08" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
 
           {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
           <ContactShadows
-            position={[0.009, -0.063, 0.01]}
-            opacity={0.85}
-            scale={0.48}
-            blur={0.9}
+            position={[0.003, -0.064, -0.010]}
+            opacity={0.88}
+            scale={0.52}
+            blur={0.85}
             far={0.14}
-            color="#0E0804"
+            color="#0D0804"
           />
         </Suspense>
       </Canvas>
