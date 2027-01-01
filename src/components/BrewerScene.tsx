@@ -69,11 +69,10 @@ function createCremaTexture() {
     size / 2,
     size * 0.5,
   );
-  grad.addColorStop(0.0, '#D6A876');
-  grad.addColorStop(0.38, '#C89862');
-  grad.addColorStop(0.72, '#996438');
-  grad.addColorStop(0.90, '#6B3D1D');
-  grad.addColorStop(1.0, '#5A3318');
+  grad.addColorStop(0.0, '#C89B6B');
+  grad.addColorStop(0.42, '#B6834F');
+  grad.addColorStop(0.75, '#824E29');
+  grad.addColorStop(1.0, '#4E2A12');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -145,15 +144,15 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   const clonedScene = useMemo(() => {
     const copy = scene.clone(true);
 
-    // Darker, warmer antique satin brass matching the moody chiaroscuro travertine room
+    // Darker, warmer antique satin brass matching the single upper-left sunbeam
     const brassMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#9E7A38'),
       metalness: 0.94,
-      roughness: 0.34,
+      roughness: 0.35,
       roughnessMap: textures.brassMap ?? undefined,
       bumpMap: textures.brassMap ?? undefined,
       bumpScale: 0.0038,
-      envMapIntensity: 0.58,
+      envMapIntensity: 0.55,
     });
 
     const kalaiMat = new THREE.MeshStandardMaterial({
@@ -176,8 +175,8 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
       bumpMap: textures.crema?.bumpMap ?? undefined,
       bumpScale: 0.0018,
       metalness: 0.0,
-      roughness: 0.45,
-      envMapIntensity: 0.28,
+      roughness: 0.48,
+      envMapIntensity: 0.24,
     });
 
     copy.traverse((child) => {
@@ -318,22 +317,22 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           alpha: true,
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.86,
+          toneMappingExposure: 0.85,
         }}
       >
         <CameraLookTarget />
-        {/* Low moody room fill so right/back side falls naturally into chiaroscuro shadow */}
-        <ambientLight intensity={0.08} color="#D8C2A2" />
+        {/* Soft warm stone table bounce (zero flat white ambient) */}
+        <hemisphereLight args={['#D8B58A', '#2A1B10', 0.35]} />
 
-        {/* Strong upper-left sunbeam key casting crisp diagonal shadow down-right */}
+        {/* Single master upper-left window sun key casting crisp diagonal shadow */}
         <directionalLight
-          position={[-4.5, 4.8, 2.2]}
-          intensity={3.1}
+          position={[-5, 5.5, 2.5]}
+          intensity={2.9}
           color="#FFE4B5"
           castShadow
           shadow-mapSize={[1024, 1024]}
           shadow-bias={-0.0004}
-          shadow-radius={3.5}
+          shadow-radius={3.8}
           shadow-camera-left={-0.38}
           shadow-camera-right={0.44}
           shadow-camera-top={0.38}
@@ -342,23 +341,8 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           shadow-camera-far={14}
         />
 
-        {/* Faint cool-amber rim light from behind-right to separate brass silhouette from dark foliage */}
-        <directionalLight
-          position={[3.5, 2.5, -2.5]}
-          intensity={0.45}
-          color="#D8A76E"
-        />
-
-        {/* Soft warm fill above-right to lift inner curved reflections of Davara & Tumbler rim */}
-        <pointLight
-          position={[1.8, 1.6, 2.2]}
-          intensity={0.55}
-          decay={0}
-          color="#FFE4BC"
-        />
-
         <Suspense fallback={null}>
-          <Environment preset="apartment" environmentIntensity={0.38} />
+          <Environment preset="apartment" environmentIntensity={0.34} />
 
           {/* Invisible shadow-catcher plane seated at Base_Ring / Davara ground level */}
           <mesh
@@ -367,7 +351,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.55} color="#140D08" />
+            <shadowMaterial transparent opacity={0.56} color="#140C07" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
@@ -375,9 +359,9 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
           <ContactShadows
             position={[0.003, -0.064, -0.010]}
-            opacity={0.88}
+            opacity={0.86}
             scale={0.52}
-            blur={0.85}
+            blur={0.9}
             far={0.14}
             color="#0D0804"
           />
