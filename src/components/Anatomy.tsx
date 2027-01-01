@@ -75,7 +75,6 @@ interface AnatomyProps {
 export function Anatomy({ progress }: AnatomyProps) {
   // Hold fully exploded until 0.88, then smoothly fade across 0.88 → 0.96
   const exitFade = progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.08) : 1;
-  const stageFill = clamp01((progress - 0.28) / 0.56);
 
   const jumpToLayer = (targetProgress: number) => {
     const anatomyEl = document.getElementById('anatomy');
@@ -115,7 +114,7 @@ export function Anatomy({ progress }: AnatomyProps) {
         <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 pt-24 md:pt-28 lg:grid-cols-12">
           {/* Left column: shared site font stack (IBM Plex Sans + IBM Plex Mono) */}
           <div className="flex flex-col lg:col-span-4">
-            <ul className="space-y-1">
+            <ul className="space-y-2.5">
               {ANATOMY_LAYERS.map((layer) => {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
@@ -127,14 +126,14 @@ export function Anatomy({ progress }: AnatomyProps) {
                     <button
                       type="button"
                       onClick={() => jumpToLayer(layer.jumpProgress)}
-                      className="flex w-full flex-col py-3 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
+                      className="flex w-full flex-col py-2.5 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
                       style={{
                         opacity,
                         fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
                       }}
                     >
                       <span
-                        className={`text-[15px] font-medium tracking-[-0.01em] ${
+                        className={`text-[19px] font-medium tracking-[-0.01em] md:text-[22px] 2xl:text-[24px] ${
                           isActive ? 'text-ink-primary' : 'text-ink-secondary'
                         }`}
                       >
@@ -151,19 +150,6 @@ export function Anatomy({ progress }: AnatomyProps) {
                 );
               })}
             </ul>
-
-            {/* Hairline scroll progress bar */}
-            <div className="mt-6 flex items-center gap-3">
-              <div className="h-px flex-1 overflow-hidden bg-border">
-                <div
-                  className="h-full origin-left bg-ink-primary"
-                  style={{ transform: `scaleX(${stageFill})` }}
-                />
-              </div>
-              <span className="num-code text-[13px] font-normal text-ink-secondary">
-                {Math.round(stageFill * 100)}%
-              </span>
-            </div>
           </div>
 
           {/* Center-right open stage for the persistent 3D brewer + hairline leader lines */}
