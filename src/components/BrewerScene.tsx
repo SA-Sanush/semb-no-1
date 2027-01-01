@@ -478,15 +478,15 @@ function BrewerRig({
     const brewerAlpha = 1 - pr.exit;
 
     if (brewerGroupRef.current) {
-      // 1. Real physical lift + left-first S-curve + forward Z depth arc into Anatomy spot
+      // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
       const invT = 1 - t1;
-      const arcX = invT * invT * -0.022 + 2 * invT * t1 * -0.175 + t1 * t1 * 0.056;
+      const arcX = invT * invT * -0.022 + 2 * invT * t1 * -0.175 + t1 * t1 * 0.0;
       const liftArcY = Math.sin(t1 * Math.PI) * 0.028;
       const arcZ = Math.sin(t1 * Math.PI) * 0.055;
 
       brewerGroupRef.current.position.x = arcX;
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.028 * explodePresence;
+        THREE.MathUtils.lerp(-0.065, -0.062, t1) + liftArcY - 0.036 * explodePresence;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
 
@@ -503,10 +503,10 @@ function BrewerRig({
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45);
 
-      // Gentle scale tuck during explode + slight shrink on exit
+      // Bold centered scale during explode + slight shrink on exit
       const scale =
-        THREE.MathUtils.lerp(0.85, 0.78, t1) *
-        (1 - 0.22 * explodePresence) *
+        THREE.MathUtils.lerp(0.85, 0.88, t1) *
+        (1 - 0.14 * explodePresence) *
         (1 - 0.05 * pr.exit);
       brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
