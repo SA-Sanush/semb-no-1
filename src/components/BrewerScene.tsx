@@ -686,14 +686,14 @@ export function BrewerScene({
         }}
       >
         <CameraLookTarget />
-        <hemisphereLight ref={hemiRef} args={['#E8DFCE', '#8C7B63', 0.28]} />
+        <hemisphereLight ref={hemiRef} args={['#C4A67E', '#241911', 0.28]} />
 
         {/* Softened warm forward-left window key feathering shadow naturally down-right */}
         <directionalLight
           ref={keyRef}
           position={[-4.2, 5.2, 2.2]}
           intensity={2.6}
-          color="#FFEBD2"
+          color="#FFE4BD"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-normalBias={0.004}
@@ -707,16 +707,16 @@ export function BrewerScene({
           shadow-camera-far={12}
         />
 
-        {/* Soft warm bounce/rim light matching sunlit plaster wall */}
+        {/* Soft warm rim light behind right side of dark Anatomy stage */}
         <directionalLight
           ref={rimRef}
           position={[3.4, 2.4, -2.6]}
           intensity={0.45}
-          color="#F2E8D8"
+          color="#E5BD84"
         />
 
         <Suspense fallback={null}>
-          <Environment preset="apartment" environmentIntensity={0.42} />
+          <Environment preset="apartment" environmentIntensity={0.35} />
 
           {/* Invisible shadow-catcher plane seated flush on Hero stone & sunlit Anatomy limestone */}
           <mesh
