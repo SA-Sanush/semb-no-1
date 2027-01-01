@@ -102,10 +102,10 @@ export function Anatomy({ progress }: AnatomyProps) {
         {/* Full-width centered display headline above the callouts, strictly behind the z-20 3D brewer */}
         <div
           aria-hidden="false"
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 flex w-full justify-center px-6 pt-[96px] text-center select-none md:px-12 md:pt-[108px] 2xl:px-[96px] 2xl:pt-[116px]"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 flex w-full justify-center px-4 pt-[92px] text-center select-none md:px-8 md:pt-[100px] 2xl:px-12 2xl:pt-[108px]"
         >
           <h2
-            className="w-full text-[clamp(2.5rem,5.2vw,5.4rem)] leading-[1.08] font-normal tracking-normal text-ink-primary/88"
+            className="w-full text-[clamp(2.8rem,6.4vw,7.2rem)] leading-[1.06] font-normal tracking-normal text-ink-primary/88 md:whitespace-nowrap"
             style={{ fontFamily: '"Great Vibes", cursive' }}
           >
             Five solid parts for slow morning decoction
