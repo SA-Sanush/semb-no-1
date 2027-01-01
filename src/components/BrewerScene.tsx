@@ -330,15 +330,16 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           intensity={2.9}
           color="#FFE4B5"
           castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-bias={-0.0004}
-          shadow-radius={3.8}
-          shadow-camera-left={-0.38}
-          shadow-camera-right={0.44}
-          shadow-camera-top={0.38}
-          shadow-camera-bottom={-0.36}
-          shadow-camera-near={1}
-          shadow-camera-far={14}
+          shadow-mapSize={[2048, 2048]}
+          shadow-normalBias={0.004}
+          shadow-bias={-0.0002}
+          shadow-radius={6}
+          shadow-camera-left={-0.24}
+          shadow-camera-right={0.28}
+          shadow-camera-top={0.24}
+          shadow-camera-bottom={-0.22}
+          shadow-camera-near={0.5}
+          shadow-camera-far={12}
         />
 
         <Suspense fallback={null}>
@@ -351,18 +352,19 @@ export function BrewerScene({ active }: BrewerSceneProps) {
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.56} color="#140C07" />
+            <shadowMaterial transparent opacity={0.38} color="#160E09" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
 
-          {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
+          {/* Smooth tight ambient-occlusion crease hugging directly under Base_Ring and Davara */}
           <ContactShadows
             position={[0.003, -0.064, -0.010]}
-            opacity={0.86}
-            scale={0.52}
-            blur={0.9}
-            far={0.14}
+            resolution={512}
+            opacity={0.78}
+            scale={0.40}
+            blur={1.8}
+            far={0.12}
             color="#0D0804"
           />
         </Suspense>
