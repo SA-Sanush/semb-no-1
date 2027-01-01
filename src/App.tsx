@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import Lenis from 'lenis';
 import { Header } from './components/Header';
 import { CookieBanner } from './components/CookieBanner';
 import { ToastStack, type ToastItem, type ToastTone } from './components/ToastStack';
@@ -59,6 +60,44 @@ function AppShell() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const toastCounter = useRef(0);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  // Butter-smooth inertial scrolling (respects prefers-reduced-motion)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const lenis = new Lenis({
+      duration: 1.35,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 0.85,
+      touchMultiplier: 1.2,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = window.requestAnimationFrame(raf);
+    };
+    rafId = window.requestAnimationFrame(raf);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause Lenis while drawer or modal is open so inner scrolling stays native
+  useEffect(() => {
+    if (drawerOpen || uxNotesOpen) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [drawerOpen, uxNotesOpen]);
 
   useEffect(() => {
     injectJsonLd(location.pathname);
