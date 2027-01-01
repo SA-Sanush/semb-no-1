@@ -99,14 +99,20 @@ export function Anatomy({ progress }: AnatomyProps) {
         className="sticky top-0 flex h-[100svh] w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
+        {/* Full-width centered display headline strictly behind the z-20 3D brewer */}
+        <div
+          aria-hidden="false"
+          className="pointer-events-none absolute inset-0 z-0 flex w-full items-center justify-center px-4 text-center select-none md:px-10 2xl:px-[96px]"
+        >
+          <h2 className="w-full text-[clamp(2.4rem,7vw,7.2rem)] leading-[0.98] font-semibold tracking-[-0.03em] text-ink-primary/14">
+            Five solid parts for slow morning decoction
+          </h2>
+        </div>
+
         <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Left column: shared site font stack (IBM Plex Sans + IBM Plex Mono) */}
           <div className="flex flex-col lg:col-span-4">
-            <h2 className="text-[32px] leading-[1.12] font-semibold tracking-[-0.02em] text-ink-primary md:text-[40px] 2xl:text-[44px]">
-              Five solid parts for slow morning decoction
-            </h2>
-
-            <ul className="mt-10 divide-y divide-border border-t border-b border-border">
+            <ul className="divide-y divide-border border-t border-b border-border">
               {ANATOMY_LAYERS.map((layer) => {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
