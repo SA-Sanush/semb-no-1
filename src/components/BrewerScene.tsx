@@ -528,8 +528,8 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Shadow-catcher & baked ContactShadows strictly on Hero (0.00 → 0.16); completely OFF on Anatomy.
-    const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
+    // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
+    const heroShadowFade = 1 - smoothstep(0.0, 0.04, p);
 
     if (shadowMatRef.current) {
       shadowMatRef.current.opacity = 0.34 * heroShadowFade;
