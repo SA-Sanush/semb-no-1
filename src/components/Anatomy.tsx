@@ -82,6 +82,12 @@ export function Anatomy({ progress }: AnatomyProps) {
   // Hold fully exploded until 0.88, then smoothly fade across 0.88 → 0.96
   const exitFade = progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.08) : 1;
 
+  // Determine which single part is currently focused for the left-hand editorial note
+  const activeLayer =
+    [...ANATOMY_LAYERS]
+      .reverse()
+      .find((layer) => progress >= layer.fadeStart) ?? ANATOMY_LAYERS[0];
+
   const jumpToLayer = (targetProgress: number) => {
     const anatomyEl = document.getElementById('anatomy');
     const stageEl = anatomyEl?.parentElement;
@@ -104,13 +110,13 @@ export function Anatomy({ progress }: AnatomyProps) {
         className="sticky top-0 flex h-[100svh] w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Subtle overhead directional lighting tone behind the 3D brewer (zero SVG clutter) */}
+        {/* Subtle chiaroscuro studio depth matching the Hero's upper-left window key light */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 46% 58% at 50% 56%, color-mix(in srgb, var(--brass-mark) 9%, transparent) 0%, transparent 72%)',
+              'radial-gradient(ellipse 68% 62% at 22% 18%, color-mix(in srgb, var(--brass-mark) 14%, transparent) 0%, transparent 62%), radial-gradient(ellipse 48% 58% at 50% 56%, color-mix(in srgb, var(--brass-mark) 10%, transparent) 0%, transparent 72%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 45%, transparent) 0%, transparent 28%, transparent 74%, color-mix(in srgb, var(--surface) 55%, transparent) 100%)',
           }}
         />
 
@@ -128,36 +134,44 @@ export function Anatomy({ progress }: AnatomyProps) {
         </div>
 
         <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 pt-24 md:pt-28 lg:grid-cols-12">
-          {/* Left column: bold Nippo index + Hero-matched editorial serif anchor */}
+          {/* Left column: active editorial note + clickable Nippo index */}
           <div className="flex flex-col lg:col-span-4">
-            <ul className="space-y-3">
+            <ul className="space-y-2.5">
               {ANATOMY_LAYERS.map((layer) => {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
                 );
                 const opacity = 0.42 + 0.58 * t;
-                const isActive = t > 0.4;
+                const isActive = layer.id === activeLayer.id && progress >= layer.fadeStart;
                 return (
                   <li key={layer.id}>
                     <button
                       type="button"
                       onClick={() => jumpToLayer(layer.jumpProgress)}
-                      className="flex w-full flex-col py-2 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
+                      className="group flex w-full flex-col py-2 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
                       style={{
                         opacity,
                         fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
                       }}
                     >
-                      <span
-                        className={`text-[22px] font-medium tracking-[-0.015em] md:text-[25px] 2xl:text-[28px] ${
-                          isActive ? 'text-ink-primary' : 'text-ink-secondary'
-                        }`}
-                      >
-                        {layer.label}
+                      <span className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={`h-px shrink-0 bg-brass-mark transition-all duration-300 ${
+                            isActive ? 'w-6 opacity-100' : 'w-2 opacity-40 group-hover:w-4'
+                          }`}
+                        />
+                        <span
+                          className={`text-[21px] font-medium tracking-[-0.015em] md:text-[24px] 2xl:text-[27px] ${
+                            isActive ? 'text-ink-primary' : 'text-ink-secondary'
+                          }`}
+                        >
+                          {layer.label}
+                        </span>
                       </span>
                       {/* Mobile-only description shown cleanly when layer activates */}
                       {isActive && (
-                        <span className="mt-1 text-[13px] leading-[1.45] text-ink-secondary lg:hidden">
+                        <span className="mt-1 pl-9 text-[13px] leading-[1.45] text-ink-secondary lg:hidden">
                           {layer.detail}
                         </span>
                       )}
@@ -169,17 +183,21 @@ export function Anatomy({ progress }: AnatomyProps) {
           </div>
         </div>
 
-        {/* Hero-matched editorial serif anchor line at bottom-left */}
-        <div
-          className="pointer-events-none absolute bottom-8 left-6 z-10 hidden text-ink-primary/88 md:left-12 md:block 2xl:bottom-[56px] 2xl:left-[96px]"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-        >
-          <p className="font-serif text-[17px] leading-[1.28] font-medium md:text-[20px] 2xl:text-[24px]">
-            Heavy 1.4 mm spun brass
-            <br />
-            Hand-tinned kalai, 10-year weld warranty
-          </p>
-        </div>
+        {/* Non-repeating hardware dimension ledger anchored bottom-left */}
+        <dl className="pointer-events-none absolute bottom-8 left-6 z-10 hidden items-end gap-8 border-t border-border pt-4 md:left-12 md:flex 2xl:bottom-[52px] 2xl:left-[96px]">
+          <div>
+            <dt className="text-[12px] text-ink-secondary">Height</dt>
+            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">17 cm</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-ink-secondary">Wall Gauge</dt>
+            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">1.4 mm</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-ink-secondary">Perforation</dt>
+            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">0.8 mm</dd>
+          </div>
+        </dl>
 
         {/* Viewport-anchored precision leader lines running directly from each 3D part edge to its callout */}
         <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
