@@ -68,6 +68,7 @@ export function Hero() {
         >
           <span>Semb</span>
           <span
+            className="-translate-x-[36px] translate-y-[8px]"
             style={{
               WebkitMaskImage:
                 'linear-gradient(to right, transparent 0%, transparent 7%, black 10%)',
