@@ -7,13 +7,18 @@ import { CoffeeSteam } from './CoffeeSteam';
 
 const MODEL_URL = assetUrl('models/semb-no-1.glb');
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
+function clamp01(x: number): number {
+  return Math.max(0, Math.min(1, x));
 }
 
 function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const c = clamp01(t);
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = clamp01((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -126,34 +131,46 @@ const BRASS_MESH_NAMES = new Set([
   'Davara',
 ]);
 
-// Explode offsets in real-world meters (balanced to keep Lid_Finial cleanly framed)
-const EXPLODE_OFFSETS: Record<string, number> = {
+// Sequential exploded offsets in real-world meters (scaled ÷10 matching ~0.17 m GLB height)
+const EXPLODE_TARGET_Y: Record<string, number> = {
   Lid_Finial: 0.072,
   Upper_Chamber: 0.044,
-  Tamper_Disc: 0.025,
-  Plunger: 0.025,
-  Press_Plate: 0.025,
-  Filter_Disc: 0.014,
+  Tamper_Disc: 0.024,
+  Plunger: 0.024,
+  Press_Plate: 0.024,
+  Filter_Disc: 0.013,
   Lower_Chamber: 0.0,
   Base_Ring: -0.026,
 };
 
 interface BrewerRigProps {
   progressRef: React.MutableRefObject<number>;
+  heroScrollPxRef: React.MutableRefObject<number>;
   shadowMatRef: React.MutableRefObject<THREE.ShadowMaterial | null>;
   contactGroupRef: React.MutableRefObject<THREE.Group | null>;
 }
 
 function BrewerRig({
   progressRef,
+  heroScrollPxRef,
   shadowMatRef,
   contactGroupRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
+  const { camera } = useThree();
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
-  const dampedRef = useRef(0);
-  const steamOpacityRef = useRef(1);
+
+  // Frame-rate independent damped state refs
+  const travelRef = useRef(0);
+  const partRefs = useRef({
+    lid: 0,
+    upper: 0,
+    perfs: 0,
+    lowerTurn: 0,
+    base: 0,
+    exit: 0,
+  });
 
   const textures = useMemo(() => {
     const brassMap = createBrushedBrassTexture();
@@ -173,7 +190,6 @@ function BrewerRig({
     heroScene,
     brewerScene,
     partRecords,
-    heroFadeMaterials,
     brewerFadeMaterials,
     steamOrigin,
   } = useMemo(() => {
@@ -190,7 +206,7 @@ function BrewerRig({
       envMapIntensity: 0.55,
     });
 
-    // Separate material for Tumbler & Davara so they fade independently
+    // Separate opaque material for Tumbler & Davara (scrolls physically off top edge with stone)
     const cupBrassMat = brassMat.clone();
 
     const kalaiMat = new THREE.MeshStandardMaterial({
@@ -227,7 +243,7 @@ function BrewerRig({
       }
     });
 
-    const parts: { mesh: THREE.Mesh; baseY: number; explodeY: number }[] = [];
+    const parts: { mesh: THREE.Mesh; baseY: number; key: string; targetY: number }[] = [];
     let cremaMesh: THREE.Mesh | null = null;
 
     for (const mesh of meshes) {
@@ -281,20 +297,20 @@ function BrewerRig({
       }
 
       if (isCupCluster) {
-        // Keep Tumbler, Davara, and Coffee_Crema on the exact same Y ground plane as brewer
         mesh.position.x += 0.006;
         mesh.position.z -= 0.008;
         heroGroup.add(mesh);
       } else {
         brewerGrp.add(mesh);
-        const matchedKey = Object.keys(EXPLODE_OFFSETS).find((k) =>
+        const matchedKey = Object.keys(EXPLODE_TARGET_Y).find((k) =>
           mesh.name.includes(k),
         );
         if (matchedKey) {
           parts.push({
             mesh,
             baseY: mesh.position.y,
-            explodeY: EXPLODE_OFFSETS[matchedKey],
+            key: matchedKey,
+            targetY: EXPLODE_TARGET_Y[matchedKey],
           });
         }
       }
@@ -313,82 +329,98 @@ function BrewerRig({
       heroScene: heroGroup,
       brewerScene: brewerGrp,
       partRecords: parts,
-      heroFadeMaterials: [cupBrassMat, cremaMat],
       brewerFadeMaterials: [brassMat, kalaiMat, siliconeMat],
       steamOrigin: origin,
     };
   }, [scene, textures]);
 
-  useFrame(() => {
-    const target = progressRef.current;
-    // Soft weighted zero-gravity damping (0.04)
-    dampedRef.current = THREE.MathUtils.lerp(dampedRef.current, target, 0.04);
-    if (target === 0 && dampedRef.current < 0.0005) dampedRef.current = 0;
-
-    const p = dampedRef.current;
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(rawDelta, 0.05);
+    const p = progressRef.current;
 
     // ------------------------------------------------------------------
-    // 1. heroOnlyGroup (Tumbler, Davara, Coffee_Crema, CoffeeSteam)
-    //    Scrolls upward with the travertine stone & fades to 0 (0.00 → 0.14)
+    // 1. heroOnlyGroup: Tumbler, Davara, Coffee_Crema & CoffeeSteam
+    //    Locked 1:1 to the Hero stone scroll offset — physically scrolls
+    //    straight upward off the top of the screen without early fade.
     // ------------------------------------------------------------------
-    const heroExit = smoothstep(0.0, 0.14, p);
-    const heroAlpha = 1 - heroExit;
-    steamOpacityRef.current = heroAlpha;
-
     if (heroOnlyGroupRef.current) {
-      heroOnlyGroupRef.current.position.y = -0.065 + heroExit * 0.22;
-      heroOnlyGroupRef.current.visible = heroAlpha > 0.01;
-    }
-    const heroTransparent = heroAlpha < 0.999;
-    for (const mat of heroFadeMaterials) {
-      if (mat.transparent !== heroTransparent) {
-        mat.transparent = heroTransparent;
-        mat.needsUpdate = true;
-      }
-      mat.opacity = heroAlpha;
+      const vh = Math.max(1, window.innerHeight);
+      const scrollRatio = heroScrollPxRef.current / vh;
+      const persp = camera as THREE.PerspectiveCamera;
+      const camDist = camera.position.length();
+      const visibleHeightWorld =
+        2 * camDist * Math.tan(THREE.MathUtils.degToRad((persp.fov || 32) / 2));
+      heroOnlyGroupRef.current.position.y = -0.065 + scrollRatio * visibleHeightWorld;
+      heroOnlyGroupRef.current.visible = scrollRatio < 1.35;
     }
 
-    // Ground shadows fade out cleanly with the stone backdrop
+    // Smooth ground shadow fade strictly across 0.00 → 0.16
+    const shadowFade = 1 - smoothstep(0.0, 0.16, p);
     if (shadowMatRef.current) {
-      shadowMatRef.current.opacity = 0.34 * heroAlpha;
+      shadowMatRef.current.opacity = 0.34 * shadowFade;
     }
     if (contactGroupRef.current) {
-      contactGroupRef.current.visible = heroAlpha > 0.05;
+      contactGroupRef.current.visible = shadowFade > 0.02;
     }
 
     // ------------------------------------------------------------------
-    // 2. brewerGroup (only the brewer travels into Anatomy)
-    //    0.00 → 0.30 : Silky 3D travel + pitch tilt + ~100° turn + roll sway
-    //    0.30 → 0.72 : Explode into vertical layers & hold for reading
-    //    0.72 → 0.90 : Clean fade out & gentle scale tuck before unpin
+    // 2. brewerGroup: Frame-rate independent THREE.MathUtils.damp
+    //    0.00 → 0.28 : Weighted 3D travel + pitch arc + turn
+    //    0.28 → 0.40 : Lid_Finial lifts
+    //    0.40 → 0.52 : Upper_Chamber lifts
+    //    0.52 → 0.64 : Tamper_Disc / Plunger / Filter_Disc separate
+    //    0.64 → 0.74 : Lower_Chamber subtle +0.10 rad wall-depth turn
+    //    0.74 → 0.84 : Base_Ring drops
+    //    0.84 → 0.96 : Clean fade-out before Anatomy unpins
     // ------------------------------------------------------------------
-    const travelRaw = Math.max(0, Math.min(1, p / 0.30));
-    const t1 = easeInOutCubic(travelRaw);
-    const explode = easeInOutCubic(Math.max(0, Math.min(1, (p - 0.30) / 0.28)));
-    const exitFade = smoothstep(0.72, 0.90, p);
-    const brewerAlpha = 1 - exitFade;
+    const targetTravel = easeInOutCubic(p / 0.28);
+    const targetLid = easeInOutCubic((p - 0.28) / 0.12);
+    const targetUpper = easeInOutCubic((p - 0.40) / 0.12);
+    const targetPerfs = easeInOutCubic((p - 0.52) / 0.12);
+    const targetLowerTurn = easeInOutCubic((p - 0.64) / 0.10);
+    const targetBase = easeInOutCubic((p - 0.74) / 0.10);
+    const targetExit = smoothstep(0.84, 0.96, p);
+
+    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 3.2, dt);
+    const pr = partRefs.current;
+    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 4.0, dt);
+    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 4.0, dt);
+    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 4.0, dt);
+    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 4.0, dt);
+    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 4.0, dt);
+    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 4.0, dt);
+
+    // Keep scrollY=0 strictly locked
+    if (p === 0 && travelRef.current < 0.0005) travelRef.current = 0;
+
+    const t1 = travelRef.current;
+    const explodePresence = Math.max(pr.lid, pr.upper);
+    const brewerAlpha = 1 - pr.exit;
 
     if (brewerGroupRef.current) {
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(-0.022, 0.056, t1);
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.055, t1) - 0.030 * explode;
+        THREE.MathUtils.lerp(-0.065, -0.056, t1) - 0.028 * explodePresence;
       brewerGroupRef.current.position.z = THREE.MathUtils.lerp(-0.015, 0.0, t1);
 
-      // Gentle pitch tilt (0.04 → -0.18 during travel, settles to -0.08 for exploded view)
-      const tiltDip = Math.sin(t1 * Math.PI) * -0.14;
+      // Weighted pitch arc: 0.04 → -0.14 dip → settles at -0.06
+      const pitchDip = Math.sin(t1 * Math.PI) * -0.13;
       brewerGroupRef.current.rotation.x =
-        THREE.MathUtils.lerp(0.04, -0.08, t1) + tiltDip;
+        THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchDip;
 
-      // Slow cinematic turn (~100° across travel + subtle drift during explode)
+      // Smooth turn (+0.65 rad travel + gentle +0.10 rad Lower_Chamber showcase)
       brewerGroupRef.current.rotation.y =
-        -0.18 + Math.PI * 0.55 * t1 + 0.14 * explode;
+        -0.18 + 0.65 * t1 + 0.10 * pr.lowerTurn;
 
-      // Subtle organic roll sway
-      brewerGroupRef.current.rotation.z = Math.sin(t1 * Math.PI) * 0.06;
+      // Subtle roll sway
+      brewerGroupRef.current.rotation.z = Math.sin(t1 * Math.PI) * 0.045;
 
-      // Clean scale tuck during explode + gentle shrink on exit
-      const baseScale = THREE.MathUtils.lerp(0.85, 0.78, t1) * (1 - 0.24 * explode);
-      brewerGroupRef.current.scale.setScalar(baseScale * (1 - 0.06 * exitFade));
+      // Gentle scale tuck during explode + slight shrink on exit
+      const scale =
+        THREE.MathUtils.lerp(0.85, 0.78, t1) *
+        (1 - 0.22 * explodePresence) *
+        (1 - 0.05 * pr.exit);
+      brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
@@ -401,15 +433,28 @@ function BrewerRig({
       mat.opacity = brewerAlpha;
     }
 
-    // Separate individual brewer layers along Y during 0.30 → 0.58 (held to 0.72+)
+    // Apply sequential vertical part splits locked to each scroll sub-window
     for (const part of partRecords) {
-      part.mesh.position.y = part.baseY + part.explodeY * explode;
+      let factor = 0;
+      if (part.key === 'Lid_Finial') factor = pr.lid;
+      else if (part.key === 'Upper_Chamber') factor = pr.upper;
+      else if (
+        part.key === 'Tamper_Disc' ||
+        part.key === 'Plunger' ||
+        part.key === 'Press_Plate' ||
+        part.key === 'Filter_Disc'
+      ) {
+        factor = pr.perfs;
+      } else if (part.key === 'Base_Ring') {
+        factor = pr.base;
+      }
+      part.mesh.position.y = part.baseY + part.targetY * factor;
     }
   });
 
   return (
     <>
-      {/* Independent Hero-only group (scrolls upward and disappears with the stone) */}
+      {/* Separate Hero prop group locked 1:1 to stone table scroll offset */}
       <group
         ref={heroOnlyGroupRef}
         position={[-0.022, -0.065, -0.015]}
@@ -417,10 +462,10 @@ function BrewerRig({
         scale={0.85}
       >
         <primitive object={heroScene} />
-        <CoffeeSteam origin={steamOrigin} opacityRef={steamOpacityRef} />
+        <CoffeeSteam origin={steamOrigin} />
       </group>
 
-      {/* Independent Brewer group (travels into Anatomy and explodes) */}
+      {/* Independent traveling Brewer group */}
       <group
         ref={brewerGroupRef}
         position={[-0.022, -0.065, -0.015]}
@@ -444,6 +489,7 @@ function CameraLookTarget() {
 interface BrewerSceneProps {
   active: boolean;
   progressRef: React.MutableRefObject<number>;
+  heroScrollPxRef: React.MutableRefObject<number>;
   wrapperOpacity?: number;
   visible?: boolean;
 }
@@ -451,6 +497,7 @@ interface BrewerSceneProps {
 export function BrewerScene({
   active,
   progressRef,
+  heroScrollPxRef,
   wrapperOpacity = 1,
   visible = true,
 }: BrewerSceneProps) {
@@ -503,7 +550,7 @@ export function BrewerScene({
           shadow-camera-far={12}
         />
 
-        {/* Soft warm rim light behind right side of dark Anatomy stage so brass shimmers as it turns */}
+        {/* Soft warm rim light behind right side of dark Anatomy stage */}
         <directionalLight
           position={[3.4, 2.4, -2.6]}
           intensity={0.45}
@@ -513,7 +560,7 @@ export function BrewerScene({
         <Suspense fallback={null}>
           <Environment preset="apartment" environmentIntensity={0.35} />
 
-          {/* Invisible shadow-catcher plane fading out cleanly during Hero exit */}
+          {/* Invisible shadow-catcher plane fading out cleanly across 0.00 → 0.16 */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
             position={[-0.002, -0.065, -0.015]}
@@ -530,6 +577,7 @@ export function BrewerScene({
 
           <BrewerRig
             progressRef={progressRef}
+            heroScrollPxRef={heroScrollPxRef}
             shadowMatRef={shadowMatRef}
             contactGroupRef={contactGroupRef}
           />

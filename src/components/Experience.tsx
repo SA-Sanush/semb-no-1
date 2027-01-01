@@ -4,13 +4,14 @@ import { Anatomy } from './Anatomy';
 import { BrewerScene } from './BrewerScene';
 
 /**
- * Wraps Hero and Anatomy over ONE single persistent React Three Fiber <Canvas>
- * so the exact same semb-no-1.glb brewer physically travels from Hero into the
- * dark warm-espresso Anatomy stage, explodes, and cleanly fades out before #anatomy exits.
+ * Wraps Hero and Anatomy over ONE single persistent React Three Fiber <Canvas>.
+ * - heroOnlyGroup (Tumbler, Davara, Coffee_Crema, CoffeeSteam) scrolls upward 1:1 with the stone.
+ * - brewerGroup detaches, turns smoothly into Anatomy, explodes sequentially, and fades out cleanly.
  */
 export function Experience() {
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
+  const heroScrollPxRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [canvasActive, setCanvasActive] = useState(true);
   const [canvasOpacity, setCanvasOpacity] = useState(1);
@@ -26,15 +27,16 @@ export function Experience() {
         const scrollable = Math.max(1, rect.height - window.innerHeight);
         const raw = Math.max(0, Math.min(1, -rect.top / scrollable));
         progressRef.current = raw;
+        heroScrollPxRef.current = Math.max(0, -rect.top);
         setProgress(raw);
 
         // Strictly hide canvas before #anatomy unpins so zero 3D bleeds onto ₹2,390 buy box
-        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.94;
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.97;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
 
-        if (raw >= 0.80) {
-          setCanvasOpacity(Math.max(0, 1 - (raw - 0.80) / 0.12));
+        if (raw >= 0.84) {
+          setCanvasOpacity(Math.max(0, 1 - (raw - 0.84) / 0.12));
         } else {
           setCanvasOpacity(1);
         }
@@ -64,14 +66,15 @@ export function Experience() {
       <BrewerScene
         active={canvasActive}
         progressRef={progressRef}
+        heroScrollPxRef={heroScrollPxRef}
         wrapperOpacity={canvasOpacity}
         visible={canvasVisible}
       />
 
-      {/* Phase 1 HTML Hero (fades out cleanly as brewer lifts into Anatomy) */}
-      <Hero scrollProgress={progress} />
+      {/* Hero stays solidly grounded on the stone and scrolls physically off the top edge */}
+      <Hero />
 
-      {/* Phase 2 HTML Anatomy stage (sticky viewport synced with exploded parts) */}
+      {/* Sticky Anatomy stage synchronized with sequential exploded part reveals */}
       <Anatomy progress={progress} />
     </div>
   );

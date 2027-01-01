@@ -2,58 +2,66 @@ interface AnatomyLayer {
   id: string;
   label: string;
   detail: string;
-  activateAt: number;
+  fadeStart: number;
+  fadeEnd: number;
   topPercent: string;
 }
 
+// Each callout fades in AFTER its matching 3D part begins separating
 const ANATOMY_LAYERS: AnatomyLayer[] = [
   {
     id: 'lid',
     label: 'Stepped Finial Lid',
     detail: 'Tight thermal seal traps steam and maintains brew temperature.',
-    activateAt: 0.36,
+    fadeStart: 0.33,
+    fadeEnd: 0.40,
     topPercent: '18%',
   },
   {
     id: 'upper',
     label: '1.4 mm Spun-Brass Upper Chamber',
     detail: 'Even heat distribution; hand-tinned kalai interior.',
-    activateAt: 0.43,
+    fadeStart: 0.45,
+    fadeEnd: 0.52,
     topPercent: '34%',
   },
   {
     id: 'perforations',
     label: 'Precision Gravity Perforations',
     detail: 'Calibrated flow rate for thick, sediment-free decoction.',
-    activateAt: 0.50,
+    fadeStart: 0.57,
+    fadeEnd: 0.64,
     topPercent: '49%',
   },
   {
     id: 'lower',
     label: 'Lower Decoction Vessel',
     detail: 'Holds a full morning pour without thin-tin heat loss.',
-    activateAt: 0.57,
+    fadeStart: 0.68,
+    fadeEnd: 0.74,
     topPercent: '65%',
   },
   {
     id: 'base',
     label: 'Silicone Base Ring',
     detail: 'Dampens clatter and protects stone or wood countertops.',
-    activateAt: 0.64,
+    fadeStart: 0.78,
+    fadeEnd: 0.84,
     topPercent: '80%',
   },
 ];
+
+function clamp01(x: number): number {
+  return Math.max(0, Math.min(1, x));
+}
 
 interface AnatomyProps {
   progress: number;
 }
 
 export function Anatomy({ progress }: AnatomyProps) {
-  // Smoothly fade callouts out during exit window (0.76 → 0.90) before sticky container unpins
-  const exitFade =
-    progress > 0.76
-      ? Math.max(0, 1 - (progress - 0.76) / 0.14)
-      : 1;
+  // Smoothly fade entire Anatomy layer out across exit window (0.84 → 0.96)
+  const exitFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.12) : 1;
 
   return (
     <section
@@ -62,7 +70,7 @@ export function Anatomy({ progress }: AnatomyProps) {
       className="relative z-10 min-h-[340vh] w-full overflow-x-clip bg-gradient-to-b from-[#120D0A] via-[#15100C] to-[#18120E] text-[#EDE1CE]"
     >
       <div
-        className="sticky top-0 flex h-screen w-full items-center px-6 transition-opacity duration-200 md:px-12 2xl:px-[96px]"
+        className="sticky top-0 flex h-screen w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
@@ -82,17 +90,19 @@ export function Anatomy({ progress }: AnatomyProps) {
 
             <ol className="mt-10 divide-y divide-[#B8914A]/20 border-t border-b border-[#B8914A]/20">
               {ANATOMY_LAYERS.map((layer) => {
-                const active = progress >= layer.activateAt;
+                const t = clamp01(
+                  (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
+                );
+                const opacity = 0.22 + 0.78 * t;
                 return (
                   <li
                     key={layer.id}
-                    className={`py-3.5 transition-opacity duration-300 ${
-                      active ? 'opacity-100' : 'opacity-40'
-                    }`}
+                    className="py-3.5"
+                    style={{ opacity }}
                   >
                     <p
-                      className={`text-[14px] font-medium transition-colors duration-300 2xl:text-[15px] ${
-                        active ? 'text-[#EDE1CE]' : 'text-[#C8B9A6]'
+                      className={`text-[14px] font-medium 2xl:text-[15px] ${
+                        t > 0.4 ? 'text-[#EDE1CE]' : 'text-[#C8B9A6]'
                       }`}
                     >
                       {layer.label}
@@ -109,16 +119,19 @@ export function Anatomy({ progress }: AnatomyProps) {
           {/* Center-right open stage for the persistent 3D brewer + brass leader lines */}
           <div className="relative hidden h-[78vh] lg:col-span-8 lg:block">
             {ANATOMY_LAYERS.map((layer) => {
-              const active = progress >= layer.activateAt && progress < 0.86;
+              const t = clamp01(
+                (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
+              );
+              const shiftX = (1 - t) * 14;
               return (
                 <div
                   key={layer.id}
-                  style={{ top: layer.topPercent }}
-                  className={`pointer-events-none absolute right-0 flex w-[42%] items-center transition-all duration-300 ${
-                    active
-                      ? 'translate-x-0 opacity-100'
-                      : 'translate-x-3 opacity-0'
-                  }`}
+                  style={{
+                    top: layer.topPercent,
+                    opacity: t,
+                    transform: `translate3d(${shiftX}px, 0, 0)`,
+                  }}
+                  className="pointer-events-none absolute right-0 flex w-[42%] items-center"
                 >
                   <span className="h-px flex-1 bg-[#B8914A]/60" />
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8914A]" />
