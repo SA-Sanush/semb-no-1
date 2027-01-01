@@ -69,11 +69,11 @@ function createCremaTexture() {
     size / 2,
     size * 0.5,
   );
-  grad.addColorStop(0.0, '#8A5A32');
-  grad.addColorStop(0.32, '#B07E4E');
-  grad.addColorStop(0.62, '#C49562');
-  grad.addColorStop(0.84, '#704120');
-  grad.addColorStop(1.0, '#4A2711');
+  grad.addColorStop(0.0, '#D6A876');
+  grad.addColorStop(0.38, '#C89862');
+  grad.addColorStop(0.72, '#996438');
+  grad.addColorStop(0.90, '#6B3D1D');
+  grad.addColorStop(1.0, '#5A3318');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
@@ -174,10 +174,10 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
       color: new THREE.Color('#FFFFFF'),
       map: textures.crema?.map ?? undefined,
       bumpMap: textures.crema?.bumpMap ?? undefined,
-      bumpScale: 0.002,
+      bumpScale: 0.0018,
       metalness: 0.0,
-      roughness: 0.5,
-      envMapIntensity: 0.25,
+      roughness: 0.45,
+      envMapIntensity: 0.28,
     });
 
     copy.traverse((child) => {
@@ -213,6 +213,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
             mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
           }
         }
+        mesh.position.y += 0.0055;
         mesh.material = cremaMat;
       } else if (matName.includes('Kalai')) {
         mesh.material = kalaiMat;
@@ -263,7 +264,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
       ref={rigRef}
       position={[-0.016, -0.065, 0]}
       rotation={[0.04, -0.18, 0]}
-      scale={0.92}
+      scale={0.85}
     >
       <primitive object={clonedScene} />
       <CoffeeSteam origin={steamOrigin} />
@@ -302,7 +303,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         shadows="percentage"
         frameloop={active ? 'always' : 'never'}
         dpr={[1, 2]}
-        camera={{ position: [0.015, 0.195, 0.415], fov: 32, near: 0.01, far: 10 }}
+        camera={{ position: [0.015, 0.195, 0.455], fov: 32, near: 0.01, far: 10 }}
         gl={{
           alpha: true,
           antialias: true,
@@ -336,6 +337,14 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           position={[3.5, 2.5, -2.5]}
           intensity={0.45}
           color="#D8A76E"
+        />
+
+        {/* Soft warm fill above-right to lift inner curved reflections of Davara & Tumbler rim */}
+        <pointLight
+          position={[1.8, 1.6, 2.2]}
+          intensity={0.55}
+          decay={0}
+          color="#FFE4BC"
         />
 
         <Suspense fallback={null}>
