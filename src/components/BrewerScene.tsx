@@ -441,29 +441,7 @@ function BrewerRig({
         window.scrollY < window.innerHeight * 1.35;
     }
 
-    // Hero shadow fades cleanly out across 0.00 → 0.16; sunlit Anatomy shadow fades in across 0.24 → 0.36
-    const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
-    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.88, 0.96, p));
-    if (shadowMatRef.current) {
-      if (p < 0.20) {
-        shadowMatRef.current.opacity = 0.34 * heroShadowFade;
-        shadowMatRef.current.color.set('#1A110A');
-      } else {
-        shadowMatRef.current.opacity = 0.26 * anatomyShadowIn;
-        shadowMatRef.current.color.set('#4B3E2E');
-      }
-    }
-    if (shadowMeshRef.current) {
-      if (p < 0.20) {
-        shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
-      } else {
-        // Seated flush beneath the exploded charcoal Base_Ring on the sunlit limestone tabletop
-        shadowMeshRef.current.position.set(0.0, -0.108, 0.0);
-      }
-    }
-    if (contactGroupRef.current) {
-      contactGroupRef.current.visible = heroShadowFade > 0.02;
-    }
+    // (shadow plane & contact crease updated live right below brewerGroup transform)
 
     // ------------------------------------------------------------------
     // 2. brewerGroup: Frame-rate independent THREE.MathUtils.damp
@@ -500,16 +478,26 @@ function BrewerRig({
 
     // Smoothly transition lighting from moody dark Hero (t1=0) → bright sunlit plaster Anatomy (t1=1)
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.05, t1);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.35, t1);
     }
     if (keyRef.current) {
-      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.1, t1);
+      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.8, t1);
+      keyRef.current.position.set(
+        THREE.MathUtils.lerp(-4.2, -5.0, t1),
+        THREE.MathUtils.lerp(5.2, 4.4, t1),
+        THREE.MathUtils.lerp(2.2, 2.6, t1),
+      );
     }
     if (rimRef.current) {
-      rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.85, t1);
+      rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.95, t1);
     }
+
     const explodePresence = Math.max(pr.lid, pr.upper);
     const brewerAlpha = 1 - pr.exit;
+    const scale =
+      THREE.MathUtils.lerp(0.85, 0.86, t1) *
+      (1 - 0.19 * explodePresence) *
+      (1 - 0.05 * pr.exit);
 
     if (brewerGroupRef.current) {
       // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
@@ -537,13 +525,44 @@ function BrewerRig({
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45);
 
-      // Bold centered scale fitting cleanly beneath the display headline
-      const scale =
-        THREE.MathUtils.lerp(0.85, 0.86, t1) *
-        (1 - 0.19 * explodePresence) *
-        (1 - 0.05 * pr.exit);
       brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
+    }
+
+    // Lock shadow-catcher & contact crease flush beneath live Base_Ring bottom every frame
+    const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
+    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.88, 0.96, p));
+    const liveBaseBottomY =
+      (brewerGroupRef.current?.position.y ?? -0.065) + (-0.023 * pr.base) * scale;
+
+    if (shadowMatRef.current) {
+      if (p < 0.20) {
+        shadowMatRef.current.opacity = 0.34 * heroShadowFade;
+        shadowMatRef.current.color.set('#1A110A');
+      } else {
+        shadowMatRef.current.opacity = 0.28 * anatomyShadowIn;
+        shadowMatRef.current.color.set('#3E3224');
+      }
+    }
+    if (shadowMeshRef.current) {
+      if (p < 0.20) {
+        shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
+      } else {
+        shadowMeshRef.current.position.set(0.0, liveBaseBottomY, 0.0);
+      }
+    }
+    if (contactGroupRef.current) {
+      if (p < 0.20) {
+        contactGroupRef.current.position.set(0, 0, 0);
+        contactGroupRef.current.visible = heroShadowFade > 0.02;
+      } else {
+        contactGroupRef.current.position.set(
+          brewerGroupRef.current?.position.x ?? 0,
+          liveBaseBottomY + 0.064,
+          brewerGroupRef.current?.position.z ?? 0,
+        );
+        contactGroupRef.current.visible = anatomyShadowIn > 0.02;
+      }
     }
 
     const brewerTransparent = brewerAlpha < 0.999;
