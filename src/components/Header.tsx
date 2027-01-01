@@ -138,7 +138,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     <header
       className={
         transparent
-          ? 'fixed top-0 right-0 left-0 z-40 h-[72px] w-full bg-transparent text-[#EDE1CE] transition-colors duration-200'
+          ? 'fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent text-[#EDE1CE] transition-colors duration-200'
           : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
       }
     >
@@ -146,7 +146,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       {transparent && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[84px]"
+          className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[96px]"
           style={{
             background: 'linear-gradient(to bottom, rgba(21,16,13,0.42), transparent)',
           }}
@@ -165,7 +165,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           aria-label={sembData.brand.name}
           className={`inline-flex items-center whitespace-nowrap font-serif font-semibold tracking-[0.12em] ${
             transparent
-              ? 'text-[20px] text-[#EDE1CE] 2xl:text-[22px]'
+              ? 'text-[22px] text-[#EDE1CE] 2xl:text-[28px]'
               : 'text-base text-ink-primary'
           }`}
           style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
@@ -175,7 +175,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
               <span>S</span>
               <BrewerMarkIcon
                 strokeWidth={1.65}
-                className="mx-[2px] h-[20px] w-[16px] shrink-0 -translate-y-[1px]"
+                className="mx-[2px] h-[25px] w-[20px] shrink-0 -translate-y-[1px]"
               />
               <span>MB</span>
             </>
@@ -194,7 +194,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           aria-label="Page sections"
           className={
             transparent
-              ? 'hidden items-center gap-7 md:flex 2xl:gap-[40px]'
+              ? 'hidden items-center gap-7 md:flex 2xl:gap-[44px]'
               : 'hidden items-center gap-6 md:flex'
           }
         >
@@ -207,7 +207,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                     href={`#${item.id}`}
                     className={
                       transparent
-                        ? 'text-[14px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[15px]'
+                        ? 'text-[15px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[18px]'
                         : active
                           ? 'nav-active-pill text-sm font-medium whitespace-nowrap'
                           : 'text-sm font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap'
@@ -239,13 +239,13 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
               })}
         </nav>
 
-        <div className={transparent ? 'flex items-center gap-5 2xl:gap-[28px]' : 'flex items-center gap-5'}>
+        <div className={transparent ? 'flex items-center gap-6 2xl:gap-[32px]' : 'flex items-center gap-5'}>
           <button
             type="button"
             onClick={onOpenUxNotes}
             className={`hidden h-9 items-center font-medium md:inline-flex whitespace-nowrap ${
               transparent
-                ? 'text-[14px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[15px]'
+                ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border px-3 text-sm text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
             }`}
           >
@@ -258,7 +258,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
             className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
               transparent
-                ? 'text-[14px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[15px]'
+                ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border-strong px-2.5 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
@@ -276,7 +276,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             onClick={onOpenCart}
             className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
               transparent
-                ? 'text-[14px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[15px]'
+                ? 'text-[15px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border-strong bg-surface px-3 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
