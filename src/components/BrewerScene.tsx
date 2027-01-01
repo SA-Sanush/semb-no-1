@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { assetUrl } from '../lib/assetUrl';
@@ -146,13 +146,13 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
 
     // Darker, warmer antique satin brass matching the moody chiaroscuro travertine room
     const brassMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color('#9E7B38'),
+      color: new THREE.Color('#9E7A38'),
       metalness: 0.94,
-      roughness: 0.36,
+      roughness: 0.34,
       roughnessMap: textures.brassMap ?? undefined,
       bumpMap: textures.brassMap ?? undefined,
       bumpScale: 0.0038,
-      envMapIntensity: 0.65,
+      envMapIntensity: 0.58,
     });
 
     const kalaiMat = new THREE.MeshStandardMaterial({
@@ -246,8 +246,8 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   useFrame(() => {
     if (!rigRef.current) return;
     const maxTilt = THREE.MathUtils.degToRad(4.2);
-    const targetRotY = pointer.current.x * maxTilt;
-    const targetRotX = -pointer.current.y * maxTilt * 0.5;
+    const targetRotY = -0.18 + pointer.current.x * maxTilt;
+    const targetRotX = 0.04 - pointer.current.y * maxTilt * 0.5;
     rigRef.current.rotation.y = THREE.MathUtils.lerp(
       rigRef.current.rotation.y,
       targetRotY,
@@ -261,7 +261,12 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   });
 
   return (
-    <group ref={rigRef} position={[-0.008, -0.075, 0]} scale={0.92}>
+    <group
+      ref={rigRef}
+      position={[-0.008, -0.075, 0]}
+      rotation={[0.04, -0.18, 0]}
+      scale={0.92}
+    >
       <primitive object={clonedScene} />
       <CoffeeSteam origin={steamOrigin} />
     </group>
@@ -269,9 +274,10 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
 }
 
 function CameraLookTarget() {
-  useFrame(({ camera }) => {
-    camera.lookAt(0.015, 0.005, 0);
-  });
+  const { camera } = useThree();
+  useEffect(() => {
+    camera.lookAt(0.012, 0.003, 0);
+  }, [camera]);
   return null;
 }
 
@@ -298,27 +304,27 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         shadows="percentage"
         frameloop={active ? 'always' : 'never'}
         dpr={[1, 2]}
-        camera={{ position: [0, 0.138, 0.445], fov: 35, near: 0.01, far: 10 }}
+        camera={{ position: [0.015, 0.195, 0.415], fov: 32, near: 0.01, far: 10 }}
         gl={{
           alpha: true,
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.88,
+          toneMappingExposure: 0.86,
         }}
       >
         <CameraLookTarget />
         {/* Low moody room fill so right/back side falls naturally into chiaroscuro shadow */}
-        <ambientLight intensity={0.10} color="#D8C2A2" />
+        <ambientLight intensity={0.08} color="#D8C2A2" />
 
-        {/* Strong upper-left sunbeam key casting grounded diagonal shadow down-right */}
+        {/* Strong upper-left sunbeam key casting crisp diagonal shadow down-right */}
         <directionalLight
-          position={[-4.5, 4.8, 2.5]}
-          intensity={2.6}
-          color="#FFE9C2"
+          position={[-4.8, 5.2, 2.2]}
+          intensity={3.1}
+          color="#FFE4B5"
           castShadow
           shadow-mapSize={[1024, 1024]}
-          shadow-bias={-0.0005}
-          shadow-radius={4}
+          shadow-bias={-0.0004}
+          shadow-radius={3.5}
           shadow-camera-left={-0.38}
           shadow-camera-right={0.44}
           shadow-camera-top={0.38}
@@ -327,15 +333,15 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           shadow-camera-far={14}
         />
 
-        {/* Subtle warm-dark rim from back-right so silhouette separates from dark foliage */}
+        {/* Faint cool-amber rim light from behind-right to separate brass silhouette from dark foliage */}
         <directionalLight
-          position={[1.4, 0.5, -1.1]}
-          intensity={0.42}
-          color="#C9A87A"
+          position={[3.5, 2.5, -2.5]}
+          intensity={0.45}
+          color="#D8A76E"
         />
 
         <Suspense fallback={null}>
-          <Environment preset="apartment" environmentIntensity={0.42} />
+          <Environment preset="apartment" environmentIntensity={0.38} />
 
           {/* Invisible shadow-catcher plane seated at Base_Ring / Davara plane */}
           <mesh
@@ -344,7 +350,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.52} color="#160F0A" />
+            <shadowMaterial transparent opacity={0.58} color="#140D08" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
@@ -352,11 +358,11 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
           <ContactShadows
             position={[0.017, -0.073, 0.01]}
-            opacity={0.82}
+            opacity={0.85}
             scale={0.48}
-            blur={1.0}
+            blur={0.9}
             far={0.14}
-            color="#120C07"
+            color="#0E0804"
           />
         </Suspense>
       </Canvas>
