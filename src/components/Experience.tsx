@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { Hero } from './Hero';
 import { Anatomy } from './Anatomy';
+import { BrewStory } from './BrewStory';
 import { BrewerScene } from './BrewerScene';
 
+function clamp01(x: number): number {
+  return Math.max(0, Math.min(1, x));
+}
+
 /**
- * Wraps Hero and Anatomy over ONE single persistent React Three Fiber <Canvas>.
- * - heroOnlyGroup (Tumbler, Davara, Coffee_Crema, CoffeeSteam) tracks window.scrollY 1:1.
- * - brewerGroup detaches, turns smoothly into Anatomy, explodes sequentially, and fades out 0.88 → 0.96.
+ * Wraps Hero, Anatomy, and BrewStory over ONE single persistent React Three Fiber <Canvas>.
+ * - Hero (stage 0.00 → 0.21): 100% locked.
+ * - Anatomy (stage 0.00 → 0.62): remapped to [0..1] preserving exact exploded timing.
+ * - BrewStory (stage 0.62 → 1.00): brewer re-assembles cleanly (ZERO blank screen!)
+ *   and glides right above the anchored PourSequence stream before fading into the buy box.
  */
 export function Experience() {
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const [progress, setProgress] = useState(0);
+  const anatomyProgressRef = useRef(0);
+  const brewProgressRef = useRef(0);
+
+  const [anatomyProgress, setAnatomyProgress] = useState(0);
+  const [brewProgress, setBrewProgress] = useState(0);
   const [canvasActive, setCanvasActive] = useState(true);
   const [canvasOpacity, setCanvasOpacity] = useState(1);
   const [canvasVisible, setCanvasVisible] = useState(true);
@@ -24,17 +35,27 @@ export function Experience() {
       if (el) {
         const rect = el.getBoundingClientRect();
         const scrollable = Math.max(1, rect.height - window.innerHeight);
-        const raw = Math.max(0, Math.min(1, -rect.top / scrollable));
-        progressRef.current = raw;
-        setProgress(raw);
+        const stageRaw = clamp01(-rect.top / scrollable);
 
-        // Hold fully visible until 0.92, fade cleanly across 0.92 → 0.98
-        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.985;
+        // Keep Hero + Anatomy timing identical to previous 390vh stage
+        const aP = clamp01(stageRaw / 0.60);
+        // BrewStory spans seamlessly from 0.56 → 1.00 (no dead gap between Anatomy & Let It Bloom)
+        const bP = clamp01((stageRaw - 0.56) / 0.44);
+
+        progressRef.current = stageRaw;
+        anatomyProgressRef.current = aP;
+        brewProgressRef.current = bP;
+
+        setAnatomyProgress(aP);
+        setBrewProgress(bP);
+
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && stageRaw < 0.995;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
 
-        if (raw >= 0.92) {
-          setCanvasOpacity(Math.max(0, 1 - (raw - 0.92) / 0.06));
+        // Smooth exit strictly at very end of BrewStory as ₹2,390 buy box slides in
+        if (stageRaw >= 0.93) {
+          setCanvasOpacity(Math.max(0, 1 - (stageRaw - 0.93) / 0.065));
         } else {
           setCanvasOpacity(1);
         }
@@ -60,10 +81,11 @@ export function Experience() {
 
   return (
     <div ref={stageRef} className="relative w-full overflow-x-clip bg-[#120D0A]">
-      {/* Persistent single WebGL <Canvas> pinned strictly over Hero + Anatomy */}
+      {/* Single persistent WebGL <Canvas> spanning Hero → Anatomy → BrewStory */}
       <BrewerScene
         active={canvasActive}
-        progressRef={progressRef}
+        progressRef={anatomyProgressRef}
+        brewProgressRef={brewProgressRef}
         wrapperOpacity={canvasOpacity}
         visible={canvasVisible}
       />
@@ -71,8 +93,11 @@ export function Experience() {
       {/* Hero stays solidly grounded on the stone and scrolls physically off the top edge */}
       <Hero />
 
-      {/* Sticky Anatomy stage synchronized with sequential exploded part reveals */}
-      <Anatomy progress={progress} />
+      {/* Sticky Anatomy stage — ZERO premature fade so brewer stays visible into Let It Bloom */}
+      <Anatomy progress={anatomyProgress} />
+
+      {/* Pinned Chapter 02 → 03: Let It Bloom → Morning Decoction anchored beneath re-assembled brewer */}
+      <BrewStory progress={brewProgress} progressRef={brewProgressRef} />
     </div>
   );
 }

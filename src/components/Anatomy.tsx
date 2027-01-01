@@ -75,8 +75,8 @@ interface AnatomyProps {
 }
 
 export function Anatomy({ progress }: AnatomyProps) {
-  // Hold fully exploded until 0.92, then smoothly fade across 0.92 → 0.98
-  const exitFade = progress > 0.92 ? Math.max(0, 1 - (progress - 0.92) / 0.06) : 1;
+  // Keep Anatomy visible into BrewStory cross-fade (no blank screen gap)
+  const exitFade = progress > 0.96 ? Math.max(0, 1 - (progress - 0.96) / 0.04) : 1;
 
   return (
     <section

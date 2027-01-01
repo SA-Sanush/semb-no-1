@@ -192,6 +192,7 @@ const EXPLODE_TARGET_Y: Record<string, number> = {
 
 interface BrewerRigProps {
   progressRef: React.MutableRefObject<number>;
+  brewProgressRef: React.MutableRefObject<number>;
   shadowMatRef: React.MutableRefObject<THREE.ShadowMaterial | null>;
   shadowMeshRef: React.MutableRefObject<THREE.Mesh | null>;
   contactGroupRef: React.MutableRefObject<THREE.Group | null>;
@@ -204,6 +205,7 @@ interface BrewerRigProps {
 
 function BrewerRig({
   progressRef,
+  brewProgressRef,
   shadowMatRef,
   shadowMeshRef,
   contactGroupRef,
@@ -432,6 +434,11 @@ function BrewerRig({
   useFrame((_, rawDelta) => {
     const dt = Math.min(rawDelta, 0.05);
     const p = progressRef.current;
+    const brewP = brewProgressRef.current;
+    // Smoothly re-assemble all 5 exploded parts into a closed brewer entering Let It Bloom
+    const reassemble = smoothstep(0.0, 0.34, brewP);
+    const splitMult = 1 - reassemble;
+    const brewGlide = easeInOutCubic(brewP / 0.38);
 
     // ------------------------------------------------------------------
     // 1. heroOnlyGroup: Exact 1:1 viewport world-unit scroll sync
@@ -463,7 +470,7 @@ function BrewerRig({
     const targetPerfs = easeInOutCubic((p - 0.52) / 0.12);
     const targetLowerTurn = easeInOutCubic((p - 0.64) / 0.10);
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
-    const targetExit = smoothstep(0.92, 0.98, p);
+    const targetExit = smoothstep(0.88, 0.99, brewP);
 
     // Ultra-slow, silky physical damping preserving the full 3D lift/twist/bank arc
     travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 1.05, dt);
@@ -503,11 +510,13 @@ function BrewerRig({
     // Camera stays 100% locked at Hero coordinates so Tumbler, Davara, Crema & Steam never shift or tilt.
     // Only brewerGroup moves and transitions cleanly into Anatomy.
 
-    const explodePresence = Math.max(pr.lid, pr.upper);
+    const explodePresence = Math.max(pr.lid, pr.upper) * splitMult;
     const brewerAlpha = 1 - pr.exit;
-    const scale =
+    const baseAnatomyScale =
       THREE.MathUtils.lerp(0.85, 0.86, t1) *
-      (1 - 0.19 * explodePresence) *
+      (1 - 0.19 * explodePresence);
+    const scale =
+      THREE.MathUtils.lerp(baseAnatomyScale, 0.72, brewGlide) *
       (1 - 0.05 * pr.exit);
 
     if (brewerGroupRef.current) {
@@ -517,24 +526,30 @@ function BrewerRig({
       const liftArcY = Math.sin(t1 * Math.PI) * 0.028;
       const arcZ = Math.sin(t1 * Math.PI) * 0.055;
 
-      brewerGroupRef.current.position.x = arcX;
-      brewerGroupRef.current.position.y =
+      const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
+
+      // Glide smoothly from Anatomy center (0, anatomyY) to right-side focal area above PourSequence
+      brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.072, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, 0.012, brewGlide);
       brewerGroupRef.current.position.z =
-        THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
+        THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
       // 2. Weighty 3D twist, banking roll, and pitch following the path tangent
       const pitchSweep = Math.sin(t1 * Math.PI) * -0.26;
-      brewerGroupRef.current.rotation.x =
-        THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep;
+      brewerGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep,
+        0.02,
+        brewGlide,
+      );
 
       // Smooth ~205° continuous spin so spun-brass light rolls around the barrel
       brewerGroupRef.current.rotation.y =
-        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn;
+        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn * splitMult + 0.35 * brewGlide;
 
       // Organic banking sway: leans left while curving left, rights itself smoothly at Anatomy
       brewerGroupRef.current.rotation.z =
-        Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45);
+        Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45) * splitMult;
 
       brewerGroupRef.current.scale.setScalar(scale);
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
@@ -579,7 +594,7 @@ function BrewerRig({
       } else if (part.key === 'Base_Ring') {
         factor = pr.base;
       }
-      part.mesh.position.y = part.baseY + part.targetY * factor;
+      part.mesh.position.y = part.baseY + part.targetY * factor * splitMult;
     }
   });
 
@@ -620,6 +635,7 @@ function CameraLookTarget() {
 interface BrewerSceneProps {
   active: boolean;
   progressRef: React.MutableRefObject<number>;
+  brewProgressRef: React.MutableRefObject<number>;
   wrapperOpacity?: number;
   visible?: boolean;
 }
@@ -627,6 +643,7 @@ interface BrewerSceneProps {
 export function BrewerScene({
   active,
   progressRef,
+  brewProgressRef,
   wrapperOpacity = 1,
   visible = true,
 }: BrewerSceneProps) {
@@ -731,6 +748,7 @@ export function BrewerScene({
 
           <BrewerRig
             progressRef={progressRef}
+            brewProgressRef={brewProgressRef}
             shadowMatRef={shadowMatRef}
             shadowMeshRef={shadowMeshRef}
             contactGroupRef={contactGroupRef}
