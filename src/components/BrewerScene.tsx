@@ -198,6 +198,8 @@ interface BrewerRigProps {
   hemiRef: React.MutableRefObject<THREE.HemisphereLight | null>;
   keyRef: React.MutableRefObject<THREE.DirectionalLight | null>;
   rimRef: React.MutableRefObject<THREE.DirectionalLight | null>;
+  anatomyLeftRef: React.MutableRefObject<THREE.DirectionalLight | null>;
+  anatomyBounceRef: React.MutableRefObject<THREE.DirectionalLight | null>;
 }
 
 function BrewerRig({
@@ -208,6 +210,8 @@ function BrewerRig({
   hemiRef,
   keyRef,
   rimRef,
+  anatomyLeftRef,
+  anatomyBounceRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
   const { viewport } = useThree();
@@ -476,16 +480,24 @@ function BrewerRig({
 
     const t1 = travelRef.current;
 
-    // Smoothly transition lighting & camera elevation from Hero (t1=0) → horizon-matched Anatomy (t1=1)
+    // Smoothly transition lighting from moody dark Hero (t1=0) → bright sunlit plaster Anatomy (t1=1)
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.38, t1);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.75, t1);
     }
     if (keyRef.current) {
       // Keep shadow-casting key light position strictly STATIC to prevent 2048x2048 shadow-map jitter/shimmer.
-      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.2, t1);
+      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.4, t1);
     }
     if (rimRef.current) {
-      rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.95, t1);
+      rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.85, t1);
+    }
+    if (anatomyLeftRef.current) {
+      // Warm sunlit window fill strictly active on Anatomy (0 at Hero) matching upper-left sunbeams
+      anatomyLeftRef.current.intensity = THREE.MathUtils.lerp(0.0, 2.2, t1);
+    }
+    if (anatomyBounceRef.current) {
+      // Soft alabaster plaster wall bounce lifting the shadow side into airy satin brass
+      anatomyBounceRef.current.intensity = THREE.MathUtils.lerp(0.0, 0.78, t1);
     }
 
     // Camera stays 100% locked at Hero coordinates so Tumbler, Davara, Crema & Steam never shift or tilt.
@@ -624,6 +636,8 @@ export function BrewerScene({
   const hemiRef = useRef<THREE.HemisphereLight | null>(null);
   const keyRef = useRef<THREE.DirectionalLight | null>(null);
   const rimRef = useRef<THREE.DirectionalLight | null>(null);
+  const anatomyLeftRef = useRef<THREE.DirectionalLight | null>(null);
+  const anatomyBounceRef = useRef<THREE.DirectionalLight | null>(null);
 
   return (
     <div
@@ -680,6 +694,22 @@ export function BrewerScene({
           color="#E5BD84"
         />
 
+        {/* Anatomy-only sunlit upper-left window fill (intensity 0 on Hero) */}
+        <directionalLight
+          ref={anatomyLeftRef}
+          position={[-3.8, 3.2, 2.8]}
+          intensity={0}
+          color="#FFF0D6"
+        />
+
+        {/* Anatomy-only soft alabaster plaster wall bounce (intensity 0 on Hero) */}
+        <directionalLight
+          ref={anatomyBounceRef}
+          position={[2.8, 1.4, 2.0]}
+          intensity={0}
+          color="#EFE8DC"
+        />
+
         <Suspense fallback={null}>
           <Environment preset="apartment" environmentIntensity={0.35} />
 
@@ -707,6 +737,8 @@ export function BrewerScene({
             hemiRef={hemiRef}
             keyRef={keyRef}
             rimRef={rimRef}
+            anatomyLeftRef={anatomyLeftRef}
+            anatomyBounceRef={anatomyBounceRef}
           />
 
           {/* Tight feathered ambient-occlusion crease baked once (frames=1) for zero jitter on Hero */}
