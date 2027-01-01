@@ -25,7 +25,7 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
   // Chapter transitions: LET IT BLOOM (0.0 → 0.44) → MORNING DECOCTION (0.44 → 1.0)
   const bloomOpacity = 1 - smoothstep(0.36, 0.46, progress);
   const decoctionOpacity = smoothstep(0.44, 0.54, progress);
-  const pourBar = clamp01((progress - 0.35) / 0.50);
+  const pourBar = clamp01((progress - 0.35) / 0.60);
 
   // Project exact world x=0.064 relative to camera lookAt.x=0.012 across any desktop aspect ratio
   const [streamLeftPct, setStreamLeftPct] = useState(60.3);
@@ -45,7 +45,7 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
     <section
       id="brew-story"
       aria-label="Brewing Story: Let It Bloom to Morning Decoction"
-      className="relative z-10 min-h-[155vh] w-full overflow-x-clip overflow-y-clip pb-0"
+      className="relative z-10 min-h-[135vh] w-full overflow-x-clip overflow-y-clip pb-0"
       style={{
         background: 'linear-gradient(180deg, #EFE8DA 0%, #E8DEC9 100%)',
         color: '#1C140E',

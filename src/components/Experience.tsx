@@ -49,13 +49,13 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        // Fade out cleanly over ~80px right as the ₹2,390 product section enters the lower viewport
+        // Keep settled brewer + full tumbler crisp right up until the dark #buy-box covers the viewport
         const buyEl = document.getElementById('buy-box') ?? el.nextElementSibling;
         let fadeOut = 1;
         if (buyEl) {
           const buyTop = buyEl.getBoundingClientRect().top;
-          const fadeStart = window.innerHeight * 0.92;
-          const fadeEnd = window.innerHeight * 0.80;
+          const fadeStart = window.innerHeight * 0.18;
+          const fadeEnd = 0;
           fadeOut = clamp01((buyTop - fadeEnd) / Math.max(1, fadeStart - fadeEnd));
         }
         const inStage = rect.bottom > 0 && rect.top < window.innerHeight && fadeOut > 0.01;
