@@ -55,11 +55,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
 
     let ticking = false;
     const updateActive = () => {
-      const anatomyEl = document.getElementById('anatomy');
-      const darkThreshold = anatomyEl
-        ? anatomyEl.getBoundingClientRect().bottom
-        : Math.max(200, window.innerHeight - 96);
-      setOverHero(anatomyEl ? darkThreshold > 84 : window.scrollY < darkThreshold);
+      const heroThreshold = Math.max(200, window.innerHeight - 96);
+      setOverHero(window.scrollY < heroThreshold);
 
       const threshold = 56 + window.innerHeight * 0.25;
       let current = '';

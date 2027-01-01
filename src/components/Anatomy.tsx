@@ -1,3 +1,5 @@
+import { assetUrl } from '../lib/assetUrl';
+
 interface AnatomyLayer {
   id: string;
   label: string;
@@ -66,9 +68,7 @@ function clamp01(x: number): number {
   return Math.max(0, Math.min(1, x));
 }
 
-// Inline SVG data URI film-grain texture (no external network request, matte photo feel)
-const FILM_GRAIN_URI =
-  "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+// Darkened espresso/bronze palette tuned for crisp contrast over sunlit plaster backdrop
 
 interface AnatomyProps {
   progress: number;
@@ -82,30 +82,18 @@ export function Anatomy({ progress }: AnatomyProps) {
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#120D0A] pb-0 text-[#EDE1CE]"
+      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#EDE8DF] pb-0 text-[#1C140E]"
     >
       <div
         className="sticky top-0 flex h-[100svh] w-full items-stretch px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Directional upper-left window-light wash echoing the Hero light source (no centered ambient glow) */}
+        {/* Sunlit limewash plaster & honed limestone studio backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
+          className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
           style={{
-            background:
-              'linear-gradient(132deg, rgba(255, 228, 189, 0.055) 0%, rgba(255, 228, 189, 0.015) 30%, transparent 56%)',
-          }}
-        />
-
-        {/* Subtle matte photographic film grain */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-[0.035]"
-          style={{
-            backgroundImage: FILM_GRAIN_URI,
-            backgroundRepeat: 'repeat',
-            backgroundSize: '180px 180px',
+            backgroundImage: `url(${assetUrl('anatomy-backdrop.jpg')})`,
           }}
         />
 
@@ -113,12 +101,12 @@ export function Anatomy({ progress }: AnatomyProps) {
         <div className="relative z-10 flex w-full flex-col justify-between pt-[108px] pb-[48px] lg:w-[34%] 2xl:pt-[124px]">
           <div className="max-w-[400px]">
             <h2
-              className="text-[36px] leading-[1.12] font-normal tracking-[-0.02em] text-[#EDE1CE] md:text-[42px] 2xl:text-[48px]"
+              className="text-[36px] leading-[1.12] font-normal tracking-[-0.02em] text-[#1C140E] md:text-[42px] 2xl:text-[48px]"
               style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
             >
               Five solid parts built for slow morning decoction
             </h2>
-            <p className="mt-5 max-w-[36ch] text-[15px] leading-[1.6] text-[#D5C9B8]">
+            <p className="mt-5 max-w-[36ch] text-[15px] leading-[1.6] text-[#3E3228]">
               Spun from 1.4 mm brass with hand-tinned kalai inside the upper and
               lower chambers, holding heat steady through the drip without
               plastic seals.
@@ -128,20 +116,20 @@ export function Anatomy({ progress }: AnatomyProps) {
           {/* Open 3-column dimension row aligned to the left margin (no divider bar) */}
           <dl className="grid grid-cols-3 gap-6">
             <div>
-              <dt className="text-[12px] text-[#C8A464]">Height</dt>
-              <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
+              <dt className="text-[12px] text-[#7A5B2B]">Height</dt>
+              <dd className="num-code mt-1 text-[18px] font-medium text-[#1C140E]">
                 17 cm
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] text-[#C8A464]">Wall Gauge</dt>
-              <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
+              <dt className="text-[12px] text-[#7A5B2B]">Wall Gauge</dt>
+              <dd className="num-code mt-1 text-[18px] font-medium text-[#1C140E]">
                 1.4 mm
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] text-[#C8A464]">Perforation</dt>
-              <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
+              <dt className="text-[12px] text-[#7A5B2B]">Perforation</dt>
+              <dd className="num-code mt-1 text-[18px] font-medium text-[#1C140E]">
                 0.8 mm
               </dd>
             </div>
@@ -159,15 +147,15 @@ export function Anatomy({ progress }: AnatomyProps) {
               <div
                 key={`mob-${layer.id}`}
                 style={{ opacity: t }}
-                className="border-t border-[#EDE1CE]/12 pt-2"
+                className="border-t border-[#1C140E]/15 pt-2"
               >
                 <p
-                  className="text-[14px] text-[#EDE1CE]"
+                  className="text-[14px] text-[#1C140E]"
                   style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
                 >
                   {layer.label}
                 </p>
-                <p className="text-[12px] text-[#C8B9A6]/80">{layer.detail}</p>
+                <p className="text-[12px] text-[#3E3228]">{layer.detail}</p>
               </div>
             );
           })}
@@ -190,18 +178,18 @@ export function Anatomy({ progress }: AnatomyProps) {
                 }}
                 className="absolute right-6 flex -translate-y-1/2 items-center md:right-12 2xl:right-[96px]"
               >
-                {/* Crisp 4px hollow brass circle right at the 3D mesh rim */}
+                {/* Crisp hollow bronze circle right at the 3D mesh rim */}
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full border border-[#B8914A]/90 bg-transparent"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full border border-[#7A5B2B] bg-transparent"
                   style={{ transform: `scale(${0.65 + 0.35 * t})` }}
                 />
-                {/* Fine 1px solid brass leader line */}
+                {/* Fine 1px solid bronze leader line */}
                 <span
                   aria-hidden="true"
                   className="h-px flex-1 origin-left"
                   style={{
-                    backgroundColor: 'rgba(184, 145, 74, 0.35)',
+                    backgroundColor: 'rgba(122, 91, 43, 0.5)',
                     transform: `scaleX(${t})`,
                   }}
                 />
@@ -210,15 +198,15 @@ export function Anatomy({ progress }: AnatomyProps) {
                   style={{ transform: `translate3d(${textShiftX}px, 0, 0)` }}
                 >
                   <p
-                    className="text-[16px] leading-[1.2] font-normal text-[#EDE1CE]"
+                    className="text-[16px] leading-[1.2] font-normal text-[#1C140E]"
                     style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
                   >
                     {layer.label}
                   </p>
-                  <p className="num-code mt-0.5 text-[12px] text-[#C8A464]">
+                  <p className="num-code mt-0.5 text-[12px] text-[#7A5B2B]">
                     {layer.spec}
                   </p>
-                  <p className="mt-1 text-[13px] leading-[1.45] text-[#D5C9B8]">
+                  <p className="mt-1 text-[13px] leading-[1.45] text-[#3E3228]">
                     {layer.detail}
                   </p>
                 </div>
