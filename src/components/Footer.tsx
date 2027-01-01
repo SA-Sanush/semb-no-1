@@ -19,7 +19,7 @@ export function Footer({ onOpenUxNotes }: FooterProps) {
             </p>
             <address className="mt-4 not-italic text-sm leading-relaxed text-ink-muted">
               <div>{sembData.brand.demoAddress}</div>
-              <div className="num-code mt-1">{sembData.brand.demoEmail}</div>
+              <div className="num-code mt-1 break-words">{sembData.brand.demoEmail}</div>
               <div className="num-code">{sembData.brand.demoPhone}</div>
             </address>
           </div>
@@ -104,7 +104,7 @@ export function Footer({ onOpenUxNotes }: FooterProps) {
         <div className="mt-10 border-t border-border pt-6 text-xs text-ink-muted">
           <p>
             DEMO CONCEPT — No payments are processed and no physical orders are fulfilled on this
-            site. Built with IBM Plex Sans, IBM Plex Mono, Noto Sans, and Lucide icons.
+            site. Built with IBM Plex Sans, IBM Plex Mono, Noto Sans, Great Vibes, and Lucide icons.
           </p>
         </div>
       </div>

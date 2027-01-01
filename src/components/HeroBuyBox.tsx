@@ -172,8 +172,7 @@ export function HeroBuyBox({
                 alt={activeMedia.alt}
                 width={1200}
                 height={1200}
-                loading="eager"
-                fetchPriority="high"
+                loading="lazy"
                 className="h-full w-full object-contain p-4 [filter:drop-shadow(0_18px_28px_rgba(20,29,24,0.16))]"
               />
               {/* Soft pointer glare overlay */}
@@ -236,9 +235,9 @@ export function HeroBuyBox({
             SKU {sembData.brand.skuPrefix}-{selectedVariant.toUpperCase()}
           </span>
 
-          <h1 className="mt-2.5 text-3xl font-semibold leading-[1.12] tracking-tight text-ink-primary md:text-4xl">
+          <h2 className="mt-2.5 text-3xl font-semibold leading-[1.12] tracking-tight text-ink-primary md:text-4xl">
             Thick brass filter coffee without dent-prone tins or COD headaches.
-          </h1>
+          </h2>
 
           <p className="mt-3 text-base leading-relaxed text-ink-secondary">
             1.4 mm spun brass, tin-lined interior, upfront pricing before you tap buy.
@@ -333,7 +332,7 @@ export function HeroBuyBox({
                     setPincode(digits);
                     if (pinError) setPinError(null);
                   }}
-                  className={`num-code h-11 w-full rounded-[4px] border bg-canvas pr-9 pl-9 text-sm text-ink-primary placeholder:text-ink-muted ${
+                  className={`num-code h-11 w-full rounded-[4px] border bg-canvas pr-11 pl-9 text-sm text-ink-primary placeholder:text-ink-muted ${
                     pinError ? 'border-semantic-err' : 'border-border-strong'
                   }`}
                 />
@@ -347,7 +346,7 @@ export function HeroBuyBox({
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition={{ duration: 0.14 }}
-                      className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[4px] text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
+                      className="absolute top-1/2 right-0 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-[4px] text-ink-muted hover:text-ink-primary"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </motion.button>
