@@ -1,6 +1,5 @@
 interface AnatomyLayer {
   id: string;
-  num: string;
   label: string;
   spec: string;
   detail: string;
@@ -10,12 +9,11 @@ interface AnatomyLayer {
   topPercent: string;
 }
 
-// Left column = minimal numbered index (titles + click-to-jump).
-// Right leader-line callouts = exclusive home of technical descriptions & specs.
+// Left column: clean hairline index (titles + click-to-jump).
+// Right leader-line callouts: exclusive home of technical specs & descriptions.
 const ANATOMY_LAYERS: AnatomyLayer[] = [
   {
     id: 'lid',
-    num: '01',
     label: 'Stepped Finial Lid',
     spec: 'Turned solid brass',
     detail: 'Tight thermal seal traps steam and maintains brew temperature.',
@@ -26,7 +24,6 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'upper',
-    num: '02',
     label: 'Upper Decoction Chamber',
     spec: '1.4 mm wall, kalai lined',
     detail: 'Even heat distribution with hand-tinned food-contact interior.',
@@ -37,7 +34,6 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'perforations',
-    num: '03',
     label: 'Gravity Perforation Plate',
     spec: '0.8 mm drilled grid',
     detail: 'Calibrated flow rate for thick, sediment-free morning decoction.',
@@ -48,7 +44,6 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'lower',
-    num: '04',
     label: 'Lower Decoction Vessel',
     spec: '200 ml or 350 ml yield',
     detail: 'Holds a full morning pour without thin-tin heat loss.',
@@ -59,7 +54,6 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'base',
-    num: '05',
     label: 'Silicone Base Ring',
     spec: 'Matte food-grade grip',
     detail: 'Dampens clatter and protects stone or wood countertops.',
@@ -99,77 +93,44 @@ export function Anatomy({ progress }: AnatomyProps) {
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#F9FBFA] pb-0 text-[#111111]"
-      style={{
-        fontFamily: '"Inter Display", "Inter", system-ui, sans-serif',
-      }}
+      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-canvas pb-0 text-ink-primary transition-colors duration-200"
     >
       <div
         className="sticky top-0 flex h-[100svh] w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Subtle bottom-to-top soft fade matching the Ceramics reference atmosphere */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 left-0 h-[34%] bg-gradient-to-t from-[#E8E2D4]/45 to-transparent"
-        />
-
         <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left column (~34% width): Ceramics palette — crisp #111111 Inter + #6B6B63 Geist Mono */}
+          {/* Left column: shared site font stack (IBM Plex Sans + IBM Plex Mono) */}
           <div className="flex flex-col lg:col-span-4">
-            <p
-              className="text-[12px] font-normal tracking-[0.04em] text-[#6B6B63] uppercase"
-              style={{ fontFamily: '"Geist Mono", "IBM Plex Mono", ui-monospace, monospace' }}
-            >
-              01 — Anatomy
-            </p>
-            <h2
-              className="mt-4 text-[34px] leading-[1.06] font-semibold tracking-[-0.025em] text-[#111111] md:text-[44px] 2xl:text-[52px]"
-              style={{
-                fontFamily: '"Inter Display", "Inter", system-ui, sans-serif',
-                fontVariationSettings: '"opsz" 32',
-              }}
-            >
-              Built to hold heat.
-              <br />
-              Engineered to last.
+            <h2 className="text-[32px] leading-[1.12] font-semibold tracking-[-0.02em] text-ink-primary md:text-[40px] 2xl:text-[44px]">
+              Five solid parts for slow morning decoction
             </h2>
 
-            <ol className="mt-10 divide-y divide-[#111111]/12 border-t border-b border-[#111111]/12">
+            <ul className="mt-10 divide-y divide-border border-t border-b border-border">
               {ANATOMY_LAYERS.map((layer) => {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
                 );
-                const opacity = 0.34 + 0.66 * t;
+                const opacity = 0.42 + 0.58 * t;
                 const isActive = t > 0.4;
                 return (
                   <li key={layer.id}>
                     <button
                       type="button"
                       onClick={() => jumpToLayer(layer.jumpProgress)}
-                      className="flex w-full flex-col py-3.5 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[#111111]"
+                      className="flex w-full flex-col py-3.5 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
                       style={{ opacity }}
                     >
-                      <span className="flex items-baseline gap-4">
-                        <span
-                          className="num-code text-[12px] font-normal tracking-normal text-[#6B6B63]"
-                          style={{
-                            fontFamily: '"Geist Mono", "IBM Plex Mono", ui-monospace, monospace',
-                          }}
-                        >
-                          {layer.num}
-                        </span>
-                        <span
-                          className={`text-[15px] font-semibold tracking-[-0.015em] 2xl:text-[16px] ${
-                            isActive ? 'text-[#111111]' : 'text-[#6B6B63]'
-                          }`}
-                        >
-                          {layer.label}
-                        </span>
+                      <span
+                        className={`text-[15px] font-medium tracking-[-0.01em] ${
+                          isActive ? 'text-ink-primary' : 'text-ink-secondary'
+                        }`}
+                      >
+                        {layer.label}
                       </span>
                       {/* Mobile-only description shown cleanly when layer activates */}
                       {isActive && (
-                        <span className="mt-1 pl-8 text-[13px] leading-[1.4] text-[#6B6B63] lg:hidden">
+                        <span className="mt-1 text-[13px] leading-[1.45] text-ink-secondary lg:hidden">
                           {layer.detail}
                         </span>
                       )}
@@ -177,26 +138,23 @@ export function Anatomy({ progress }: AnatomyProps) {
                   </li>
                 );
               })}
-            </ol>
+            </ul>
 
-            {/* Hairline studio progress indicator */}
+            {/* Hairline scroll progress bar */}
             <div className="mt-6 flex items-center gap-3">
-              <div className="h-px flex-1 overflow-hidden bg-[#111111]/15">
+              <div className="h-px flex-1 overflow-hidden bg-border">
                 <div
-                  className="h-full origin-left bg-[#111111]"
+                  className="h-full origin-left bg-ink-primary"
                   style={{ transform: `scaleX(${stageFill})` }}
                 />
               </div>
-              <span
-                className="num-code text-[11px] font-normal text-[#6B6B63]"
-                style={{ fontFamily: '"Geist Mono", "IBM Plex Mono", ui-monospace, monospace' }}
-              >
+              <span className="num-code text-[13px] font-normal text-ink-secondary">
                 {Math.round(stageFill * 100)}%
               </span>
             </div>
           </div>
 
-          {/* Center-right open stage for the persistent 3D brewer + crisp leader lines */}
+          {/* Center-right open stage for the persistent 3D brewer + hairline leader lines */}
           <div className="relative hidden h-[78vh] lg:col-span-8 lg:block">
             {ANATOMY_LAYERS.map((layer) => {
               const t = clamp01(
@@ -213,21 +171,15 @@ export function Anatomy({ progress }: AnatomyProps) {
                   }}
                   className="pointer-events-none absolute right-0 flex w-[44%] items-center"
                 >
-                  <span className="h-px flex-1 bg-[#111111]/35" />
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#111111]" />
-                  <div className="ml-4 w-[256px] shrink-0 text-left">
-                    <p className="text-[14px] font-semibold tracking-[-0.015em] text-[#111111]">
+                  <span className="h-px flex-1 bg-border-strong" />
+                  <div className="ml-4 w-[264px] shrink-0 text-left">
+                    <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink-primary">
                       {layer.label}
                     </p>
-                    <p
-                      className="mt-0.5 text-[11px] font-normal tracking-normal text-[#6B6B63]"
-                      style={{
-                        fontFamily: '"Geist Mono", "IBM Plex Mono", ui-monospace, monospace',
-                      }}
-                    >
+                    <p className="num-code mt-0.5 text-[13px] font-normal text-ink-secondary">
                       {layer.spec}
                     </p>
-                    <p className="mt-1 text-[12px] leading-[1.4] text-[#6B6B63]">
+                    <p className="mt-1 text-[13px] leading-[1.45] text-ink-secondary">
                       {layer.detail}
                     </p>
                   </div>

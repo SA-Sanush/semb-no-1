@@ -138,7 +138,9 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     <header
       className={
         transparent
-          ? 'fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent text-[#EDE1CE]'
+          ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent transition-colors duration-200 ${
+              overHero ? 'text-[#EDE1CE]' : 'text-ink-primary'
+            }`
           : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
       }
     >
@@ -163,9 +165,9 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
         <Link
           to="/"
           aria-label={sembData.brand.name}
-          className={`inline-flex items-center whitespace-nowrap font-serif font-semibold tracking-[0.12em] ${
+          className={`inline-flex items-center whitespace-nowrap font-serif font-semibold tracking-[0.12em] transition-colors duration-200 ${
             transparent
-              ? 'text-[22px] text-[#EDE1CE] 2xl:text-[28px]'
+              ? `text-[22px] 2xl:text-[28px] ${overHero ? 'text-[#EDE1CE]' : 'text-ink-primary'}`
               : 'text-base text-ink-primary'
           }`}
           style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
@@ -207,7 +209,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                     href={`#${item.id}`}
                     className={
                       transparent
-                        ? 'text-[15px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[18px]'
+                        ? overHero
+                          ? 'text-[15px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[18px]'
+                          : active
+                            ? 'text-[15px] font-semibold text-ink-primary whitespace-nowrap 2xl:text-[18px]'
+                            : 'text-[15px] font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap 2xl:text-[18px]'
                         : active
                           ? 'nav-active-pill text-sm font-medium whitespace-nowrap'
                           : 'text-sm font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap'
@@ -243,9 +249,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           <button
             type="button"
             onClick={onOpenUxNotes}
-            className={`hidden h-9 items-center font-medium md:inline-flex whitespace-nowrap ${
+            className={`hidden h-9 items-center font-medium transition-colors duration-200 md:inline-flex whitespace-nowrap ${
               transparent
-                ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                ? overHero
+                  ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                  : 'text-[15px] text-ink-secondary hover:text-ink-primary 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border px-3 text-sm text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
             }`}
           >
@@ -256,9 +264,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             type="button"
             onClick={handleThemeToggle}
             aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
-            className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
+            className={`inline-flex h-9 items-center gap-1.5 font-medium transition-colors duration-200 whitespace-nowrap ${
               transparent
-                ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                ? overHero
+                  ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                  : 'text-[15px] text-ink-secondary hover:text-ink-primary 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border-strong px-2.5 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
@@ -274,9 +284,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           <button
             type="button"
             onClick={onOpenCart}
-            className={`inline-flex h-9 items-center gap-1.5 font-medium whitespace-nowrap ${
+            className={`inline-flex h-9 items-center gap-1.5 font-medium transition-colors duration-200 whitespace-nowrap ${
               transparent
-                ? 'text-[15px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[18px]'
+                ? overHero
+                  ? 'text-[15px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[18px]'
+                  : 'text-[15px] text-ink-primary hover:text-ink-secondary 2xl:text-[18px]'
                 : 'rounded-[4px] border border-border-strong bg-surface px-3 text-sm text-ink-primary hover:bg-surface-hover'
             }`}
           >
