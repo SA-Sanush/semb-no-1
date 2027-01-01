@@ -39,8 +39,8 @@ const ANATOMY_FEATURES = [
     alt: 'Matte dark charcoal silicone anti-wobble base ring',
   },
   {
-    name: 'Tin cross-section & clarity',
-    benefit: 'Honest kalai interior paired with upfront ₹100 UPI savings and ₹49 COD fee.',
+    name: 'Hand-tinned kalai wall',
+    benefit: 'Pure tin food-contact interior keeps brewed coffee off raw brass during steeping.',
     img: assetUrl('frames/feat-cross-section.webp'),
     alt: 'Chiaroscuro macro view of the hand-tinned kalai interior lining',
   },
@@ -240,8 +240,10 @@ export function AnatomyScrub() {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setFinishMode(opt.id)}
-                  className={`h-9 rounded-[4px] px-3 text-sm font-medium whitespace-nowrap ${
-                    active ? 'bg-canvas text-ink-primary' : 'text-ink-secondary hover:text-ink-primary'
+                  className={`h-9 rounded-[4px] border px-3 text-sm font-medium whitespace-nowrap transition-colors ${
+                    active
+                      ? 'border-[1.5px] border-action-upi bg-action-tint text-action-upi'
+                      : 'border-transparent text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
                   {opt.label}

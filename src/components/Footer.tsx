@@ -11,7 +11,7 @@ export function Footer({ onOpenUxNotes }: FooterProps) {
       <div className="mx-auto w-full max-w-[1200px] px-4 py-12 md:px-8">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <p className="text-base font-semibold tracking-tight text-ink-primary">
+            <p className="text-base font-semibold uppercase tracking-tight text-ink-primary">
               {sembData.brand.name}
             </p>
             <p className="mt-3 max-w-[320px] text-sm leading-relaxed text-ink-secondary">

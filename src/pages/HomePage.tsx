@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Hero } from '../components/Hero';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import { InitialsAvatar } from '../components/InitialsAvatar';
 import { Footer } from '../components/Footer';
@@ -14,14 +15,16 @@ const AnatomyScrub = lazy(() =>
 interface HomePageProps {
   selectedVariant: VariantId;
   onSelectVariant: (id: VariantId) => void;
-  onBuyUpi: () => void;
-  onBuyCod: () => void;
+  onVerifiedPincode: (pin: string) => void;
+  onBuyUpi: (variantId?: VariantId) => void;
+  onBuyCod: (variantId?: VariantId) => void;
   onOpenUxNotes: () => void;
 }
 
 export function HomePage({
   selectedVariant,
   onSelectVariant,
+  onVerifiedPincode,
   onBuyUpi,
   onBuyCod,
   onOpenUxNotes,
@@ -42,10 +45,14 @@ export function HomePage({
 
   return (
     <div>
-      {/* 1. Hero Section */}
+      {/* 0. Full-bleed Semb Kaapi 3D Hero */}
+      <Hero />
+
+      {/* 1. Product Buy Box */}
       <HeroBuyBox
         selectedVariant={selectedVariant}
         onSelectVariant={onSelectVariant}
+        onVerifiedPincode={onVerifiedPincode}
         onBuyUpi={onBuyUpi}
         onBuyCod={onBuyCod}
       />
@@ -296,8 +303,7 @@ export function HomePage({
       {/* FAQ Section — 6 exact 12-word regex H2 headings */}
       <section id="faq" className="border-b border-border bg-surface py-16 md:py-24">
         <div className="mx-auto w-full max-w-[920px] px-4 md:px-8">
-          <p className="text-sm font-medium text-ink-muted">Frequently asked questions</p>
-          <div className="mt-6 divide-y divide-border border-t border-b border-border">
+          <div className="divide-y divide-border border-t border-b border-border">
             {FAQS.map((item) => (
               <div key={item.question} className="py-6">
                 <h2 className="text-lg font-semibold leading-snug text-ink-primary md:text-xl">
@@ -321,14 +327,14 @@ export function HomePage({
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <button
               type="button"
-              onClick={onBuyUpi}
+              onClick={() => onBuyUpi(selectedVariant)}
               className="cta-primary px-6 text-base font-medium"
             >
               Buy with UPI — {formatINR(upiPrice)}
             </button>
             <button
               type="button"
-              onClick={onBuyCod}
+              onClick={() => onBuyCod(selectedVariant)}
               className="text-sm font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary whitespace-nowrap"
             >
               Or Cash on Delivery (+₹49)

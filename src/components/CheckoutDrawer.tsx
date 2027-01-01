@@ -35,6 +35,7 @@ import type { ToastTone } from './ToastStack';
 interface CheckoutDrawerProps {
   open: boolean;
   items: CartItem[];
+  initialPincode?: string;
   paymentMethod: PaymentMethod;
   onChangePaymentMethod: (method: PaymentMethod) => void;
   onAddItem: (variantId: VariantId) => void;
@@ -191,6 +192,7 @@ function SvgCheckmark() {
 export function CheckoutDrawer({
   open,
   items,
+  initialPincode = '',
   paymentMethod,
   onChangePaymentMethod,
   onAddItem,
@@ -203,7 +205,7 @@ export function CheckoutDrawer({
   const [step, setStep] = useState<CheckoutStep>(1);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [pincode, setPincode] = useState('');
+  const [pincode, setPincode] = useState(initialPincode);
   const [cityState, setCityState] = useState('');
   const [address, setAddress] = useState('');
   const [landmark, setLandmark] = useState('');
@@ -268,6 +270,13 @@ export function CheckoutDrawer({
     }
     onClose();
   };
+
+  // Sync Hero-verified pincode when drawer opens if Step 1 pincode is still empty.
+  useEffect(() => {
+    if (open && initialPincode && !pincode) {
+      setPincode(initialPincode);
+    }
+  }, [open, initialPincode, pincode]);
 
   // Clear stale UPI ID error whenever user switches back from Other UPI ID.
   useEffect(() => {
@@ -492,16 +501,16 @@ export function CheckoutDrawer({
             className="absolute inset-0 bg-ink-primary/45 backdrop-blur-[2px]"
           />
 
-          {/* Slide-over panel (440px desktop / full-width mobile) */}
+          {/* Slide-over panel (440px desktop / full-width mobile, pinned header + footer) */}
           <motion.div
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-[440px] flex-col border-l border-border-strong bg-canvas text-ink-primary"
+            className="relative z-10 flex h-[100svh] w-full max-w-[440px] flex-col border-l border-border-strong bg-canvas text-ink-primary"
           >
             {/* Header + Goal-Gradient bar */}
-            <div className="border-b border-border px-5 py-4">
+            <div className="shrink-0 border-b border-border px-5 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 id="checkout-drawer-title" className="text-lg font-semibold text-ink-primary">
@@ -536,7 +545,7 @@ export function CheckoutDrawer({
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3.5">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center py-12 text-center">
                   <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface text-ink-secondary">
@@ -569,7 +578,7 @@ export function CheckoutDrawer({
                 <>
                   {/* Line items shown in Steps 1 & 2 */}
                   {step !== 3 && (
-                    <div className="mb-6">
+                    <div className="mb-3.5">
                       <AnimatePresence initial={false}>
                         {items.map((item) => {
                           const v = getVariant(item.variantId);
@@ -647,7 +656,7 @@ export function CheckoutDrawer({
 
                   {/* Step 1: Delivery (DPDP minimized) */}
                   {step === 1 && (
-                    <div className="space-y-4">
+                    <div className="space-y-2.5">
                       <ClearableInput
                         id="ck-name"
                         label="Full Name"
@@ -1111,7 +1120,7 @@ export function CheckoutDrawer({
 
             {/* Sticky Footer Summary + Primary Action (Steps 1 & 2) */}
             {items.length > 0 && step !== 3 && (
-              <div className="border-t border-border bg-surface px-5 py-4">
+              <div className="shrink-0 border-t border-border bg-surface px-5 py-3">
                 <dl className="space-y-1.5 text-xs text-ink-secondary">
                   <div className="flex justify-between">
                     <dt>Subtotal (MRP)</dt>

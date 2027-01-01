@@ -44,9 +44,14 @@ function RouteFallback() {
   );
 }
 
+function formatVariantLabel(id: VariantId): string {
+  return id === '200ml' ? '200 ml' : '350 ml';
+}
+
 function AppShell() {
   const location = useLocation();
   const [selectedVariant, setSelectedVariant] = useState<VariantId>('200ml');
+  const [verifiedPincode, setVerifiedPincode] = useState('');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -85,7 +90,7 @@ function AppShell() {
         }
         return [...prev, { variantId, qty: 1 }];
       });
-      pushToast(`Added Semb No. 1 (${variantId}) to cart`, 'success');
+      pushToast(`Added Semb No. 1 (${formatVariantLabel(variantId)}) to cart`, 'success');
     },
     [pushToast],
   );
@@ -100,7 +105,7 @@ function AppShell() {
   const removeItem = useCallback(
     (variantId: VariantId) => {
       setCartItems((prev) => prev.filter((item) => item.variantId !== variantId));
-      pushToast(`Removed ${variantId} from cart`, 'info');
+      pushToast(`Removed ${formatVariantLabel(variantId)} from cart`, 'info');
     },
     [pushToast],
   );
@@ -134,13 +139,13 @@ function AppShell() {
     }, 20);
   }, []);
 
-  const handleBuyUpi = () => {
-    addToCart(selectedVariant);
+  const handleBuyUpi = (variantId: VariantId = selectedVariant) => {
+    addToCart(variantId);
     openDrawer('upi');
   };
 
-  const handleBuyCod = () => {
-    addToCart(selectedVariant);
+  const handleBuyCod = (variantId: VariantId = selectedVariant) => {
+    addToCart(variantId);
     openDrawer('cod');
   };
 
@@ -171,6 +176,7 @@ function AppShell() {
                   <HomePage
                     selectedVariant={selectedVariant}
                     onSelectVariant={setSelectedVariant}
+                    onVerifiedPincode={setVerifiedPincode}
                     onBuyUpi={handleBuyUpi}
                     onBuyCod={handleBuyCod}
                     onOpenUxNotes={openUxNotes}
@@ -193,6 +199,7 @@ function AppShell() {
           <CheckoutDrawer
             open={drawerOpen}
             items={cartItems}
+            initialPincode={verifiedPincode}
             paymentMethod={paymentMethod}
             onChangePaymentMethod={setPaymentMethod}
             onAddItem={addToCart}

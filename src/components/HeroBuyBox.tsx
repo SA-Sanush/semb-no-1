@@ -14,8 +14,9 @@ import {
 interface HeroBuyBoxProps {
   selectedVariant: VariantId;
   onSelectVariant: (id: VariantId) => void;
-  onBuyUpi: () => void;
-  onBuyCod: () => void;
+  onVerifiedPincode: (pin: string) => void;
+  onBuyUpi: (variantId: VariantId) => void;
+  onBuyCod: (variantId: VariantId) => void;
 }
 
 const THUMBNAILS = [
@@ -48,6 +49,7 @@ const THUMBNAILS = [
 export function HeroBuyBox({
   selectedVariant,
   onSelectVariant,
+  onVerifiedPincode,
   onBuyUpi,
   onBuyCod,
 }: HeroBuyBoxProps) {
@@ -132,6 +134,7 @@ export function HeroBuyBox({
     lookupTimerRef.current = window.setTimeout(() => {
       setPinLoading(false);
       setPinResult(immediate);
+      onVerifiedPincode(immediate.pincode);
     }, 240);
   };
 
@@ -258,20 +261,13 @@ export function HeroBuyBox({
                     role="radio"
                     aria-checked={active}
                     onClick={() => onSelectVariant(item.id as VariantId)}
-                    className="relative h-10 rounded-[4px] text-sm font-medium whitespace-nowrap"
+                    className={`relative h-10 rounded-[4px] border text-sm font-medium whitespace-nowrap transition-colors ${
+                      active
+                        ? 'border-action-upi bg-action-tint text-action-upi border-[1.5px]'
+                        : 'border-transparent text-ink-muted hover:text-ink-primary'
+                    }`}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="variant-active-pill"
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0 rounded-[4px] bg-canvas shadow-xs"
-                      />
-                    )}
-                    <span
-                      className={`relative z-10 ${
-                        active ? 'text-ink-primary' : 'text-ink-secondary'
-                      }`}
-                    >
+                    <span className="relative z-10">
                       {item.label} ({item.weightGrams} g)
                     </span>
                   </button>
@@ -415,7 +411,7 @@ export function HeroBuyBox({
           <button
             ref={primaryCtaRef}
             type="button"
-            onClick={onBuyUpi}
+            onClick={() => onBuyUpi(selectedVariant)}
             className="cta-primary mt-4 w-full px-6 text-base font-medium"
           >
             Buy with UPI — {formatINR(upiPrice)}
@@ -424,7 +420,7 @@ export function HeroBuyBox({
           {/* Text-aligned secondary link */}
           <button
             type="button"
-            onClick={onBuyCod}
+            onClick={() => onBuyCod(selectedVariant)}
             className="mt-3 text-left text-sm font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary whitespace-nowrap"
           >
             Or Cash on Delivery (+{formatINR(variant.codFee)} handling fee)
@@ -467,7 +463,7 @@ export function HeroBuyBox({
               </div>
               <button
                 type="button"
-                onClick={onBuyUpi}
+                onClick={() => onBuyUpi(selectedVariant)}
                 className="cta-primary px-5 text-sm font-medium"
               >
                 Buy with UPI

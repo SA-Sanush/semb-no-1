@@ -49,7 +49,7 @@ export function ToastStack({ toasts, onDismiss }: ToastStackProps) {
       onClick={() => {
         if (visible.length > 1) setExpanded((v) => !v);
       }}
-      className="fixed right-4 bottom-20 z-50 flex w-[calc(100vw-32px)] max-w-[340px] flex-col items-end md:bottom-6"
+      className="fixed bottom-20 left-4 z-50 flex w-[calc(100vw-32px)] max-w-[340px] flex-col items-start md:bottom-6"
     >
       <AnimatePresence initial={false} mode="popLayout">
         {visible.map((toast, idx) => {

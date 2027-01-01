@@ -17,21 +17,47 @@ const SECTION_LINKS = [
   { id: 'faq', label: 'FAQ' },
 ] as const;
 
+function BrewerMarkIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M6.5 2h3" />
+      <path d="M8 2v2" />
+      <path d="M3.2 4.2h9.6l-.7 6.4H3.9l-.7-6.4Z" />
+      <path d="M3.9 10.6h8.2l-.6 7H4.5l-.6-7Z" />
+      <path d="M3 17.8h10" />
+    </svg>
+  );
+}
+
 export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [activeSection, setActiveSection] = useState<string>('');
+  const [overHero, setOverHero] = useState<boolean>(location.pathname === '/');
 
   const isHome = location.pathname === '/';
 
   useEffect(() => {
     if (!isHome) {
       setActiveSection('');
+      setOverHero(false);
       return;
     }
 
     let ticking = false;
     const updateActive = () => {
+      const heroThreshold = Math.max(200, window.innerHeight - 96);
+      setOverHero(window.scrollY < heroThreshold);
+
       const threshold = 56 + window.innerHeight * 0.25;
       let current = '';
       for (const item of SECTION_LINKS) {
@@ -106,17 +132,42 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       });
   };
 
+  const transparent = isHome && overHero;
+
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 backdrop-blur-sm">
+    <header
+      className={
+        transparent
+          ? 'fixed top-0 right-0 left-0 z-40 h-14 bg-transparent text-[#EDE1CE] transition-colors duration-200'
+          : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
+      }
+    >
+      {/* Soft top edge scrim strictly when floating transparently over the hero */}
+      {transparent && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[72px]"
+          style={{
+            background: 'linear-gradient(to bottom, rgba(21,16,13,0.42), transparent)',
+          }}
+        />
+      )}
+
       <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8">
         <Link
           to="/"
-          className="text-base font-semibold tracking-tight text-ink-primary whitespace-nowrap"
+          className={`inline-flex items-center gap-2 whitespace-nowrap font-semibold tracking-[0.14em] ${
+            transparent
+              ? 'text-[1.15rem] text-[#EDE1CE]'
+              : 'text-base text-ink-primary'
+          }`}
+          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
         >
-          {sembData.brand.name}
+          <BrewerMarkIcon className="h-5 w-4 shrink-0 -translate-y-[1px]" />
+          <span>{sembData.brand.name}</span>
         </Link>
 
-        <nav aria-label="Page sections" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Page sections" className="hidden items-center gap-6 md:flex">
           {isHome
             ? SECTION_LINKS.map((item) => {
                 const active = activeSection === item.id;
@@ -125,9 +176,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                     key={item.id}
                     href={`#${item.id}`}
                     className={
-                      active
-                        ? 'nav-active-pill text-sm font-medium whitespace-nowrap'
-                        : 'text-sm font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap'
+                      transparent
+                        ? 'text-sm font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap'
+                        : active
+                          ? 'nav-active-pill text-sm font-medium whitespace-nowrap'
+                          : 'text-sm font-medium text-ink-secondary hover:text-ink-primary whitespace-nowrap'
                     }
                   >
                     {item.label}
@@ -156,35 +209,48 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
               })}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-border-strong px-2.5 text-sm font-medium text-ink-primary hover:bg-surface-hover whitespace-nowrap"
-          >
-            {theme === 'light' ? (
-              <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            ) : (
-              <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
-            )}
-            <span className="hidden sm:inline">Theme</span>
-          </button>
-
+        <div className="flex items-center gap-5">
           <button
             type="button"
             onClick={onOpenUxNotes}
-            className="hidden h-9 items-center rounded-[4px] border border-border px-3 text-sm font-medium text-ink-secondary hover:bg-surface-hover hover:text-ink-primary md:inline-flex whitespace-nowrap"
+            className={`hidden h-9 items-center text-sm font-medium md:inline-flex whitespace-nowrap ${
+              transparent
+                ? 'text-[#EDE1CE]/92 hover:text-[#EDE1CE]'
+                : 'rounded-[4px] border border-border px-3 text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
+            }`}
           >
             UX Notes
           </button>
 
           <button
             type="button"
-            onClick={onOpenCart}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-border-strong bg-surface px-3 text-sm font-medium text-ink-primary hover:bg-surface-hover whitespace-nowrap"
+            onClick={handleThemeToggle}
+            aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
+            className={`inline-flex h-9 items-center gap-1.5 text-sm font-medium whitespace-nowrap ${
+              transparent
+                ? 'text-[#EDE1CE]/92 hover:text-[#EDE1CE]'
+                : 'rounded-[4px] border border-border-strong px-2.5 text-ink-primary hover:bg-surface-hover'
+            }`}
           >
-            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!transparent &&
+              (theme === 'light' ? (
+                <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ) : (
+                <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
+              ))}
+            <span className={transparent ? 'inline' : 'hidden sm:inline'}>Theme</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCart}
+            className={`inline-flex h-9 items-center gap-1.5 text-sm font-medium whitespace-nowrap ${
+              transparent
+                ? 'text-[#EDE1CE] hover:text-[#EDE1CE]/80'
+                : 'rounded-[4px] border border-border-strong bg-surface px-3 text-ink-primary hover:bg-surface-hover'
+            }`}
+          >
+            {!transparent && <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />}
             <span className="num-price">Cart ({cartCount})</span>
           </button>
         </div>
