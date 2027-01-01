@@ -6,7 +6,7 @@ import { BrewerScene } from './BrewerScene';
 /**
  * Wraps Hero and Anatomy over ONE single persistent React Three Fiber <Canvas>
  * so the exact same semb-no-1.glb brewer physically travels from Hero into the
- * dark warm-espresso Anatomy stage and separates into its individual parts.
+ * dark warm-espresso Anatomy stage, explodes, and cleanly fades out before #anatomy exits.
  */
 export function Experience() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -14,6 +14,7 @@ export function Experience() {
   const [progress, setProgress] = useState(0);
   const [canvasActive, setCanvasActive] = useState(true);
   const [canvasOpacity, setCanvasOpacity] = useState(1);
+  const [canvasVisible, setCanvasVisible] = useState(true);
 
   useEffect(() => {
     let ticking = false;
@@ -27,14 +28,13 @@ export function Experience() {
         progressRef.current = raw;
         setProgress(raw);
 
-        // Keep WebGL active only while Hero + Anatomy occupy the viewport
-        const inRange = rect.bottom > 0 && rect.top < window.innerHeight;
-        setCanvasActive(inRange);
+        // Strictly hide canvas before #anatomy unpins so zero 3D bleeds onto ₹2,390 buy box
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.94;
+        setCanvasActive(inStage);
+        setCanvasVisible(inStage);
 
-        // Soft fade-out as the bottom edge of Anatomy exits upward
-        const fadeOutStart = window.innerHeight * 0.45;
-        if (rect.bottom < fadeOutStart) {
-          setCanvasOpacity(Math.max(0, rect.bottom / fadeOutStart));
+        if (raw >= 0.80) {
+          setCanvasOpacity(Math.max(0, 1 - (raw - 0.80) / 0.12));
         } else {
           setCanvasOpacity(1);
         }
@@ -59,12 +59,13 @@ export function Experience() {
   }, []);
 
   return (
-    <div ref={stageRef} className="relative w-full bg-[#120D0A]">
+    <div ref={stageRef} className="relative w-full overflow-x-clip bg-[#120D0A]">
       {/* Persistent single WebGL <Canvas> pinned strictly over Hero + Anatomy */}
       <BrewerScene
         active={canvasActive}
         progressRef={progressRef}
         wrapperOpacity={canvasOpacity}
+        visible={canvasVisible}
       />
 
       {/* Phase 1 HTML Hero (fades out cleanly as brewer lifts into Anatomy) */}

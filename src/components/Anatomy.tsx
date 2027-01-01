@@ -11,35 +11,35 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     id: 'lid',
     label: 'Stepped Finial Lid',
     detail: 'Tight thermal seal traps steam and maintains brew temperature.',
-    activateAt: 0.42,
+    activateAt: 0.36,
     topPercent: '18%',
   },
   {
     id: 'upper',
     label: '1.4 mm Spun-Brass Upper Chamber',
     detail: 'Even heat distribution; hand-tinned kalai interior.',
-    activateAt: 0.56,
+    activateAt: 0.43,
     topPercent: '34%',
   },
   {
     id: 'perforations',
     label: 'Precision Gravity Perforations',
     detail: 'Calibrated flow rate for thick, sediment-free decoction.',
-    activateAt: 0.70,
+    activateAt: 0.50,
     topPercent: '49%',
   },
   {
     id: 'lower',
     label: 'Lower Decoction Vessel',
     detail: 'Holds a full morning pour without thin-tin heat loss.',
-    activateAt: 0.82,
+    activateAt: 0.57,
     topPercent: '65%',
   },
   {
     id: 'base',
     label: 'Silicone Base Ring',
     detail: 'Dampens clatter and protects stone or wood countertops.',
-    activateAt: 0.91,
+    activateAt: 0.64,
     topPercent: '80%',
   },
 ];
@@ -49,13 +49,22 @@ interface AnatomyProps {
 }
 
 export function Anatomy({ progress }: AnatomyProps) {
+  // Smoothly fade callouts out during exit window (0.76 → 0.90) before sticky container unpins
+  const exitFade =
+    progress > 0.76
+      ? Math.max(0, 1 - (progress - 0.76) / 0.14)
+      : 1;
+
   return (
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[260vh] w-full bg-gradient-to-b from-[#120D0A] via-[#15100C] to-[#18120E] text-[#EDE1CE]"
+      className="relative z-10 min-h-[340vh] w-full overflow-x-clip bg-gradient-to-b from-[#120D0A] via-[#15100C] to-[#18120E] text-[#EDE1CE]"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center px-6 md:px-12 2xl:px-[96px]">
+      <div
+        className="sticky top-0 flex h-screen w-full items-center px-6 transition-opacity duration-200 md:px-12 2xl:px-[96px]"
+        style={{ opacity: exitFade }}
+      >
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Left column (~34% width): Editorial headline + sequential synced layer list */}
           <div className="flex flex-col lg:col-span-4">
@@ -100,7 +109,7 @@ export function Anatomy({ progress }: AnatomyProps) {
           {/* Center-right open stage for the persistent 3D brewer + brass leader lines */}
           <div className="relative hidden h-[78vh] lg:col-span-8 lg:block">
             {ANATOMY_LAYERS.map((layer) => {
-              const active = progress >= layer.activateAt;
+              const active = progress >= layer.activateAt && progress < 0.86;
               return (
                 <div
                   key={layer.id}
