@@ -193,13 +193,21 @@ const EXPLODE_TARGET_Y: Record<string, number> = {
 interface BrewerRigProps {
   progressRef: React.MutableRefObject<number>;
   shadowMatRef: React.MutableRefObject<THREE.ShadowMaterial | null>;
+  shadowMeshRef: React.MutableRefObject<THREE.Mesh | null>;
   contactGroupRef: React.MutableRefObject<THREE.Group | null>;
+  hemiRef: React.MutableRefObject<THREE.HemisphereLight | null>;
+  keyRef: React.MutableRefObject<THREE.DirectionalLight | null>;
+  rimRef: React.MutableRefObject<THREE.DirectionalLight | null>;
 }
 
 function BrewerRig({
   progressRef,
   shadowMatRef,
+  shadowMeshRef,
   contactGroupRef,
+  hemiRef,
+  keyRef,
+  rimRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
   const { viewport } = useThree();
@@ -433,13 +441,28 @@ function BrewerRig({
         window.scrollY < window.innerHeight * 1.35;
     }
 
-    // Smooth ground shadow fade strictly across 0.00 → 0.16
-    const shadowFade = 1 - smoothstep(0.0, 0.16, p);
+    // Hero shadow fades cleanly out across 0.00 → 0.16; sunlit Anatomy shadow fades in across 0.24 → 0.36
+    const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
+    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.88, 0.96, p));
     if (shadowMatRef.current) {
-      shadowMatRef.current.opacity = 0.34 * shadowFade;
+      if (p < 0.20) {
+        shadowMatRef.current.opacity = 0.34 * heroShadowFade;
+        shadowMatRef.current.color.set('#1A110A');
+      } else {
+        shadowMatRef.current.opacity = 0.26 * anatomyShadowIn;
+        shadowMatRef.current.color.set('#4B3E2E');
+      }
+    }
+    if (shadowMeshRef.current) {
+      if (p < 0.20) {
+        shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
+      } else {
+        // Seated flush beneath the exploded charcoal Base_Ring on the sunlit limestone tabletop
+        shadowMeshRef.current.position.set(0.0, -0.108, 0.0);
+      }
     }
     if (contactGroupRef.current) {
-      contactGroupRef.current.visible = shadowFade > 0.02;
+      contactGroupRef.current.visible = heroShadowFade > 0.02;
     }
 
     // ------------------------------------------------------------------
@@ -474,6 +497,17 @@ function BrewerRig({
     if (p === 0 && travelRef.current < 0.0005) travelRef.current = 0;
 
     const t1 = travelRef.current;
+
+    // Smoothly transition lighting from moody dark Hero (t1=0) → bright sunlit plaster Anatomy (t1=1)
+    if (hemiRef.current) {
+      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.05, t1);
+    }
+    if (keyRef.current) {
+      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.1, t1);
+    }
+    if (rimRef.current) {
+      rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.85, t1);
+    }
     const explodePresence = Math.max(pr.lid, pr.upper);
     const brewerAlpha = 1 - pr.exit;
 
@@ -486,7 +520,7 @@ function BrewerRig({
 
       brewerGroupRef.current.position.x = arcX;
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.060, t1) + liftArcY - 0.046 * explodePresence;
+        THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
 
@@ -588,7 +622,11 @@ export function BrewerScene({
   visible = true,
 }: BrewerSceneProps) {
   const shadowMatRef = useRef<THREE.ShadowMaterial | null>(null);
+  const shadowMeshRef = useRef<THREE.Mesh | null>(null);
   const contactGroupRef = useRef<THREE.Group | null>(null);
+  const hemiRef = useRef<THREE.HemisphereLight | null>(null);
+  const keyRef = useRef<THREE.DirectionalLight | null>(null);
+  const rimRef = useRef<THREE.DirectionalLight | null>(null);
 
   return (
     <div
@@ -616,13 +654,14 @@ export function BrewerScene({
         }}
       >
         <CameraLookTarget />
-        <hemisphereLight args={['#C4A67E', '#241911', 0.28]} />
+        <hemisphereLight ref={hemiRef} args={['#E8DFCE', '#8C7B63', 0.28]} />
 
         {/* Softened warm forward-left window key feathering shadow naturally down-right */}
         <directionalLight
+          ref={keyRef}
           position={[-4.2, 5.2, 2.2]}
           intensity={2.6}
-          color="#FFE4BD"
+          color="#FFEBD2"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-normalBias={0.004}
@@ -636,18 +675,20 @@ export function BrewerScene({
           shadow-camera-far={12}
         />
 
-        {/* Soft warm rim light behind right side of dark Anatomy stage */}
+        {/* Soft warm bounce/rim light matching sunlit plaster wall */}
         <directionalLight
+          ref={rimRef}
           position={[3.4, 2.4, -2.6]}
           intensity={0.45}
-          color="#E5BD84"
+          color="#F2E8D8"
         />
 
         <Suspense fallback={null}>
-          <Environment preset="apartment" environmentIntensity={0.35} />
+          <Environment preset="apartment" environmentIntensity={0.42} />
 
-          {/* Invisible shadow-catcher plane fading out cleanly across 0.00 → 0.16 */}
+          {/* Invisible shadow-catcher plane seated flush on Hero stone & sunlit Anatomy limestone */}
           <mesh
+            ref={shadowMeshRef}
             rotation={[-Math.PI / 2, 0, 0]}
             position={[-0.002, -0.065, -0.015]}
             receiveShadow
@@ -664,7 +705,11 @@ export function BrewerScene({
           <BrewerRig
             progressRef={progressRef}
             shadowMatRef={shadowMatRef}
+            shadowMeshRef={shadowMeshRef}
             contactGroupRef={contactGroupRef}
+            hemiRef={hemiRef}
+            keyRef={keyRef}
+            rimRef={rimRef}
           />
 
           {/* Tight feathered ambient-occlusion crease visible on Hero stone tabletop */}

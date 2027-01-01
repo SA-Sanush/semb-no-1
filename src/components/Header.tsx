@@ -55,7 +55,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
 
     let ticking = false;
     const updateActive = () => {
-      const heroThreshold = Math.max(200, window.innerHeight - 96);
+      const heroThreshold = Math.max(160, window.innerHeight * 0.45);
       setOverHero(window.scrollY < heroThreshold);
 
       const threshold = 56 + window.innerHeight * 0.25;
