@@ -132,18 +132,22 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       });
   };
 
-  const transparent = isHome && overHero;
+  const transparent = isHome;
 
   return (
     <header
       className={
         transparent
-          ? 'fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent text-[#EDE1CE] transition-colors duration-200'
+          ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full text-[#EDE1CE] transition-colors duration-300 ${
+              overHero
+                ? 'bg-transparent'
+                : 'bg-[#120D0A]/78 backdrop-blur-md'
+            }`
           : 'sticky top-0 z-40 h-14 border-b border-border bg-canvas/95 text-ink-primary backdrop-blur-sm transition-colors duration-200'
       }
     >
       {/* Soft top edge scrim strictly when floating transparently over the hero */}
-      {transparent && (
+      {transparent && overHero && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute top-0 right-0 left-0 -z-10 h-[96px]"
