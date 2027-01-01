@@ -122,16 +122,16 @@ const BRASS_MESH_NAMES = new Set([
   'Davara',
 ]);
 
-// Phase 2 explode offsets in real-world meters (scaled ÷10 matching ~0.17 m GLB height)
+// Phase 2 explode offsets in real-world meters (balanced to keep Lid_Finial cleanly framed)
 const EXPLODE_OFFSETS: Record<string, number> = {
-  Lid_Finial: 0.115,
-  Upper_Chamber: 0.055,
-  Tamper_Disc: 0.028,
-  Plunger: 0.028,
-  Press_Plate: 0.028,
+  Lid_Finial: 0.072,
+  Upper_Chamber: 0.044,
+  Tamper_Disc: 0.025,
+  Plunger: 0.025,
+  Press_Plate: 0.025,
   Filter_Disc: 0.014,
   Lower_Chamber: 0.0,
-  Base_Ring: -0.028,
+  Base_Ring: -0.026,
 };
 
 interface BrewerRigProps {
@@ -312,11 +312,11 @@ function BrewerRig({
     if (rigRef.current) {
       // Exact locked Hero pose at p=0 → floating center-right Anatomy pose at p1=1
       rigRef.current.position.x = THREE.MathUtils.lerp(-0.022, 0.056, p1);
-      rigRef.current.position.y = THREE.MathUtils.lerp(-0.065, -0.055, p1) - 0.012 * p2;
+      rigRef.current.position.y = THREE.MathUtils.lerp(-0.065, -0.055, p1) - 0.030 * p2;
       rigRef.current.position.z = THREE.MathUtils.lerp(-0.015, 0.0, p1);
       rigRef.current.rotation.x = THREE.MathUtils.lerp(0.04, 0.01, p1);
       rigRef.current.rotation.y = -0.18 + 0.25 * p1 + 0.15 * p2;
-      const scale = THREE.MathUtils.lerp(0.85, 0.78, p1) * (1 - 0.08 * p2);
+      const scale = THREE.MathUtils.lerp(0.85, 0.78, p1) * (1 - 0.24 * p2);
       rigRef.current.scale.setScalar(scale);
     }
 
