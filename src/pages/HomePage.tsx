@@ -1,16 +1,12 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Hero } from '../components/Hero';
+import { Experience } from '../components/Experience';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import { InitialsAvatar } from '../components/InitialsAvatar';
 import { Footer } from '../components/Footer';
 import sembData from '../data/sembData.json';
 import { formatINR, getVariant, type VariantId } from '../lib/pricing';
 import { FAQS } from '../data/faqs';
-
-const AnatomyScrub = lazy(() =>
-  import('../components/AnatomyScrub').then((m) => ({ default: m.AnatomyScrub })),
-);
 
 interface HomePageProps {
   selectedVariant: VariantId;
@@ -45,8 +41,8 @@ export function HomePage({
 
   return (
     <div>
-      {/* 0. Full-bleed Semb Kaapi 3D Hero */}
-      <Hero />
+      {/* 0. Persistent 3D Semb Kaapi Hero → Exploded Anatomy Stage */}
+      <Experience />
 
       {/* 1. Product Buy Box */}
       <HeroBuyBox
@@ -112,21 +108,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 4. Solution / Value (Scroll-scrubbed Blender Assembly + 6 Feature Pairs) */}
-      <Suspense
-        fallback={
-          <section
-            id="anatomy"
-            className="border-b border-border bg-canvas py-16 md:py-24"
-          >
-            <div className="mx-auto w-full max-w-[1200px] px-4 text-sm text-ink-muted md:px-8">
-              Loading brass assembly viewer...
-            </div>
-          </section>
-        }
-      >
-        <AnatomyScrub />
-      </Suspense>
+      {/* 4. Secondary Feature Crops / Frame Sequence removed from duplicate #anatomy */}
 
       {/* 5. How It Works (3 brew + 3 buy/dispatch steps) */}
       <section id="how-it-works" className="border-b border-border bg-surface py-16 md:py-24">

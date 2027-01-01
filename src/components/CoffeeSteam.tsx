@@ -4,6 +4,7 @@ import * as THREE from 'three';
 
 interface CoffeeSteamProps {
   origin: THREE.Vector3;
+  opacityRef?: React.MutableRefObject<number>;
 }
 
 const VERTEX_SHADER = /* glsl */ `
@@ -82,7 +83,7 @@ const LAYER_CONFIG = [
   { offsetX: 0.006, offsetZ: -0.007, scaleX: 0.092, scaleY: 0.185, seed: 6.2, opacity: 0.32, rotY: -0.06 },
 ] as const;
 
-export function CoffeeSteam({ origin }: CoffeeSteamProps) {
+export function CoffeeSteam({ origin, opacityRef }: CoffeeSteamProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -124,9 +125,11 @@ export function CoffeeSteam({ origin }: CoffeeSteamProps) {
   useFrame((_, delta) => {
     if (reducedMotion) return;
     timeRef.current += Math.min(delta, 0.05);
-    for (const mat of materials) {
+    const mult = opacityRef ? opacityRef.current : 1;
+    materials.forEach((mat, idx) => {
       mat.uniforms.uTime.value = timeRef.current;
-    }
+      mat.uniforms.uOpacity.value = LAYER_CONFIG[idx].opacity * mult;
+    });
   });
 
   if (reducedMotion) return null;
