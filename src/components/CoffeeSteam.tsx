@@ -76,10 +76,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 const LAYER_CONFIG = [
-  { offsetX: -0.004, offsetZ: -0.006, scaleX: 0.088, scaleY: 0.175, seed: 1.1, opacity: 0.22, rotY: 0.08 },
-  { offsetX: 0.005, offsetZ: -0.009, scaleX: 0.098, scaleY: 0.195, seed: 2.7, opacity: 0.20, rotY: -0.12 },
-  { offsetX: -0.002, offsetZ: -0.005, scaleX: 0.106, scaleY: 0.205, seed: 4.3, opacity: 0.16, rotY: 0.18 },
-  { offsetX: 0.006, offsetZ: -0.007, scaleX: 0.092, scaleY: 0.185, seed: 6.2, opacity: 0.19, rotY: -0.06 },
+  { offsetX: -0.004, offsetZ: -0.006, scaleX: 0.088, scaleY: 0.175, seed: 1.1, opacity: 0.36, rotY: 0.08 },
+  { offsetX: 0.005, offsetZ: -0.009, scaleX: 0.098, scaleY: 0.195, seed: 2.7, opacity: 0.33, rotY: -0.12 },
+  { offsetX: -0.002, offsetZ: -0.005, scaleX: 0.106, scaleY: 0.205, seed: 4.3, opacity: 0.28, rotY: 0.18 },
+  { offsetX: 0.006, offsetZ: -0.007, scaleX: 0.092, scaleY: 0.185, seed: 6.2, opacity: 0.32, rotY: -0.06 },
 ] as const;
 
 export function CoffeeSteam({ origin }: CoffeeSteamProps) {

@@ -1,16 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useMemo } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { assetUrl } from '../lib/assetUrl';
 import { CoffeeSteam } from './CoffeeSteam';
 
 const MODEL_URL = assetUrl('models/semb-no-1.glb');
-
-interface PointerRef {
-  x: number;
-  y: number;
-}
 
 /**
  * Generates a lightweight 256×256 horizontal brushed-metal texture
@@ -123,9 +118,8 @@ const BRASS_MESH_NAMES = new Set([
   'Davara',
 ]);
 
-function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> }) {
+function BrewerRig() {
   const { scene } = useGLTF(MODEL_URL);
-  const rigRef = useRef<THREE.Group>(null);
 
   const textures = useMemo(() => {
     const brassMap = createBrushedBrassTexture();
@@ -251,26 +245,8 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
     return new THREE.Vector3(0.078, 0.072, 0.028);
   }, [clonedScene]);
 
-  useFrame(() => {
-    if (!rigRef.current) return;
-    const maxTilt = THREE.MathUtils.degToRad(4.2);
-    const targetRotY = -0.18 + pointer.current.x * maxTilt;
-    const targetRotX = 0.04 - pointer.current.y * maxTilt * 0.5;
-    rigRef.current.rotation.y = THREE.MathUtils.lerp(
-      rigRef.current.rotation.y,
-      targetRotY,
-      0.06,
-    );
-    rigRef.current.rotation.x = THREE.MathUtils.lerp(
-      rigRef.current.rotation.x,
-      targetRotX,
-      0.06,
-    );
-  });
-
   return (
     <group
-      ref={rigRef}
       position={[-0.022, -0.065, -0.015]}
       rotation={[0.04, -0.18, 0]}
       scale={0.85}
@@ -294,18 +270,6 @@ interface BrewerSceneProps {
 }
 
 export function BrewerScene({ active }: BrewerSceneProps) {
-  const pointer = useRef<PointerRef>({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-      pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, []);
-
   return (
     <div className="pointer-events-none absolute inset-0 z-20">
       <Canvas
@@ -313,7 +277,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         frameloop={active ? 'always' : 'never'}
         dpr={[1, 2]}
         camera={{ position: [0.015, 0.195, 0.455], fov: 32, near: 0.01, far: 10 }}
-        style={{ filter: 'contrast(0.97) saturate(0.88) brightness(0.95)' }}
+        style={{ filter: 'contrast(0.97) saturate(0.88) brightness(0.95)', pointerEvents: 'none' }}
         gl={{
           alpha: true,
           antialias: true,
@@ -356,7 +320,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
             <shadowMaterial transparent opacity={0.34} color="#1A110A" />
           </mesh>
 
-          <BrewerRig pointer={pointer} />
+          <BrewerRig />
 
           {/* Tight feathered ambient-occlusion crease hugging directly under Base_Ring and Davara */}
           <ContactShadows
