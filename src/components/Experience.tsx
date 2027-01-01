@@ -5,13 +5,12 @@ import { BrewerScene } from './BrewerScene';
 
 /**
  * Wraps Hero and Anatomy over ONE single persistent React Three Fiber <Canvas>.
- * - heroOnlyGroup (Tumbler, Davara, Coffee_Crema, CoffeeSteam) scrolls upward 1:1 with the stone.
- * - brewerGroup detaches, turns smoothly into Anatomy, explodes sequentially, and fades out cleanly.
+ * - heroOnlyGroup (Tumbler, Davara, Coffee_Crema, CoffeeSteam) tracks window.scrollY 1:1.
+ * - brewerGroup detaches, turns smoothly into Anatomy, explodes sequentially, and fades out 0.88 → 0.96.
  */
 export function Experience() {
   const stageRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
-  const heroScrollPxRef = useRef(0);
   const [progress, setProgress] = useState(0);
   const [canvasActive, setCanvasActive] = useState(true);
   const [canvasOpacity, setCanvasOpacity] = useState(1);
@@ -27,16 +26,15 @@ export function Experience() {
         const scrollable = Math.max(1, rect.height - window.innerHeight);
         const raw = Math.max(0, Math.min(1, -rect.top / scrollable));
         progressRef.current = raw;
-        heroScrollPxRef.current = Math.max(0, -rect.top);
         setProgress(raw);
 
-        // Strictly hide canvas before #anatomy unpins so zero 3D bleeds onto ₹2,390 buy box
+        // Hold fully visible until 0.88, fade cleanly across 0.88 → 0.96
         const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.97;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
 
-        if (raw >= 0.84) {
-          setCanvasOpacity(Math.max(0, 1 - (raw - 0.84) / 0.12));
+        if (raw >= 0.88) {
+          setCanvasOpacity(Math.max(0, 1 - (raw - 0.88) / 0.08));
         } else {
           setCanvasOpacity(1);
         }
@@ -66,7 +64,6 @@ export function Experience() {
       <BrewerScene
         active={canvasActive}
         progressRef={progressRef}
-        heroScrollPxRef={heroScrollPxRef}
         wrapperOpacity={canvasOpacity}
         visible={canvasVisible}
       />

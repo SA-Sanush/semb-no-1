@@ -123,6 +123,53 @@ function createCremaTexture() {
   return { map, bumpMap };
 }
 
+/**
+ * Generates a crisp radial gravity-perforation pattern texture for the
+ * filter/tamper disc visible in Step 03.
+ */
+function createPerforationTexture() {
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = '#B8914A';
+  ctx.fillRect(0, 0, size, size);
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const rings = [
+    { r: 0, count: 1 },
+    { r: 24, count: 8 },
+    { r: 48, count: 14 },
+    { r: 72, count: 20 },
+    { r: 96, count: 26 },
+  ];
+
+  ctx.fillStyle = '#24180F';
+  for (const ring of rings) {
+    if (ring.count === 1) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+    for (let i = 0; i < ring.count; i += 1) {
+      const a = (i / ring.count) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * ring.r, cy + Math.sin(a) * ring.r, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 const BRASS_MESH_NAMES = new Set([
   'Upper_Chamber',
   'Lower_Chamber',
@@ -145,19 +192,17 @@ const EXPLODE_TARGET_Y: Record<string, number> = {
 
 interface BrewerRigProps {
   progressRef: React.MutableRefObject<number>;
-  heroScrollPxRef: React.MutableRefObject<number>;
   shadowMatRef: React.MutableRefObject<THREE.ShadowMaterial | null>;
   contactGroupRef: React.MutableRefObject<THREE.Group | null>;
 }
 
 function BrewerRig({
   progressRef,
-  heroScrollPxRef,
   shadowMatRef,
   contactGroupRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
-  const { camera } = useThree();
+  const { viewport } = useThree();
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
 
@@ -175,7 +220,8 @@ function BrewerRig({
   const textures = useMemo(() => {
     const brassMap = createBrushedBrassTexture();
     const crema = createCremaTexture();
-    return { brassMap, crema };
+    const perfMap = createPerforationTexture();
+    return { brassMap, crema, perfMap };
   }, []);
 
   useEffect(() => {
@@ -183,6 +229,7 @@ function BrewerRig({
       textures.brassMap?.dispose();
       textures.crema?.map.dispose();
       textures.crema?.bumpMap.dispose();
+      textures.perfMap?.dispose();
     };
   }, [textures]);
 
@@ -233,6 +280,17 @@ function BrewerRig({
       envMapIntensity: 0.24,
     });
 
+    // Perforated spun-brass material so Step 03 disc holes read clearly
+    const perfDiscMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#FFFFFF'),
+      map: textures.perfMap ?? undefined,
+      metalness: 0.90,
+      roughness: 0.34,
+      bumpMap: textures.brassMap ?? undefined,
+      bumpScale: 0.002,
+      envMapIntensity: 0.55,
+    });
+
     const heroGroup = new THREE.Group();
     const brewerGrp = new THREE.Group();
     const meshes: THREE.Mesh[] = [];
@@ -262,6 +320,31 @@ function BrewerRig({
 
       if (mesh.name.includes('Base_Ring')) {
         mesh.material = siliconeMat;
+      } else if (
+        mesh.name.includes('Tamper_Disc') ||
+        mesh.name.includes('Filter_Disc') ||
+        mesh.name.includes('Press_Plate') ||
+        mesh.name.includes('Plunger')
+      ) {
+        // Assign planar top-down UVs so radial gravity perforation dots map crisply
+        const pos = mesh.geometry.attributes.position;
+        if (pos) {
+          mesh.geometry.computeBoundingBox();
+          const bb = mesh.geometry.boundingBox;
+          if (bb) {
+            const minX = bb.min.x;
+            const spanX = Math.max(1e-5, bb.max.x - bb.min.x);
+            const minZ = bb.min.z;
+            const spanZ = Math.max(1e-5, bb.max.z - bb.min.z);
+            const uvs = new Float32Array(pos.count * 2);
+            for (let i = 0; i < pos.count; i += 1) {
+              uvs[i * 2] = (pos.getX(i) - minX) / spanX;
+              uvs[i * 2 + 1] = (pos.getZ(i) - minZ) / spanZ;
+            }
+            mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+          }
+        }
+        mesh.material = perfDiscMat;
       } else if (mesh.name.includes('Coffee_Crema')) {
         const pos = mesh.geometry.attributes.position;
         if (pos) {
@@ -329,7 +412,7 @@ function BrewerRig({
       heroScene: heroGroup,
       brewerScene: brewerGrp,
       partRecords: parts,
-      brewerFadeMaterials: [brassMat, kalaiMat, siliconeMat],
+      brewerFadeMaterials: [brassMat, perfDiscMat, kalaiMat, siliconeMat],
       steamOrigin: origin,
     };
   }, [scene, textures]);
@@ -339,19 +422,15 @@ function BrewerRig({
     const p = progressRef.current;
 
     // ------------------------------------------------------------------
-    // 1. heroOnlyGroup: Tumbler, Davara, Coffee_Crema & CoffeeSteam
-    //    Locked 1:1 to the Hero stone scroll offset — physically scrolls
-    //    straight upward off the top of the screen without early fade.
+    // 1. heroOnlyGroup: Exact 1:1 viewport world-unit scroll sync
+    //    Zero lerp lag, zero extra multiplier — locked onto stone & beans
     // ------------------------------------------------------------------
     if (heroOnlyGroupRef.current) {
-      const vh = Math.max(1, window.innerHeight);
-      const scrollRatio = heroScrollPxRef.current / vh;
-      const persp = camera as THREE.PerspectiveCamera;
-      const camDist = camera.position.length();
-      const visibleHeightWorld =
-        2 * camDist * Math.tan(THREE.MathUtils.degToRad((persp.fov || 32) / 2));
-      heroOnlyGroupRef.current.position.y = -0.065 + scrollRatio * visibleHeightWorld;
-      heroOnlyGroupRef.current.visible = scrollRatio < 1.35;
+      const worldScrollY =
+        (window.scrollY / Math.max(1, window.innerHeight)) * viewport.height;
+      heroOnlyGroupRef.current.position.y = -0.065 + worldScrollY;
+      heroOnlyGroupRef.current.visible =
+        window.scrollY < window.innerHeight * 1.35;
     }
 
     // Smooth ground shadow fade strictly across 0.00 → 0.16
@@ -379,7 +458,7 @@ function BrewerRig({
     const targetPerfs = easeInOutCubic((p - 0.52) / 0.12);
     const targetLowerTurn = easeInOutCubic((p - 0.64) / 0.10);
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
-    const targetExit = smoothstep(0.84, 0.96, p);
+    const targetExit = smoothstep(0.88, 0.96, p);
 
     travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 3.2, dt);
     const pr = partRefs.current;
@@ -489,7 +568,6 @@ function CameraLookTarget() {
 interface BrewerSceneProps {
   active: boolean;
   progressRef: React.MutableRefObject<number>;
-  heroScrollPxRef: React.MutableRefObject<number>;
   wrapperOpacity?: number;
   visible?: boolean;
 }
@@ -497,7 +575,6 @@ interface BrewerSceneProps {
 export function BrewerScene({
   active,
   progressRef,
-  heroScrollPxRef,
   wrapperOpacity = 1,
   visible = true,
 }: BrewerSceneProps) {
@@ -577,7 +654,6 @@ export function BrewerScene({
 
           <BrewerRig
             progressRef={progressRef}
-            heroScrollPxRef={heroScrollPxRef}
             shadowMatRef={shadowMatRef}
             contactGroupRef={contactGroupRef}
           />

@@ -1,5 +1,6 @@
 interface AnatomyLayer {
   id: string;
+  num: string;
   label: string;
   detail: string;
   fadeStart: number;
@@ -7,10 +8,12 @@ interface AnatomyLayer {
   topPercent: string;
 }
 
-// Each callout fades in AFTER its matching 3D part begins separating
+// Left column = minimal numbered index (titles only).
+// Right leader-line callouts = exclusive home of technical descriptions.
 const ANATOMY_LAYERS: AnatomyLayer[] = [
   {
     id: 'lid',
+    num: '01',
     label: 'Stepped Finial Lid',
     detail: 'Tight thermal seal traps steam and maintains brew temperature.',
     fadeStart: 0.33,
@@ -19,22 +22,25 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'upper',
-    label: '1.4 mm Spun-Brass Upper Chamber',
-    detail: 'Even heat distribution; hand-tinned kalai interior.',
+    num: '02',
+    label: 'Upper Decoction Chamber',
+    detail: '1.4 mm spun brass with even heat retention and hand-tinned kalai interior.',
     fadeStart: 0.45,
     fadeEnd: 0.52,
     topPercent: '34%',
   },
   {
     id: 'perforations',
-    label: 'Precision Gravity Perforations',
-    detail: 'Calibrated flow rate for thick, sediment-free decoction.',
+    num: '03',
+    label: 'Gravity Perforation Plate',
+    detail: 'Calibrated flow rate for thick, sediment-free morning decoction.',
     fadeStart: 0.57,
     fadeEnd: 0.64,
     topPercent: '49%',
   },
   {
     id: 'lower',
+    num: '04',
     label: 'Lower Decoction Vessel',
     detail: 'Holds a full morning pour without thin-tin heat loss.',
     fadeStart: 0.68,
@@ -43,6 +49,7 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
   },
   {
     id: 'base',
+    num: '05',
     label: 'Silicone Base Ring',
     detail: 'Dampens clatter and protects stone or wood countertops.',
     fadeStart: 0.78,
@@ -60,21 +67,21 @@ interface AnatomyProps {
 }
 
 export function Anatomy({ progress }: AnatomyProps) {
-  // Smoothly fade entire Anatomy layer out across exit window (0.84 → 0.96)
-  const exitFade = progress > 0.84 ? Math.max(0, 1 - (progress - 0.84) / 0.12) : 1;
+  // Hold fully exploded until 0.88, then smoothly fade across 0.88 → 0.96
+  const exitFade = progress > 0.88 ? Math.max(0, 1 - (progress - 0.88) / 0.08) : 1;
 
   return (
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[340vh] w-full overflow-x-clip bg-gradient-to-b from-[#120D0A] via-[#15100C] to-[#18120E] text-[#EDE1CE]"
+      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-gradient-to-b from-[#120D0A] via-[#15100C] to-[#18120E] pb-0 text-[#EDE1CE]"
     >
       <div
         className="sticky top-0 flex h-screen w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
         <div className="grid w-full grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          {/* Left column (~34% width): Editorial headline + sequential synced layer list */}
+          {/* Left column (~34% width): Crisp minimal numbered index (titles only) */}
           <div className="flex flex-col lg:col-span-4">
             <p className="font-mono text-[12px] tracking-[0.2em] text-[#B8914A] uppercase">
               01 — ANATOMY
@@ -93,23 +100,23 @@ export function Anatomy({ progress }: AnatomyProps) {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
                 );
-                const opacity = 0.22 + 0.78 * t;
+                const opacity = 0.28 + 0.72 * t;
                 return (
                   <li
                     key={layer.id}
-                    className="py-3.5"
+                    className="flex items-baseline gap-4 py-3.5"
                     style={{ opacity }}
                   >
-                    <p
-                      className={`text-[14px] font-medium 2xl:text-[15px] ${
+                    <span className="font-mono text-[12px] tracking-[0.08em] text-[#B8914A]">
+                      {layer.num}
+                    </span>
+                    <span
+                      className={`text-[15px] font-medium 2xl:text-[16px] ${
                         t > 0.4 ? 'text-[#EDE1CE]' : 'text-[#C8B9A6]'
                       }`}
                     >
                       {layer.label}
-                    </p>
-                    <p className="mt-1 text-[13px] leading-[1.4] text-[#C8B9A6]/90">
-                      {layer.detail}
-                    </p>
+                    </span>
                   </li>
                 );
               })}
