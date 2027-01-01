@@ -178,16 +178,16 @@ const BRASS_MESH_NAMES = new Set([
   'Davara',
 ]);
 
-// Sequential exploded offsets in real-world meters (scaled ÷10 matching ~0.17 m GLB height)
+// Sequential exploded offsets in real-world meters (~10% tighter vertical stack for generous margin)
 const EXPLODE_TARGET_Y: Record<string, number> = {
-  Lid_Finial: 0.072,
-  Upper_Chamber: 0.044,
-  Tamper_Disc: 0.024,
-  Plunger: 0.024,
-  Press_Plate: 0.024,
-  Filter_Disc: 0.013,
+  Lid_Finial: 0.065,
+  Upper_Chamber: 0.040,
+  Tamper_Disc: 0.022,
+  Plunger: 0.022,
+  Press_Plate: 0.022,
+  Filter_Disc: 0.012,
   Lower_Chamber: 0.0,
-  Base_Ring: -0.026,
+  Base_Ring: -0.023,
 };
 
 interface BrewerRigProps {
@@ -486,7 +486,7 @@ function BrewerRig({
 
       brewerGroupRef.current.position.x = arcX;
       brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(-0.065, -0.072, t1) + liftArcY - 0.058 * explodePresence;
+        THREE.MathUtils.lerp(-0.065, -0.060, t1) + liftArcY - 0.046 * explodePresence;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ;
 
