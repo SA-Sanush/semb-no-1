@@ -21,8 +21,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.33,
     fadeEnd: 0.40,
     jumpProgress: 0.41,
-    topPercent: '23%',
-    anchorOffsetPx: 82,
+    topPercent: '32%',
+    anchorOffsetPx: 80,
   },
   {
     id: 'upper',
@@ -32,8 +32,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.45,
     fadeEnd: 0.52,
     jumpProgress: 0.53,
-    topPercent: '39%',
-    anchorOffsetPx: 74,
+    topPercent: '48%',
+    anchorOffsetPx: 72,
   },
   {
     id: 'perforations',
@@ -43,7 +43,7 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.57,
     fadeEnd: 0.64,
     jumpProgress: 0.65,
-    topPercent: '56%',
+    topPercent: '65%',
     anchorOffsetPx: 66,
   },
   {
@@ -54,8 +54,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.68,
     fadeEnd: 0.74,
     jumpProgress: 0.75,
-    topPercent: '71%',
-    anchorOffsetPx: 70,
+    topPercent: '78%',
+    anchorOffsetPx: 68,
   },
   {
     id: 'base',
@@ -65,8 +65,8 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     fadeStart: 0.78,
     fadeEnd: 0.84,
     jumpProgress: 0.85,
-    topPercent: '86%',
-    anchorOffsetPx: 66,
+    topPercent: '91%',
+    anchorOffsetPx: 64,
   },
 ];
 
