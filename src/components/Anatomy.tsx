@@ -104,116 +104,121 @@ export function Anatomy({ progress }: AnatomyProps) {
         className="sticky top-0 flex h-[100svh] w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Subtle architectural drafting vectors echoing spun-brass lathe geometry (z-0, pointer-events-none) */}
+        {/* Precision elevation frame enclosing the exploded 3D brewer (z-0, pointer-events-none) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
         >
-          {/* Center concentric lathe-section rings & vertical datum axis behind the 3D brewer */}
-          <svg
-            viewBox="0 0 800 800"
-            fill="none"
-            className="absolute top-[56%] left-1/2 h-[min(78vh,680px)] w-[min(78vh,680px)] -translate-x-1/2 -translate-y-1/2"
+          <div
+            className="absolute top-[59%] left-1/2 h-[min(72vh,640px)] w-[min(24vw,300px)] min-w-[216px] -translate-x-1/2 -translate-y-1/2"
             style={{
-              opacity: 0.12 + 0.14 * clamp01((progress - 0.18) / 0.25),
+              opacity: 0.22 + 0.52 * clamp01((progress - 0.16) / 0.24),
+              transform: `translate(-50%, -50%) scaleY(${0.92 + 0.08 * clamp01((progress - 0.16) / 0.24)})`,
             }}
           >
-            {/* Outer tolerance ring — slowly rotates with scroll */}
-            <g
-              style={{
-                transformOrigin: '400px 400px',
-                transform: `rotate(${progress * 32}deg)`,
-              }}
+            <svg
+              viewBox="0 0 300 640"
+              fill="none"
+              className="h-full w-full"
+              preserveAspectRatio="none"
             >
-              <circle
-                cx="400"
-                cy="400"
-                r="350"
+              {/* Subtle outer hairline enclosure */}
+              <rect
+                x="14"
+                y="14"
+                width="272"
+                height="612"
                 stroke="var(--border-strong)"
-                strokeWidth="0.9"
-                strokeDasharray="3 10"
-              />
-              <circle
-                cx="400"
-                cy="400"
-                r="292"
-                stroke="var(--brass-mark)"
                 strokeWidth="0.75"
-                strokeOpacity="0.6"
+                strokeOpacity="0.4"
               />
-              {/* Precision degree ticks at cardinal intervals */}
-              <line x1="400" y1="36" x2="400" y2="54" stroke="var(--brass-mark)" strokeWidth="1" />
-              <line x1="400" y1="746" x2="400" y2="764" stroke="var(--brass-mark)" strokeWidth="1" />
-              <line x1="36" y1="400" x2="54" y2="400" stroke="var(--brass-mark)" strokeWidth="1" />
-              <line x1="746" y1="400" x2="764" y2="400" stroke="var(--brass-mark)" strokeWidth="1" />
-            </g>
 
-            {/* Inner section geometry & vertical datum axis */}
-            <circle
-              cx="400"
-              cy="400"
-              r="210"
-              stroke="var(--border-strong)"
-              strokeWidth="0.7"
-              strokeOpacity="0.75"
-            />
-            <ellipse
-              cx="400"
-              cy="400"
-              rx="145"
-              ry="34"
-              stroke="var(--brass-mark)"
-              strokeWidth="0.7"
-              strokeOpacity="0.45"
-            />
-            <line
-              x1="400"
-              y1="62"
-              x2="400"
-              y2="738"
-              stroke="var(--border-strong)"
-              strokeWidth="0.65"
-              strokeOpacity="0.45"
-              strokeDasharray="2 8"
-            />
-          </svg>
+              {/* Four crisp machined brass corner registration brackets */}
+              <path
+                d="M 1 36 V 1 H 36"
+                stroke="var(--brass-mark)"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M 264 1 H 299 V 36"
+                stroke="var(--brass-mark)"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M 1 604 V 639 H 36"
+                stroke="var(--brass-mark)"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M 264 639 H 299 V 604"
+                stroke="var(--brass-mark)"
+                strokeWidth="1.4"
+              />
 
-          {/* Upper-left concentric drafting quarter-arcs */}
-          <svg
-            viewBox="0 0 420 420"
-            fill="none"
-            className="absolute top-0 left-0 h-[340px] w-[340px] md:h-[420px] md:w-[420px]"
-            style={{ opacity: 0.14 }}
-          >
-            <path d="M 0 180 A 180 180 0 0 0 180 0" stroke="var(--border-strong)" strokeWidth="0.8" />
-            <path d="M 0 265 A 265 265 0 0 0 265 0" stroke="var(--brass-mark)" strokeWidth="0.7" strokeDasharray="4 12" />
-            <path d="M 0 360 A 360 360 0 0 0 360 0" stroke="var(--border-strong)" strokeWidth="0.6" />
-          </svg>
+              {/* Central vertical lathe datum axis */}
+              <line
+                x1="150"
+                y1="26"
+                x2="150"
+                y2="614"
+                stroke="var(--brass-mark)"
+                strokeWidth="0.7"
+                strokeOpacity="0.35"
+                strokeDasharray="3 9"
+              />
 
-          {/* Lower-left minimal geometric bracket accent */}
-          <svg
-            viewBox="0 0 260 160"
-            fill="none"
-            className="absolute bottom-8 left-6 hidden h-[110px] w-[190px] md:block 2xl:left-[96px]"
-            style={{ opacity: 0.18 }}
-          >
-            <line x1="0" y1="140" x2="180" y2="140" stroke="var(--brass-mark)" strokeWidth="0.75" />
-            <line x1="0" y1="140" x2="0" y2="88" stroke="var(--border-strong)" strokeWidth="0.75" />
-            <circle cx="180" cy="140" r="2.5" stroke="var(--brass-mark)" strokeWidth="0.8" />
-            <path d="M 28 140 A 48 48 0 0 1 76 92" stroke="var(--border-strong)" strokeWidth="0.65" />
-          </svg>
+              {/* Top and bottom center registration ticks */}
+              <line x1="138" y1="14" x2="162" y2="14" stroke="var(--brass-mark)" strokeWidth="1.2" />
+              <line x1="150" y1="6" x2="150" y2="22" stroke="var(--brass-mark)" strokeWidth="1" />
+              <line x1="138" y1="626" x2="162" y2="626" stroke="var(--brass-mark)" strokeWidth="1.2" />
+              <line x1="150" y1="618" x2="150" y2="634" stroke="var(--brass-mark)" strokeWidth="1" />
 
-          {/* Lower-right nested vessel-contour arcs */}
-          <svg
-            viewBox="0 0 380 380"
-            fill="none"
-            className="absolute right-0 bottom-0 h-[280px] w-[280px] md:h-[360px] md:w-[360px]"
-            style={{ opacity: 0.14 }}
-          >
-            <path d="M 380 140 A 240 240 0 0 0 140 380" stroke="var(--brass-mark)" strokeWidth="0.7" strokeDasharray="3 10" />
-            <path d="M 380 230 A 150 150 0 0 0 230 380" stroke="var(--border-strong)" strokeWidth="0.8" />
-            <line x1="320" y1="380" x2="320" y2="290" stroke="var(--border-strong)" strokeWidth="0.65" />
-          </svg>
+              {/* Fine height-gauge graduation ticks along left & right frame rails */}
+              {[
+                64, 108, 152, 196, 240, 284, 328, 372, 416, 460, 504, 548, 592,
+              ].map((y, idx) => {
+                const isMajor = idx % 3 === 0;
+                const tickLen = isMajor ? 10 : 5;
+                return (
+                  <g key={y}>
+                    <line
+                      x1="14"
+                      y1={y}
+                      x2={14 + tickLen}
+                      y2={y}
+                      stroke={isMajor ? 'var(--brass-mark)' : 'var(--border-strong)'}
+                      strokeWidth={isMajor ? '0.9' : '0.65'}
+                      strokeOpacity={isMajor ? '0.75' : '0.45'}
+                    />
+                    <line
+                      x1={286 - tickLen}
+                      y1={y}
+                      x2="286"
+                      y2={y}
+                      stroke={isMajor ? 'var(--brass-mark)' : 'var(--border-strong)'}
+                      strokeWidth={isMajor ? '0.9' : '0.65'}
+                      strokeOpacity={isMajor ? '0.75' : '0.45'}
+                    />
+                  </g>
+                );
+              })}
+
+              {/* Delicate horizontal split-level marks aligned behind the 5 parts */}
+              {[92, 210, 344, 456, 566].map((y) => (
+                <line
+                  key={`split-${y}`}
+                  x1="34"
+                  y1={y}
+                  x2="266"
+                  y2={y}
+                  stroke="var(--border-strong)"
+                  strokeWidth="0.6"
+                  strokeOpacity="0.22"
+                  strokeDasharray="2 10"
+                />
+              ))}
+            </svg>
+          </div>
         </div>
 
         {/* Full-width centered display headline above the callouts, strictly behind the z-20 3D brewer */}
