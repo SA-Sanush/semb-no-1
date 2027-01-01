@@ -110,16 +110,6 @@ export function Anatomy({ progress }: AnatomyProps) {
         className="sticky top-0 flex h-[100svh] w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Subtle chiaroscuro studio depth matching the Hero's upper-left window key light */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 68% 62% at 22% 18%, color-mix(in srgb, var(--brass-mark) 14%, transparent) 0%, transparent 62%), radial-gradient(ellipse 48% 58% at 50% 56%, color-mix(in srgb, var(--brass-mark) 10%, transparent) 0%, transparent 72%), linear-gradient(to bottom, color-mix(in srgb, var(--surface) 45%, transparent) 0%, transparent 28%, transparent 74%, color-mix(in srgb, var(--surface) 55%, transparent) 100%)',
-          }}
-        />
-
         {/* Full-width centered display headline above the callouts, strictly behind the z-20 3D brewer */}
         <div
           aria-hidden="false"
@@ -182,22 +172,6 @@ export function Anatomy({ progress }: AnatomyProps) {
             </ul>
           </div>
         </div>
-
-        {/* Non-repeating hardware dimension ledger anchored bottom-left */}
-        <dl className="pointer-events-none absolute bottom-8 left-6 z-10 hidden items-end gap-8 border-t border-border pt-4 md:left-12 md:flex 2xl:bottom-[52px] 2xl:left-[96px]">
-          <div>
-            <dt className="text-[12px] text-ink-secondary">Height</dt>
-            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">17 cm</dd>
-          </div>
-          <div>
-            <dt className="text-[12px] text-ink-secondary">Wall Gauge</dt>
-            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">1.4 mm</dd>
-          </div>
-          <div>
-            <dt className="text-[12px] text-ink-secondary">Perforation</dt>
-            <dd className="num-code mt-0.5 text-[18px] font-medium text-ink-primary">0.8 mm</dd>
-          </div>
-        </dl>
 
         {/* Viewport-anchored precision leader lines running directly from each 3D part edge to its callout */}
         <div className="pointer-events-none absolute inset-0 z-10 hidden lg:block">
