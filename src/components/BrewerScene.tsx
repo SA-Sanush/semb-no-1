@@ -460,15 +460,15 @@ function BrewerRig({
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
     const targetExit = smoothstep(0.88, 0.96, p);
 
-    // Responsive yet weighty physical damping (real 540 g brass mass)
-    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 2.0, dt);
+    // Ultra-slow, silky physical damping preserving the full 3D lift/twist/bank arc
+    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 1.05, dt);
     const pr = partRefs.current;
-    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 2.8, dt);
-    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 2.8, dt);
-    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 2.8, dt);
-    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 2.8, dt);
-    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 2.8, dt);
-    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 3.0, dt);
+    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 1.55, dt);
+    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 1.55, dt);
+    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 1.55, dt);
+    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 1.55, dt);
+    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 1.55, dt);
+    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 1.9, dt);
 
     // Keep scrollY=0 strictly locked
     if (p === 0 && travelRef.current < 0.0005) travelRef.current = 0;
