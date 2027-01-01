@@ -325,16 +325,16 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         {/* Subtle warm stone bounce so the shadow side stays warm bronze */}
         <hemisphereLight args={['#C4A67E', '#241911', 0.28]} />
 
-        {/* Strong warm left-back window beam key (not front-lit) for deep left-to-right falloff */}
+        {/* Softened warm forward-left window key feathering shadow naturally down-right */}
         <directionalLight
-          position={[-6, 4.5, 0.8]}
+          position={[-4.2, 5.2, 2.2]}
           intensity={2.6}
           color="#FFE4BD"
           castShadow
           shadow-mapSize={[2048, 2048]}
           shadow-normalBias={0.004}
           shadow-bias={-0.0002}
-          shadow-radius={5}
+          shadow-radius={10}
           shadow-camera-left={-0.24}
           shadow-camera-right={0.28}
           shadow-camera-top={0.24}
@@ -346,27 +346,27 @@ export function BrewerScene({ active }: BrewerSceneProps) {
         <Suspense fallback={null}>
           <Environment preset="apartment" environmentIntensity={0.35} />
 
-          {/* Invisible shadow-catcher plane seated at Base_Ring / Davara ground level */}
+          {/* Invisible shadow-catcher plane letting travertine grain show cleanly through shadow */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
             position={[-0.002, -0.065, -0.015]}
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
-            <shadowMaterial transparent opacity={0.55} color="#120B06" />
+            <shadowMaterial transparent opacity={0.34} color="#1A110A" />
           </mesh>
 
           <BrewerRig pointer={pointer} />
 
-          {/* Smooth tight ambient-occlusion crease hugging directly under Base_Ring and Davara */}
+          {/* Tight feathered ambient-occlusion crease hugging directly under Base_Ring and Davara */}
           <ContactShadows
             position={[0.003, -0.064, -0.010]}
             resolution={512}
-            opacity={0.82}
-            scale={0.40}
-            blur={1.5}
-            far={0.12}
-            color="#0D0804"
+            opacity={0.72}
+            scale={0.38}
+            blur={2.0}
+            far={0.10}
+            color="#0F0905"
           />
         </Suspense>
       </Canvas>
