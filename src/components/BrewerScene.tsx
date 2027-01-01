@@ -477,7 +477,10 @@ function BrewerRig({
     const brewerAlpha = 1 - pr.exit;
 
     if (brewerGroupRef.current) {
-      brewerGroupRef.current.position.x = THREE.MathUtils.lerp(-0.022, 0.056, t1);
+      // Smooth S-arc: sweeps gracefully LEFT first, then curves right into Anatomy center-right
+      const invT = 1 - t1;
+      brewerGroupRef.current.position.x =
+        invT * invT * -0.022 + 2 * invT * t1 * -0.155 + t1 * t1 * 0.056;
       brewerGroupRef.current.position.y =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) - 0.028 * explodePresence;
       brewerGroupRef.current.position.z = THREE.MathUtils.lerp(-0.015, 0.0, t1);
