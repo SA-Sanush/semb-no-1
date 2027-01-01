@@ -68,12 +68,11 @@ function AppShell() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      duration: 2.1,
-      lerp: 0.055,
+      duration: 2.4,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.62,
-      touchMultiplier: 0.95,
+      wheelMultiplier: 0.45,
+      touchMultiplier: 0.8,
     });
     lenisRef.current = lenis;
 
