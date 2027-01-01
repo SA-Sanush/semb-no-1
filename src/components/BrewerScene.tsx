@@ -62,44 +62,45 @@ function createCremaTexture() {
   if (!ctx || !bctx) return null;
 
   const grad = ctx.createRadialGradient(
-    size * 0.44,
-    size * 0.44,
-    6,
+    size * 0.46,
+    size * 0.46,
+    8,
     size / 2,
     size / 2,
     size * 0.5,
   );
-  grad.addColorStop(0.0, '#D9B282');
-  grad.addColorStop(0.55, '#B8844A');
-  grad.addColorStop(0.84, '#754422');
-  grad.addColorStop(1.0, '#5C3418');
+  grad.addColorStop(0.0, '#8A5A32');
+  grad.addColorStop(0.32, '#B07E4E');
+  grad.addColorStop(0.62, '#C49562');
+  grad.addColorStop(0.84, '#704120');
+  grad.addColorStop(1.0, '#4A2711');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, size, size);
 
-  // Roasted foam speckles & micro bubble rings for freshly poured filter kaapi
-  for (let i = 0; i < 900; i += 1) {
+  // Soft varied-size organic foam bubbles & gentle crema swirls
+  for (let i = 0; i < 820; i += 1) {
     const a = ((Math.sin(i * 78.233) * 43758.5453) % 1) * Math.PI * 2;
-    const r = Math.sqrt(Math.abs((Math.sin(i * 39.425) * 19231.13) % 1)) * (size * 0.47);
+    const r = Math.sqrt(Math.abs((Math.sin(i * 39.425) * 19231.13) % 1)) * (size * 0.46);
     const x = size / 2 + Math.cos(a) * r;
     const y = size / 2 + Math.sin(a) * r;
-    const br = 0.7 + Math.abs((Math.sin(i * 15.7) * 9123.3) % 1) * 3.8;
+    const br = 0.8 + Math.abs((Math.sin(i * 15.7) * 9123.3) % 1) * 4.4;
 
     const isLight = i % 2 === 0;
-    ctx.strokeStyle = isLight ? 'rgba(248, 224, 184, 0.68)' : 'rgba(82, 46, 22, 0.42)';
-    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = isLight ? 'rgba(218, 178, 130, 0.38)' : 'rgba(74, 39, 17, 0.46)';
+    ctx.lineWidth = isLight ? 0.7 : 0.9;
     ctx.beginPath();
     ctx.arc(x, y, br, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (i % 4 === 0) {
-      ctx.fillStyle = isLight ? 'rgba(250, 232, 196, 0.42)' : 'rgba(82, 46, 22, 0.25)';
+    if (i % 5 === 0) {
+      ctx.fillStyle = isLight ? 'rgba(206, 162, 112, 0.24)' : 'rgba(66, 34, 15, 0.28)';
       ctx.fill();
     }
 
-    bctx.fillStyle = isLight ? 'rgba(225,225,225,0.68)' : 'rgba(50,50,50,0.48)';
+    bctx.fillStyle = isLight ? 'rgba(210,210,210,0.58)' : 'rgba(55,55,55,0.52)';
     bctx.beginPath();
     bctx.arc(x, y, br, 0, Math.PI * 2);
     bctx.fill();
@@ -172,14 +173,11 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
     const cremaMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color('#FFFFFF'),
       map: textures.crema?.map ?? undefined,
-      emissive: new THREE.Color('#A87742'),
-      emissiveMap: textures.crema?.map ?? undefined,
-      emissiveIntensity: 0.32,
       bumpMap: textures.crema?.bumpMap ?? undefined,
-      bumpScale: 0.0012,
+      bumpScale: 0.002,
       metalness: 0.0,
-      roughness: 0.38,
-      envMapIntensity: 0.35,
+      roughness: 0.5,
+      envMapIntensity: 0.25,
     });
 
     copy.traverse((child) => {
@@ -263,7 +261,7 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
   return (
     <group
       ref={rigRef}
-      position={[-0.008, -0.075, 0]}
+      position={[-0.016, -0.065, 0]}
       rotation={[0.04, -0.18, 0]}
       scale={0.92}
     >
@@ -346,7 +344,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
           {/* Invisible shadow-catcher plane seated at Base_Ring / Davara plane */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
-            position={[0.012, -0.075, 0]}
+            position={[0.004, -0.065, 0]}
             receiveShadow
           >
             <planeGeometry args={[2.4, 2.4]} />
@@ -357,7 +355,7 @@ export function BrewerScene({ active }: BrewerSceneProps) {
 
           {/* Tight grounding crease right where Base_Ring and Davara meet stone */}
           <ContactShadows
-            position={[0.017, -0.073, 0.01]}
+            position={[0.009, -0.063, 0.01]}
             opacity={0.85}
             scale={0.48}
             blur={0.9}

@@ -67,7 +67,7 @@ export function Hero() {
           }}
         >
           <span className="overflow-visible">Semb</span>
-          <span className="translate-x-[28px] -translate-y-[10px] overflow-visible">
+          <span className="translate-x-[52px] -translate-y-[14px] overflow-visible">
             Kaapi
           </span>
         </h1>
