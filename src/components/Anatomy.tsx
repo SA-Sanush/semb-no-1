@@ -57,7 +57,7 @@ const ANATOMY_LAYERS: AnatomyLayer[] = [
     detail: 'Dampens clatter and protects stone or wood countertops.',
     fadeStart: 0.75,
     fadeEnd: 0.82,
-    topPercent: '83%',
+    topPercent: '85%',
     anchorOffsetPx: 64,
   },
 ];
@@ -82,29 +82,19 @@ export function Anatomy({ progress }: AnatomyProps) {
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#0E0A07] pb-0 text-[#EDE1CE]"
+      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#120D0A] pb-0 text-[#EDE1CE]"
     >
       <div
         className="sticky top-0 flex h-[100svh] w-full items-stretch px-6 md:px-12 2xl:px-[96px]"
         style={{ opacity: exitFade }}
       >
-        {/* Radial warm-bronze backlight anchored directly behind the exploded 3D brewer */}
+        {/* Directional upper-left window-light wash echoing the Hero light source (no centered ambient glow) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 42% 65% at 50% 54%, rgba(184, 145, 74, 0.14) 0%, rgba(28, 20, 14, 0.45) 48%, rgba(14, 10, 7, 1) 100%)',
-          }}
-        />
-
-        {/* Faint diagonal warm window-beam wash from upper-left echoing the Hero lighting */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            background:
-              'linear-gradient(132deg, rgba(255, 228, 189, 0.04) 0%, rgba(255, 228, 189, 0.015) 28%, transparent 56%)',
+              'linear-gradient(132deg, rgba(255, 228, 189, 0.055) 0%, rgba(255, 228, 189, 0.015) 30%, transparent 56%)',
           }}
         />
 
@@ -123,37 +113,34 @@ export function Anatomy({ progress }: AnatomyProps) {
         <div className="relative z-10 flex w-full flex-col justify-between pt-[108px] pb-[48px] lg:w-[34%] 2xl:pt-[124px]">
           <div className="max-w-[400px]">
             <h2
-              className="text-[36px] leading-[1.08] font-normal tracking-[-0.02em] text-[#EDE1CE] md:text-[44px] 2xl:text-[50px]"
+              className="text-[36px] leading-[1.12] font-normal tracking-[-0.02em] text-[#EDE1CE] md:text-[42px] 2xl:text-[48px]"
               style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
             >
-              Five solid parts.
-              <br />
-              <span className="text-[#EDE1CE]/80">
-                Built for slow morning decoction.
-              </span>
+              Five solid parts built for slow morning decoction
             </h2>
-            <p className="mt-5 max-w-[36ch] text-[15px] leading-[1.6] text-[#C8B9A6]/85">
-              Spun from heavy-gauge brass and hand-tinned inside with food-safe
-              kalai—zero plastic seals, zero tin-can heat loss.
+            <p className="mt-5 max-w-[36ch] text-[15px] leading-[1.6] text-[#D5C9B8]">
+              Spun from 1.4 mm brass with hand-tinned kalai inside the upper and
+              lower chambers, holding heat steady through the drip without
+              plastic seals.
             </p>
           </div>
 
-          {/* Architectural 3-stat spec strip anchored on a single 1px top hairline */}
-          <dl className="grid grid-cols-3 gap-5 border-t border-[#EDE1CE]/12 pt-5">
+          {/* Open 3-column dimension row aligned to the left margin (no divider bar) */}
+          <dl className="grid grid-cols-3 gap-6">
             <div>
-              <dt className="text-[12px] text-[#B8914A]/90">Height</dt>
+              <dt className="text-[12px] text-[#C8A464]">Height</dt>
               <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
                 17 cm
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] text-[#B8914A]/90">Wall Gauge</dt>
+              <dt className="text-[12px] text-[#C8A464]">Wall Gauge</dt>
               <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
                 1.4 mm
               </dd>
             </div>
             <div>
-              <dt className="text-[12px] text-[#B8914A]/90">Perforation</dt>
+              <dt className="text-[12px] text-[#C8A464]">Perforation</dt>
               <dd className="num-code mt-1 text-[18px] font-medium text-[#EDE1CE]">
                 0.8 mm
               </dd>
@@ -228,10 +215,10 @@ export function Anatomy({ progress }: AnatomyProps) {
                   >
                     {layer.label}
                   </p>
-                  <p className="num-code mt-0.5 text-[12px] text-[#B8914A]/90">
+                  <p className="num-code mt-0.5 text-[12px] text-[#C8A464]">
                     {layer.spec}
                   </p>
-                  <p className="mt-1 text-[13px] leading-[1.45] text-[#C8B9A6]/80">
+                  <p className="mt-1 text-[13px] leading-[1.45] text-[#D5C9B8]">
                     {layer.detail}
                   </p>
                 </div>
