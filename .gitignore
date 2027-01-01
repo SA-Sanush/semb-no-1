@@ -9,3 +9,4 @@ blender/__pycache__/
 .env.*
 *.zip
 *.tsbuildinfo
+tmp/

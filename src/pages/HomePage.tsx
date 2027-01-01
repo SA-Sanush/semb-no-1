@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Experience } from '../components/Experience';
+import { BrewStory } from '../components/BrewStory';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import { InitialsAvatar } from '../components/InitialsAvatar';
 import { Footer } from '../components/Footer';
@@ -43,6 +44,9 @@ export function HomePage({
     <div>
       {/* 0. Persistent 3D Semb Kaapi Hero → Exploded Anatomy Stage */}
       <Experience />
+
+      {/* 0.5. Chapter 02 → 03: Let It Bloom → Morning Decoction Pour Sequence */}
+      <BrewStory />
 
       {/* 1. Product Buy Box */}
       <HeroBuyBox
