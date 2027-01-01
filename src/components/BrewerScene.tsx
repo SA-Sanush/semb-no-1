@@ -210,7 +210,7 @@ function BrewerRig({
   rimRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
-  const { viewport } = useThree();
+  const { viewport, camera } = useThree();
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
 
@@ -459,7 +459,7 @@ function BrewerRig({
     const targetPerfs = easeInOutCubic((p - 0.52) / 0.12);
     const targetLowerTurn = easeInOutCubic((p - 0.64) / 0.10);
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
-    const targetExit = smoothstep(0.88, 0.96, p);
+    const targetExit = smoothstep(0.92, 0.98, p);
 
     // Ultra-slow, silky physical damping preserving the full 3D lift/twist/bank arc
     travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 1.05, dt);
@@ -476,21 +476,34 @@ function BrewerRig({
 
     const t1 = travelRef.current;
 
-    // Smoothly transition lighting from moody dark Hero (t1=0) → bright sunlit plaster Anatomy (t1=1)
+    // Smoothly transition lighting & camera elevation from Hero (t1=0) → horizon-matched Anatomy (t1=1)
     if (hemiRef.current) {
-      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.35, t1);
+      hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.38, t1);
     }
     if (keyRef.current) {
-      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.8, t1);
+      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.6, t1);
+      // Slightly behind-left on Anatomy so cast shadow stretches flat across the limestone tabletop
       keyRef.current.position.set(
-        THREE.MathUtils.lerp(-4.2, -5.0, t1),
-        THREE.MathUtils.lerp(5.2, 4.4, t1),
-        THREE.MathUtils.lerp(2.2, 2.6, t1),
+        THREE.MathUtils.lerp(-4.2, -4.6, t1),
+        THREE.MathUtils.lerp(5.2, 4.6, t1),
+        THREE.MathUtils.lerp(2.2, -1.4, t1),
       );
     }
     if (rimRef.current) {
       rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.95, t1);
     }
+
+    // Lower camera pitch smoothly to match the shallow sunlit plaster tabletop horizon
+    camera.position.set(
+      THREE.MathUtils.lerp(0.015, 0.0, t1),
+      THREE.MathUtils.lerp(0.195, 0.115, t1),
+      THREE.MathUtils.lerp(0.455, 0.485, t1),
+    );
+    camera.lookAt(
+      0,
+      THREE.MathUtils.lerp(0.042, -0.008, t1),
+      0,
+    );
 
     const explodePresence = Math.max(pr.lid, pr.upper);
     const brewerAlpha = 1 - pr.exit;
@@ -531,7 +544,7 @@ function BrewerRig({
 
     // Lock shadow-catcher & contact crease flush beneath live Base_Ring bottom every frame
     const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
-    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.88, 0.96, p));
+    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.92, 0.98, p));
     const liveBaseBottomY =
       (brewerGroupRef.current?.position.y ?? -0.065) + (-0.023 * pr.base) * scale;
 

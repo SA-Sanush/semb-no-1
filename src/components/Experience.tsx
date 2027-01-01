@@ -28,13 +28,13 @@ export function Experience() {
         progressRef.current = raw;
         setProgress(raw);
 
-        // Hold fully visible until 0.88, fade cleanly across 0.88 → 0.96
-        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.97;
+        // Hold fully visible until 0.92, fade cleanly across 0.92 → 0.98
+        const inStage = rect.bottom > 0 && rect.top < window.innerHeight && raw < 0.985;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
 
-        if (raw >= 0.88) {
-          setCanvasOpacity(Math.max(0, 1 - (raw - 0.88) / 0.08));
+        if (raw >= 0.92) {
+          setCanvasOpacity(Math.max(0, 1 - (raw - 0.92) / 0.06));
         } else {
           setCanvasOpacity(1);
         }
