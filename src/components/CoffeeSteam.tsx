@@ -48,18 +48,26 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 
   void main() {
-    // Organic upward curl + gentle drift to the right
-    float t = uTime * 0.42 + uSeed * 11.3;
+    // Slow, lazy upward vapor drift (~65% slower than before)
+    float t = uTime * 0.14 + uSeed * 11.3;
     vec2 uv = vUv;
-    float curl = fbm(vec2(uv.x * 2.4 - t * 0.25, uv.y * 2.2 - t * 0.85));
-    float driftX = (uv.x - 0.5) - uv.y * 0.16 - (curl - 0.5) * 0.30;
-    float plumeWidth = mix(0.24, 0.50, smoothstep(0.0, 0.88, uv.y));
-    float horizMask = 1.0 - smoothstep(0.0, plumeWidth, abs(driftX));
 
-    // Fade in smoothly from tumbler rim, fade out softly near the top swash
-    float vertMask = smoothstep(0.0, 0.14, uv.y) * (1.0 - smoothstep(0.58, 1.0, uv.y));
-    float density = fbm(vec2(uv.x * 2.9 + uSeed * 3.7, uv.y * 3.4 - t * 1.15));
-    float wisp = smoothstep(0.28, 0.78, density);
+    // Subtle sinusoidal horizontal curling layered with higher-frequency FBM noise
+    float sineCurl = sin(uv.y * 4.5 - uTime * 0.25 + uSeed * 1.7) * 0.12;
+    float curl = fbm(vec2(uv.x * 3.8 - t * 0.35, uv.y * 3.2 - t * 0.72));
+    float driftX = (uv.x - 0.5) - sineCurl * smoothstep(0.0, 0.7, uv.y) - (curl - 0.5) * 0.26;
+
+    // Narrower wispy vapor tapering softly at both edges (zero harsh vertical boundaries)
+    float plumeWidth = mix(0.18, 0.42, smoothstep(0.0, 0.90, uv.y));
+    float horizMask = pow(1.0 - smoothstep(0.0, plumeWidth, abs(driftX)), 1.6);
+
+    // Smooth entry above rim and gentle dissipation well before the navbar
+    float vertMask = smoothstep(0.0, 0.22, uv.y) * (1.0 - smoothstep(0.45, 0.92, uv.y));
+
+    // Higher-frequency FBM tendrils so delicate wisps separate cleanly
+    float density = fbm(vec2(uv.x * 4.6 + uSeed * 3.7, uv.y * 4.8 - t * 1.15));
+    float fineTendril = fbm(vec2(uv.x * 8.2 - t * 0.4, uv.y * 6.4 - t * 1.35));
+    float wisp = smoothstep(0.36, 0.80, density * 0.68 + fineTendril * 0.32);
 
     float alpha = horizMask * vertMask * wisp * uOpacity;
     vec3 color = mix(vec3(0.95, 0.90, 0.82), vec3(0.98, 0.95, 0.90), uv.y);
@@ -68,10 +76,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 `;
 
 const LAYER_CONFIG = [
-  { offsetX: -0.005, offsetZ: 0.002, scaleX: 0.112, scaleY: 0.22, seed: 1.1, opacity: 0.36, rotY: 0.08 },
-  { offsetX: 0.004, offsetZ: -0.003, scaleX: 0.126, scaleY: 0.24, seed: 2.7, opacity: 0.34, rotY: -0.12 },
-  { offsetX: -0.003, offsetZ: 0.005, scaleX: 0.138, scaleY: 0.26, seed: 4.3, opacity: 0.30, rotY: 0.18 },
-  { offsetX: 0.007, offsetZ: 0.001, scaleX: 0.120, scaleY: 0.23, seed: 6.2, opacity: 0.35, rotY: -0.06 },
+  { offsetX: -0.004, offsetZ: -0.006, scaleX: 0.088, scaleY: 0.175, seed: 1.1, opacity: 0.22, rotY: 0.08 },
+  { offsetX: 0.005, offsetZ: -0.009, scaleX: 0.098, scaleY: 0.195, seed: 2.7, opacity: 0.20, rotY: -0.12 },
+  { offsetX: -0.002, offsetZ: -0.005, scaleX: 0.106, scaleY: 0.205, seed: 4.3, opacity: 0.16, rotY: 0.18 },
+  { offsetX: 0.006, offsetZ: -0.007, scaleX: 0.092, scaleY: 0.185, seed: 6.2, opacity: 0.19, rotY: -0.06 },
 ] as const;
 
 export function CoffeeSteam({ origin }: CoffeeSteamProps) {
