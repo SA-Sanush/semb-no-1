@@ -104,7 +104,10 @@ export function Anatomy({ progress }: AnatomyProps) {
           aria-hidden="false"
           className="pointer-events-none absolute inset-x-0 top-0 z-0 flex w-full justify-center px-6 pt-[96px] text-center select-none md:px-12 md:pt-[108px] 2xl:px-[96px] 2xl:pt-[116px]"
         >
-          <h2 className="w-full text-[clamp(2rem,4.4vw,4.5rem)] leading-[1.06] font-semibold tracking-[-0.025em] text-ink-primary/88">
+          <h2
+            className="w-full text-[clamp(2rem,4.4vw,4.5rem)] leading-[1.06] font-bold tracking-[0.01em] text-ink-primary/88"
+            style={{ fontFamily: '"Sharpie", "IBM Plex Sans", system-ui, sans-serif' }}
+          >
             Five solid parts for slow morning decoction
           </h2>
         </div>
