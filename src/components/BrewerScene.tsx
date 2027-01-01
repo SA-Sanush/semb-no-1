@@ -481,13 +481,8 @@ function BrewerRig({
       hemiRef.current.intensity = THREE.MathUtils.lerp(0.28, 1.38, t1);
     }
     if (keyRef.current) {
-      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.6, t1);
-      // Slightly behind-left on Anatomy so cast shadow stretches flat across the limestone tabletop
-      keyRef.current.position.set(
-        THREE.MathUtils.lerp(-4.2, -4.6, t1),
-        THREE.MathUtils.lerp(5.2, 4.6, t1),
-        THREE.MathUtils.lerp(2.2, -1.4, t1),
-      );
+      // Keep shadow-casting key light position strictly STATIC to prevent 2048x2048 shadow-map jitter/shimmer.
+      keyRef.current.intensity = THREE.MathUtils.lerp(2.6, 3.2, t1);
     }
     if (rimRef.current) {
       rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.95, t1);
@@ -533,40 +528,30 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Lock shadow-catcher & contact crease flush beneath live Base_Ring bottom every frame
+    // Stable, jitter-free ground shadow planes:
+    // - Hero ContactShadows baked once (frames=1) and visible strictly on Hero (0.00 → 0.16)
+    // - Directional cast shadow fades cleanly out (0.00 → 0.16) and settles on a FIXED plane for Anatomy (0.30 → 0.92)
     const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
-    const anatomyShadowIn = smoothstep(0.24, 0.36, p) * (1 - smoothstep(0.92, 0.98, p));
-    const liveBaseBottomY =
-      (brewerGroupRef.current?.position.y ?? -0.065) + (-0.023 * pr.base) * scale;
+    const anatomyShadowIn = smoothstep(0.30, 0.42, p) * (1 - smoothstep(0.92, 0.98, p));
 
     if (shadowMatRef.current) {
-      if (p < 0.20) {
+      if (p < 0.22) {
         shadowMatRef.current.opacity = 0.34 * heroShadowFade;
         shadowMatRef.current.color.set('#1A110A');
       } else {
-        shadowMatRef.current.opacity = 0.28 * anatomyShadowIn;
+        shadowMatRef.current.opacity = 0.22 * anatomyShadowIn;
         shadowMatRef.current.color.set('#3E3224');
       }
     }
     if (shadowMeshRef.current) {
-      if (p < 0.20) {
+      if (p < 0.22) {
         shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
       } else {
-        shadowMeshRef.current.position.set(0.0, liveBaseBottomY, 0.0);
+        shadowMeshRef.current.position.set(0.0, -0.108, 0.0);
       }
     }
     if (contactGroupRef.current) {
-      if (p < 0.20) {
-        contactGroupRef.current.position.set(0, 0, 0);
-        contactGroupRef.current.visible = heroShadowFade > 0.02;
-      } else {
-        contactGroupRef.current.position.set(
-          brewerGroupRef.current?.position.x ?? 0,
-          liveBaseBottomY + 0.064,
-          brewerGroupRef.current?.position.z ?? 0,
-        );
-        contactGroupRef.current.visible = anatomyShadowIn > 0.02;
-      }
+      contactGroupRef.current.visible = heroShadowFade > 0.02;
     }
 
     const brewerTransparent = brewerAlpha < 0.999;
@@ -735,10 +720,11 @@ export function BrewerScene({
             rimRef={rimRef}
           />
 
-          {/* Tight feathered ambient-occlusion crease visible on Hero stone tabletop */}
+          {/* Tight feathered ambient-occlusion crease baked once (frames=1) for zero jitter on Hero */}
           <group ref={contactGroupRef}>
             <ContactShadows
               position={[0.003, -0.064, -0.010]}
+              frames={1}
               resolution={512}
               opacity={0.72}
               scale={0.38}
