@@ -210,7 +210,7 @@ function BrewerRig({
   rimRef,
 }: BrewerRigProps) {
   const { scene } = useGLTF(MODEL_URL);
-  const { viewport, camera } = useThree();
+  const { viewport } = useThree();
   const heroOnlyGroupRef = useRef<THREE.Group>(null);
   const brewerGroupRef = useRef<THREE.Group>(null);
 
@@ -493,17 +493,8 @@ function BrewerRig({
       rimRef.current.intensity = THREE.MathUtils.lerp(0.45, 0.95, t1);
     }
 
-    // Lower camera pitch smoothly to match the shallow sunlit plaster tabletop horizon
-    camera.position.set(
-      THREE.MathUtils.lerp(0.015, 0.0, t1),
-      THREE.MathUtils.lerp(0.195, 0.115, t1),
-      THREE.MathUtils.lerp(0.455, 0.485, t1),
-    );
-    camera.lookAt(
-      0,
-      THREE.MathUtils.lerp(0.042, -0.008, t1),
-      0,
-    );
+    // Camera stays 100% locked at Hero coordinates so Tumbler, Davara, Crema & Steam never shift or tilt.
+    // Only brewerGroup moves and transitions cleanly into Anatomy.
 
     const explodePresence = Math.max(pr.lid, pr.upper);
     const brewerAlpha = 1 - pr.exit;
