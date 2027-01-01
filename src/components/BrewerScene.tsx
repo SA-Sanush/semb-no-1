@@ -460,14 +460,14 @@ function BrewerRig({
     const targetBase = easeInOutCubic((p - 0.74) / 0.10);
     const targetExit = smoothstep(0.88, 0.96, p);
 
-    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 1.7, dt);
+    travelRef.current = THREE.MathUtils.damp(travelRef.current, targetTravel, 0.95, dt);
     const pr = partRefs.current;
-    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 2.3, dt);
-    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 2.3, dt);
-    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 2.3, dt);
-    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 2.3, dt);
-    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 2.3, dt);
-    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 2.6, dt);
+    pr.lid = THREE.MathUtils.damp(pr.lid, targetLid, 1.35, dt);
+    pr.upper = THREE.MathUtils.damp(pr.upper, targetUpper, 1.35, dt);
+    pr.perfs = THREE.MathUtils.damp(pr.perfs, targetPerfs, 1.35, dt);
+    pr.lowerTurn = THREE.MathUtils.damp(pr.lowerTurn, targetLowerTurn, 1.35, dt);
+    pr.base = THREE.MathUtils.damp(pr.base, targetBase, 1.35, dt);
+    pr.exit = THREE.MathUtils.damp(pr.exit, targetExit, 1.6, dt);
 
     // Keep scrollY=0 strictly locked
     if (p === 0 && travelRef.current < 0.0005) travelRef.current = 0;
