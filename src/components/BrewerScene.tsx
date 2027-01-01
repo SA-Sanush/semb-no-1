@@ -528,27 +528,16 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Stable, jitter-free ground shadow planes:
-    // - Hero ContactShadows baked once (frames=1) and visible strictly on Hero (0.00 → 0.16)
-    // - Directional cast shadow fades cleanly out (0.00 → 0.16) and settles on a FIXED plane for Anatomy (0.30 → 0.92)
+    // Shadow-catcher & baked ContactShadows strictly on Hero (0.00 → 0.16); completely OFF on Anatomy.
     const heroShadowFade = 1 - smoothstep(0.0, 0.16, p);
-    const anatomyShadowIn = smoothstep(0.30, 0.42, p) * (1 - smoothstep(0.92, 0.98, p));
 
     if (shadowMatRef.current) {
-      if (p < 0.22) {
-        shadowMatRef.current.opacity = 0.34 * heroShadowFade;
-        shadowMatRef.current.color.set('#1A110A');
-      } else {
-        shadowMatRef.current.opacity = 0.22 * anatomyShadowIn;
-        shadowMatRef.current.color.set('#3E3224');
-      }
+      shadowMatRef.current.opacity = 0.34 * heroShadowFade;
+      shadowMatRef.current.color.set('#1A110A');
     }
     if (shadowMeshRef.current) {
-      if (p < 0.22) {
-        shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
-      } else {
-        shadowMeshRef.current.position.set(0.0, -0.108, 0.0);
-      }
+      shadowMeshRef.current.position.set(-0.002, -0.065, -0.015);
+      shadowMeshRef.current.visible = heroShadowFade > 0.01;
     }
     if (contactGroupRef.current) {
       contactGroupRef.current.visible = heroShadowFade > 0.02;
