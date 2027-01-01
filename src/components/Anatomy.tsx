@@ -115,7 +115,7 @@ export function Anatomy({ progress }: AnatomyProps) {
         <div className="relative z-10 grid w-full grid-cols-1 items-center gap-8 pt-24 md:pt-28 lg:grid-cols-12">
           {/* Left column: shared site font stack (IBM Plex Sans + IBM Plex Mono) */}
           <div className="flex flex-col lg:col-span-4">
-            <ul className="divide-y divide-border border-t border-b border-border">
+            <ul className="space-y-1">
               {ANATOMY_LAYERS.map((layer) => {
                 const t = clamp01(
                   (progress - layer.fadeStart) / (layer.fadeEnd - layer.fadeStart),
@@ -127,8 +127,11 @@ export function Anatomy({ progress }: AnatomyProps) {
                     <button
                       type="button"
                       onClick={() => jumpToLayer(layer.jumpProgress)}
-                      className="flex w-full flex-col py-3.5 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
-                      style={{ opacity }}
+                      className="flex w-full flex-col py-3 text-left transition-opacity duration-200 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-action-upi"
+                      style={{
+                        opacity,
+                        fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
+                      }}
                     >
                       <span
                         className={`text-[15px] font-medium tracking-[-0.01em] ${
