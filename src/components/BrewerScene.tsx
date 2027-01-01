@@ -225,6 +225,17 @@ function BrewerRig({ pointer }: { pointer: React.MutableRefObject<PointerRef> })
       } else {
         mesh.material = brassMat;
       }
+
+      // Shift only Tumbler, Davara, and Coffee_Crema clear of the scattered coffee beans
+      if (
+        mesh.name.includes('Tumbler') ||
+        mesh.name.includes('Davara') ||
+        mesh.name.includes('Coffee_Crema')
+      ) {
+        mesh.position.x += 0.008;
+        mesh.position.y += 0.014;
+        mesh.position.z -= 0.018;
+      }
     });
 
     return copy;
