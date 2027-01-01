@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { PourSequence } from './PourSequence';
 
 function clamp01(x: number): number {
@@ -25,6 +26,20 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
   const bloomOpacity = 1 - smoothstep(0.36, 0.46, progress);
   const decoctionOpacity = smoothstep(0.44, 0.54, progress);
   const pourBar = clamp01((progress - 0.35) / 0.50);
+
+  // Project exact world x=0.064 relative to camera lookAt.x=0.012 across any desktop aspect ratio
+  const [streamLeftPct, setStreamLeftPct] = useState(60.3);
+  useEffect(() => {
+    const updateCenter = () => {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const visHeight = 2 * 0.4938 * Math.tan((32 * Math.PI) / 360);
+      const visWidth = visHeight * aspect;
+      setStreamLeftPct(50 + ((0.064 - 0.012) / visWidth) * 100);
+    };
+    updateCenter();
+    window.addEventListener('resize', updateCenter, { passive: true });
+    return () => window.removeEventListener('resize', updateCenter);
+  }, []);
 
   return (
     <section
@@ -89,15 +104,16 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
           <div className="relative hidden h-[78vh] lg:col-span-7 lg:block" />
         </div>
 
-        {/* Stream-only PourSequence tucked inside Lower_Chamber bottom lip straight down into Tumbler rim */}
+        {/* Stream-only PourSequence centered dynamically on exact brewer/tumbler X axis, bridging full gap */}
         <div
-          className="pointer-events-none absolute top-[42%] left-[61.2%] z-10 hidden h-[32vh] w-[180px] -translate-x-1/2 overflow-hidden lg:block"
+          className="pointer-events-none absolute top-[38%] z-10 hidden h-[36vh] w-[156px] -translate-x-1/2 overflow-hidden lg:block"
           style={{
-            // Soft bottom mask clips inside the Tumbler rim so no blocky splash sits outside the cup
+            left: `${streamLeftPct.toFixed(2)}%`,
+            // Soft bottom clip right inside the tumbler's front rim hides the blocky splash shape
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 6%, black 78%, transparent 94%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 94%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 6%, black 78%, transparent 94%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 94%)',
           }}
         >
           <PourSequence progressRef={progressRef} className="h-full w-full" />
