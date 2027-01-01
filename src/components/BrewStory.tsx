@@ -30,7 +30,7 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
     <section
       id="brew-story"
       aria-label="Brewing Story: Let It Bloom to Morning Decoction"
-      className="relative z-10 min-h-[190vh] w-full overflow-x-clip overflow-y-clip pb-0"
+      className="relative z-10 min-h-[155vh] w-full overflow-x-clip overflow-y-clip pb-0"
       style={{
         background: 'linear-gradient(180deg, #EFE8DA 0%, #E8DEC9 100%)',
         color: '#1C140E',
@@ -89,15 +89,15 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
           <div className="relative hidden h-[78vh] lg:col-span-7 lg:block" />
         </div>
 
-        {/* Stream-only PourSequence aligned plumb on world x=0.064 (screen ~61.2%) between brewer lip & tumbler rim */}
+        {/* Stream-only PourSequence spanning full vertical gap from brewer lip straight into Coffee_Crema */}
         <div
-          className="pointer-events-none absolute top-[50%] left-[61.2%] z-10 hidden h-[24vh] w-[140px] -translate-x-1/2 overflow-hidden lg:block"
+          className="pointer-events-none absolute top-[44%] left-[61.2%] z-10 hidden h-[36vh] w-[180px] -translate-x-1/2 overflow-hidden lg:block"
           style={{
-            // Tight top/bottom mask clips out the blocky lower splash shape before the tumbler rim
+            // Soft bottom mask clips the lower collision block inside the Tumbler rim
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 8%, black 60%, transparent 72%)',
+              'linear-gradient(to bottom, transparent 0%, black 6%, black 82%, transparent 94%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 8%, black 60%, transparent 72%)',
+              'linear-gradient(to bottom, transparent 0%, black 6%, black 82%, transparent 94%)',
           }}
         >
           <PourSequence progressRef={progressRef} className="h-full w-full" />

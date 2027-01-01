@@ -116,12 +116,12 @@ export function PourSequence({ progressRef, className = '' }: PourSequenceProps)
           const ch = canvas.height;
           ctx.clearRect(0, 0, cw, ch);
 
-          // Fit contain while keeping the stream crisp and centered
-          const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
+          // Scale tall enough to bridge cleanly from brewer lip straight down into Coffee_Crema
+          const scale = (ch * 1.18) / img.naturalHeight;
           const drawW = img.naturalWidth * scale;
           const drawH = img.naturalHeight * scale;
           const dx = (cw - drawW) * 0.5;
-          const dy = (ch - drawH) * 0.5;
+          const dy = (ch - drawH) * 0.36;
           ctx.drawImage(img, dx, dy, drawW, drawH);
           lastDrawnIndexRef.current = frameIdx;
         }
