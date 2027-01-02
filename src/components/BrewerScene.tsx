@@ -221,6 +221,7 @@ function BrewerRig({
   const brewerGroupRef = useRef<THREE.Group>(null);
   const pourCupGroupRef = useRef<THREE.Group>(null);
   const pourCremaMeshRef = useRef<THREE.Mesh | null>(null);
+  const pourCremaMeshesRef = useRef<Array<{ mesh: THREE.Mesh; fullY: number }>>([]);
   const pourCremaFullYRef = useRef<number>(0.070);
   const pourCremaMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
@@ -376,6 +377,7 @@ function BrewerRig({
     pourCremaMatRef.current = pourCremaMat;
     let foundPourCrema: THREE.Mesh | null = null;
     let foundPourCremaFullY = 0.070;
+    const foundPourCremaMeshes: Array<{ mesh: THREE.Mesh; fullY: number }> = [];
     const meshes: THREE.Mesh[] = [];
 
     copy.traverse((child) => {
@@ -429,8 +431,9 @@ function BrewerRig({
         }
         mesh.material = perfDiscMat;
       } else if (mesh.name.includes('Coffee_Crema')) {
+        const isBodyPrimitive = matName.includes('Coffee_Body');
         const pos = mesh.geometry.attributes.position;
-        if (pos) {
+        if (pos && !isBodyPrimitive) {
           mesh.geometry.computeBoundingBox();
           const bb = mesh.geometry.boundingBox;
           if (bb) {
@@ -446,9 +449,18 @@ function BrewerRig({
             mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
           }
         }
-        mesh.position.y += 0.0055;
-        mesh.material = cremaMat;
-        cremaMesh = mesh;
+        // Solid closed liquid meniscus sits directly at exact Blender height (no +0.0055 floating offset)
+        mesh.material = isBodyPrimitive
+          ? new THREE.MeshStandardMaterial({
+              color: new THREE.Color('#160B05'),
+              roughness: 0.04,
+              metalness: 0.08,
+              envMapIntensity: 0.72,
+            })
+          : cremaMat;
+        if (!isBodyPrimitive) {
+          cremaMesh = mesh;
+        }
       } else if (isCupCluster) {
         mesh.material = cupBrassMat;
       } else if (matName.includes('Kalai')) {
@@ -478,6 +490,7 @@ function BrewerRig({
           pourClone.material = pourCremaMat;
           foundPourCrema = pourClone;
           foundPourCremaFullY = pourClone.position.y;
+          foundPourCremaMeshes.push({ mesh: pourClone, fullY: pourClone.position.y });
         }
         pourCupGrp.add(pourClone);
       } else {
@@ -506,6 +519,7 @@ function BrewerRig({
     }
 
     pourCremaMeshRef.current = foundPourCrema;
+    pourCremaMeshesRef.current = foundPourCremaMeshes;
     pourCremaFullYRef.current = foundPourCremaFullY;
 
     return {
@@ -655,18 +669,19 @@ function BrewerRig({
     }
 
     // Animate Tumbler filling from EMPTY → BRIMMING FULL synchronously with pour (brewP: 0.44 → 0.84)
-    if (pourCremaMeshRef.current && pourCremaMatRef.current) {
+    if (pourCremaMeshesRef.current.length > 0 && pourCremaMatRef.current) {
       const fillT = easeInOutCubic((brewP - 0.44) / 0.40);
       const cremaOpacity = smoothstep(0.44, 0.50, brewP);
-      const fullY = pourCremaFullYRef.current;
-      const floorY = fullY - 0.056;
       const ripple =
         fillT > 0.02 && fillT < 0.99
           ? Math.sin(performance.now() * 0.008) * 0.0014 * (1 - fillT)
           : 0;
-      pourCremaMeshRef.current.position.y =
-        THREE.MathUtils.lerp(floorY, fullY, fillT) + ripple;
-      pourCremaMeshRef.current.visible = cremaOpacity > 0.01;
+      for (const entry of pourCremaMeshesRef.current) {
+        const floorY = entry.fullY - 0.056;
+        entry.mesh.position.y =
+          THREE.MathUtils.lerp(floorY, entry.fullY, fillT) + ripple;
+        entry.mesh.visible = cremaOpacity > 0.01;
+      }
       pourCremaMatRef.current.opacity = cremaOpacity;
     }
 
