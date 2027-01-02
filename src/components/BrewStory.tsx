@@ -58,18 +58,18 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
           }}
         />
 
-        {/* Restrained editorial headline & copy — zero HUD bars, pills, or eyebrows */}
+        {/* Restrained editorial headline & copy — sized boldly to fill the left dark limewash wall */}
         <div
-          className="pointer-events-none relative z-20 flex h-full w-full items-center px-6 md:px-12 2xl:px-[96px]"
+          className="pointer-events-none relative z-20 flex h-full w-full items-center px-6 pt-12 pb-8 md:px-12 2xl:px-[96px]"
           style={{
             opacity: decoctionOpacity,
           }}
         >
-          <div className="max-w-[540px]">
-            <h2 className="max-w-[18ch] text-balance text-[34px] leading-[1.08] font-medium tracking-[-0.02em] text-[#F5EFE4] md:text-[44px] 2xl:text-[52px]">
+          <div className="w-full max-w-[640px] lg:w-[46vw] lg:max-w-[680px]">
+            <h2 className="text-balance text-[40px] leading-[1.04] font-medium tracking-[-0.025em] text-[#F5EFE4] md:text-[52px] xl:text-[60px] 2xl:text-[68px]">
               Gravity pulls thick, slow decoction straight down into the cup
             </h2>
-            <p className="mt-5 max-w-[48ch] text-[15px] leading-[1.62] text-[#EAE2D5]">
+            <p className="mt-7 max-w-[52ch] text-[16.5px] leading-[1.6] text-[#EAE2D5] md:text-[18px] 2xl:text-[20px]">
               The calibrated 0.8 mm perforation grid slows the gravity drip
               naturally, filtering out fine sediment while keeping the rich
               coffee oils, heavy body, and velvety crema intact. As boiling
@@ -80,10 +80,10 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
             </p>
 
             {/* Compact brew spec box matching the dark espresso limewash palette */}
-            <dl className="mt-8 w-fit rounded-[8px] border border-[#C8B598]/24 bg-[#261B14]/65 px-5 py-4 backdrop-blur-[2px]">
-              <div className="grid grid-cols-[auto_auto_1fr] items-center gap-x-3 gap-y-3 text-[13.5px] leading-[1.4]">
+            <dl className="mt-10 w-full max-w-[520px] rounded-[8px] border border-[#C8B598]/24 bg-[#261B14]/65 px-6 py-5 backdrop-blur-[2px]">
+              <div className="grid grid-cols-[auto_auto_1fr] items-center gap-x-4 gap-y-4 text-[14px] leading-[1.4] md:text-[15.5px]">
                 <Droplet
-                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  className="h-[18px] w-[18px] shrink-0 text-[#C8B598]"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
@@ -95,7 +95,7 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
                 </dd>
 
                 <Clock
-                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  className="h-[18px] w-[18px] shrink-0 text-[#C8B598]"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
@@ -105,7 +105,7 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
                 <dd className="pl-2 text-[#F5EFE4]">15–20 min slow drip</dd>
 
                 <Gauge
-                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  className="h-[18px] w-[18px] shrink-0 text-[#C8B598]"
                   strokeWidth={1.6}
                   aria-hidden="true"
                 />
