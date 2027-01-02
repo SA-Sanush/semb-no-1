@@ -96,17 +96,17 @@ function ClearableInput({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-ink-primary">
+      <label htmlFor={id} className="block text-[11.5px] font-medium text-[#5E5348]">
         {label}
       </label>
       <motion.div
         key={`${id}-${shakeKey}`}
         animate={error && shakeKey > 0 ? { x: [0, -6, 5, -3, 1, 0] } : { x: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative mt-1.5 flex items-center"
+        className="relative mt-0.5 flex items-center"
       >
         {prefix && (
-          <span className="pointer-events-none absolute left-3 text-sm text-ink-muted">
+          <span className="pointer-events-none absolute left-0 text-[14px] text-[#5E5348]">
             {prefix}
           </span>
         )}
@@ -119,9 +119,13 @@ function ClearableInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`h-11 w-full rounded-[4px] border bg-canvas pr-12 text-sm text-ink-primary placeholder:text-ink-muted ${
-            prefix ? 'pl-11 num-code' : 'pl-3'
-          } ${error ? 'border-semantic-err' : 'border-border-strong'}`}
+          className={`h-10 w-full border-0 border-b bg-transparent pr-9 text-[14.5px] text-[#1C140E] placeholder:text-[#1C140E]/35 focus:outline-none ${
+            prefix ? 'pl-8 num-code' : 'pl-0'
+          } ${
+            error
+              ? 'border-[#A84432] focus:border-[#A84432]'
+              : 'border-[#1C140E]/22 focus:border-[#1C140E]'
+          }`}
         />
         <AnimatePresence>
           {value.length > 0 && (
@@ -133,7 +137,7 @@ function ClearableInput({
               animate={{ opacity: 1, filter: 'blur(0px)' }}
               exit={{ opacity: 0, filter: 'blur(3px)' }}
               transition={{ duration: 0.14 }}
-              className="absolute right-0 inline-flex h-11 w-11 items-center justify-center rounded-[4px] text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
+              className="absolute right-0 inline-flex h-9 w-9 items-center justify-center rounded-full text-[#5E5348] hover:bg-[#ECE6DA] hover:text-[#1C140E]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </motion.button>
@@ -141,10 +145,10 @@ function ClearableInput({
         </AnimatePresence>
       </motion.div>
       {helperText && !error && (
-        <p className="mt-1 text-xs text-ink-muted">{helperText}</p>
+        <p className="mt-1 text-[11.5px] text-[#6A5D50]">{helperText}</p>
       )}
       {error && (
-        <p className="mt-1 flex items-center gap-1 text-xs font-medium text-semantic-err">
+        <p className="mt-1 flex items-center gap-1 text-[11.5px] font-medium text-[#A84432]">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
@@ -602,14 +606,19 @@ export function CheckoutDrawer({
               </div>
             ) : (
               <>
-            {/* Header + Goal-Gradient bar */}
-            <div className="shrink-0 border-b border-border px-5 py-3">
-              <div className="flex items-center justify-between gap-3">
+            {/* Header + subtle brass progress line */}
+            <div
+              className="shrink-0 px-6 pt-5 pb-3"
+              style={{
+                fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+              }}
+            >
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 id="checkout-drawer-title" className="text-lg font-semibold text-ink-primary">
-                    Checkout
+                  <h2 id="checkout-drawer-title" className="text-[20px] leading-tight font-semibold tracking-[-0.02em] text-[#1C140E]">
+                    {step === 1 ? 'Delivery' : step === 2 ? 'Payment' : 'Order placed'}
                   </h2>
-                  <p className="text-xs text-ink-muted">
+                  <p className="mt-0.5 text-[12px] font-medium text-[#7A5B2B]">
                     Step {step} of 3 — {stepLabel}
                   </p>
                 </div>
@@ -617,32 +626,41 @@ export function CheckoutDrawer({
                   type="button"
                   onClick={handleCloseDrawer}
                   aria-label="Close checkout drawer"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-border text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#1C140E]/16 text-[#4F4236] transition-colors hover:bg-[#ECE6DA] hover:text-[#1C140E]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[4px] bg-surface">
+              <div className="mt-3.5 h-[2px] w-full overflow-hidden rounded-full bg-[#1C140E]/10">
                 <motion.div
-                  className="h-full bg-action-upi"
+                  className="h-full bg-[#8C6F47]"
                   initial={false}
                   animate={{ width: `${progressPct}%` }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
             </div>
 
             {/* Body */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3.5">
+            <div
+              className="min-h-0 flex-1 overflow-y-auto px-6 py-2"
+              style={{
+                fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+              }}
+            >
               {true && (
                 <>
                   {/* Line items shown in Steps 1 & 2 */}
                   {step !== 3 && (
-                    <div className="mb-3.5">
+                    <div className="mb-5">
                       <AnimatePresence initial={false}>
                         {items.map((item) => {
                           const v = getVariant(item.variantId);
+                          const thumb =
+                            item.variantId === '200ml'
+                              ? 'assets/cart-solo-200.webp'
+                              : 'assets/cart-family-350.webp';
                           return (
                             <motion.div
                               key={item.variantId}
@@ -659,19 +677,28 @@ export function CheckoutDrawer({
                                   onRemoveItem(item.variantId);
                                 }
                               }}
-                              className="flex items-center justify-between gap-3 border-b border-border py-3"
+                              className="flex items-center justify-between gap-3 border-b border-[#1C140E]/12 py-3.5"
                             >
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-semibold text-ink-primary">
-                                  Semb No. 1 ({v.label})
-                                </p>
-                                <p className="num-price text-xs text-ink-muted">
-                                  {formatINR(v.mrp)} MRP each
-                                </p>
+                              <div className="flex min-w-0 flex-1 items-center gap-3">
+                                <img
+                                  src={assetUrl(thumb)}
+                                  alt={`Semb ${v.label} spun-brass brewer`}
+                                  width={640}
+                                  height={640}
+                                  className="h-12 w-12 shrink-0 rounded-[6px] object-cover"
+                                />
+                                <div className="min-w-0">
+                                  <p className="truncate text-[14px] font-semibold text-[#1C140E]">
+                                    Semb {v.label}
+                                  </p>
+                                  <p className="num-price text-[12px] text-[#5E5348]">
+                                    {formatINR(v.mrp)} MRP
+                                  </p>
+                                </div>
                               </div>
 
-                              <div className="flex items-center gap-2">
-                                <div className="inline-flex items-center rounded-[4px] border border-border-strong bg-surface">
+                              <div className="flex items-center gap-1.5">
+                                <div className="inline-flex items-center gap-0.5">
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -679,11 +706,11 @@ export function CheckoutDrawer({
                                     }
                                     disabled={item.qty <= 1}
                                     aria-label={`Decrease quantity for ${v.label}`}
-                                    className="inline-flex h-11 w-11 items-center justify-center text-ink-primary disabled:opacity-40"
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1C140E] hover:bg-[#ECE6DA] disabled:opacity-35"
                                   >
                                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                                   </button>
-                                  <span className="num-price min-w-[24px] text-center text-sm font-medium">
+                                  <span className="num-price min-w-[20px] text-center text-[13.5px] font-semibold text-[#1C140E]">
                                     {item.qty}
                                   </span>
                                   <button
@@ -693,7 +720,7 @@ export function CheckoutDrawer({
                                     }
                                     disabled={item.qty >= 10}
                                     aria-label={`Increase quantity for ${v.label}`}
-                                    className="inline-flex h-11 w-11 items-center justify-center text-ink-primary disabled:opacity-40"
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#1C140E] hover:bg-[#ECE6DA] disabled:opacity-35"
                                   >
                                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                                   </button>
@@ -703,9 +730,9 @@ export function CheckoutDrawer({
                                   type="button"
                                   onClick={() => onRemoveItem(item.variantId)}
                                   aria-label={`Remove ${v.label} from cart`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-ink-muted hover:bg-err-tint hover:text-semantic-err"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#6A5D50] hover:bg-[#A84432]/10 hover:text-[#A84432]"
                                 >
-                                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 </button>
                               </div>
                             </motion.div>
@@ -715,62 +742,64 @@ export function CheckoutDrawer({
                     </div>
                   )}
 
-                  {/* Step 1: Delivery (DPDP minimized) */}
+                  {/* Step 1: Delivery (Shipping Label Ledger — bottom underlines, paired Mobile + Pincode) */}
                   {step === 1 && (
-                    <div className="space-y-2.5">
+                    <div className="space-y-5 pb-4">
                       <ClearableInput
                         id="ck-name"
-                        label="Full Name"
+                        label="Full name"
                         value={fullName}
                         onChange={(val) => {
                           setFullName(val);
                           if (errors.fullName) setErrors((e) => ({ ...e, fullName: undefined }));
                         }}
-                        placeholder="e.g. Ananya Nair"
+                        placeholder="Ananya Nair"
                         autoComplete="name"
                         error={errors.fullName}
                         shakeKey={shakeKey}
                       />
 
-                      <ClearableInput
-                        id="ck-phone"
-                        label="Mobile Number"
-                        prefix="+91"
-                        inputMode="numeric"
-                        maxLength={10}
-                        autoComplete="tel-national"
-                        value={phone}
-                        onChange={(val) => {
-                          const digits = val.replace(/\D/g, '').slice(0, 10);
-                          setPhone(digits);
-                          if (errors.phone) setErrors((e) => ({ ...e, phone: undefined }));
-                        }}
-                        placeholder="9876543210"
-                        error={errors.phone}
-                        shakeKey={shakeKey}
-                      />
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1.35fr_1fr] sm:gap-4">
+                        <ClearableInput
+                          id="ck-phone"
+                          label="Mobile"
+                          prefix="+91"
+                          inputMode="numeric"
+                          maxLength={10}
+                          autoComplete="tel-national"
+                          value={phone}
+                          onChange={(val) => {
+                            const digits = val.replace(/\D/g, '').slice(0, 10);
+                            setPhone(digits);
+                            if (errors.phone) setErrors((e) => ({ ...e, phone: undefined }));
+                          }}
+                          placeholder="9876543210"
+                          error={errors.phone}
+                          shakeKey={shakeKey}
+                        />
 
-                      <ClearableInput
-                        id="ck-pincode"
-                        label="Pincode"
-                        inputMode="numeric"
-                        maxLength={6}
-                        autoComplete="postal-code"
-                        value={pincode}
-                        onChange={(val) => {
-                          const digits = val.replace(/\D/g, '').slice(0, 6);
-                          setPincode(digits);
-                          if (errors.pincode) setErrors((e) => ({ ...e, pincode: undefined }));
-                        }}
-                        placeholder="e.g. 560001"
-                        helperText={cityState ? `Detected: ${cityState}` : undefined}
-                        error={errors.pincode}
-                        shakeKey={shakeKey}
-                      />
+                        <ClearableInput
+                          id="ck-pincode"
+                          label="Pincode"
+                          inputMode="numeric"
+                          maxLength={6}
+                          autoComplete="postal-code"
+                          value={pincode}
+                          onChange={(val) => {
+                            const digits = val.replace(/\D/g, '').slice(0, 6);
+                            setPincode(digits);
+                            if (errors.pincode) setErrors((e) => ({ ...e, pincode: undefined }));
+                          }}
+                          placeholder="560001"
+                          helperText={cityState ? `${cityState}` : undefined}
+                          error={errors.pincode}
+                          shakeKey={shakeKey}
+                        />
+                      </div>
 
                       <ClearableInput
                         id="ck-address"
-                        label="Flat / Street"
+                        label="Flat, building & street"
                         autoComplete="street-address"
                         value={address}
                         onChange={(val) => {
@@ -787,8 +816,7 @@ export function CheckoutDrawer({
                         label="Landmark (optional)"
                         value={landmark}
                         onChange={setLandmark}
-                        placeholder="Near temple, metro gate, or bakery"
-                        helperText="Helps prevent failed doorstep delivery."
+                        placeholder="Near temple or metro gate"
                         shakeKey={shakeKey}
                       />
                     </div>
@@ -1181,57 +1209,49 @@ export function CheckoutDrawer({
 
             {/* Sticky Footer Summary + Primary Action (Steps 1 & 2) */}
             {items.length > 0 && step !== 3 && (
-              <div className="shrink-0 border-t border-border bg-surface px-5 py-3">
-                <dl className="space-y-1.5 text-xs text-ink-secondary">
-                  <div className="flex justify-between">
-                    <dt>Subtotal (MRP)</dt>
-                    <dd className="num-price text-ink-primary">{formatINR(summary.subtotalMrp)}</dd>
+              <div
+                className="shrink-0 border-t border-[#1C140E]/12 bg-[#F5F1E8] px-6 py-4"
+                style={{
+                  fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+                }}
+              >
+                <div className="mb-3.5 flex items-baseline justify-between gap-4">
+                  <div>
+                    <p className="text-[13.5px] font-semibold text-[#1C140E]">
+                      Total payable
+                    </p>
+                    <p className="text-[11.5px] text-[#5E5348]">
+                      {summary.discount > 0
+                        ? `${formatINR(summary.discount)} off UPI, free shipping`
+                        : summary.handlingFee > 0
+                          ? `Includes ${formatINR(summary.handlingFee)} COD fee`
+                          : 'Free shipping, GST included'}
+                    </p>
                   </div>
-                  {summary.discount > 0 && (
-                    <div className="flex justify-between text-action-upi">
-                      <dt>UPI discount</dt>
-                      <dd className="num-price font-medium">-{formatINR(summary.discount)}</dd>
-                    </div>
-                  )}
-                  {summary.handlingFee > 0 && (
-                    <div className="flex justify-between text-semantic-warn">
-                      <dt>COD handling fee</dt>
-                      <dd className="num-price font-medium">+{formatINR(summary.handlingFee)}</dd>
-                    </div>
-                  )}
-                  <div className="flex justify-between">
-                    <dt>Shipping</dt>
-                    <dd className="font-medium text-action-upi">Free</dd>
-                  </div>
-                  <div className="flex justify-between">
-                    <dt>GST</dt>
-                    <dd>Included</dd>
-                  </div>
-                  <div className="flex justify-between border-t border-border pt-2 text-sm font-semibold text-ink-primary">
-                    <dt>Total Payable</dt>
-                    <dd className="num-price">{formatINR(summary.totalPayable)}</dd>
-                  </div>
-                </dl>
+                  <p className="num-price text-[22px] font-semibold tracking-[-0.02em] text-[#1C140E]">
+                    {formatINR(summary.totalPayable)}
+                  </p>
+                </div>
 
                 {step === 1 ? (
                   <button
                     type="button"
                     onClick={handleContinueToPayment}
-                    className="cta-primary mt-4 w-full text-sm font-medium"
+                    className="h-12 w-full rounded-full bg-[#1C140E] px-6 text-[14px] font-medium text-[#F5EFE4] transition-colors hover:bg-[#2F231A]"
                   >
-                    Continue to Payment
+                    Continue to payment
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={handlePlaceOrder}
-                    className="cta-primary mt-4 w-full text-sm font-medium"
+                    className="h-12 w-full rounded-full bg-[#1C140E] px-6 text-[14px] font-medium text-[#F5EFE4] transition-colors hover:bg-[#2F231A]"
                   >
                     {paymentMethod === 'upi'
                       ? `Pay ${formatINR(summary.totalPayable)} with UPI`
                       : paymentMethod === 'cod'
                         ? `Review COD (${formatINR(summary.totalPayable)})`
-                        : `Place Demo Order (${formatINR(summary.totalPayable)})`}
+                        : `Place demo order (${formatINR(summary.totalPayable)})`}
                   </button>
                 )}
               </div>
