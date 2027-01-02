@@ -616,7 +616,7 @@ function BrewerRig({
         pourClone.position.set(
           mesh.position.x - 0.084,
           mesh.position.y,
-          mesh.position.z + 0.036,
+          mesh.position.z - 0.020,
         );
         if (mesh.name.includes('Crema')) {
           const clonedGeom = pourClone.geometry.clone();
@@ -636,7 +636,7 @@ function BrewerRig({
             pourClone.position.set(
               mesh.position.x - 0.084 + cx,
               mesh.position.y + minLocalY,
-              mesh.position.z + 0.036 + cz,
+              mesh.position.z - 0.020 + cz,
             );
             pourClone.scale.set(0.88, 1.0, 0.88);
             pourClone.visible = false;
@@ -860,7 +860,7 @@ function BrewerRig({
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
         const topY = -0.002;
-        const splashTargetY = liquidTopWorldY - 0.014;
+        const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
@@ -878,7 +878,7 @@ function BrewerRig({
       const rippleActive = smoothstep(0.45, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY - 0.013, 0.0);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.0);
         pourRippleMaterial.uniforms.uTime.value = tSec;
         pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }
