@@ -157,40 +157,38 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative mt-6 h-[320px] select-none overflow-hidden rounded-[6px] border border-[#1C140E]/18 sm:h-[340px] cursor-ew-resize touch-none"
+              className="relative mt-6 h-[320px] cursor-ew-resize select-none overflow-hidden rounded-[6px] sm:h-[348px] touch-none"
             >
               {/* Underlay: LEFT — Without UPI Offer (Warm Ivory Deep) */}
               <div className="absolute inset-0 flex flex-col justify-between bg-[#ECE6DA] p-6 text-[#1C140E] sm:p-8">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[12px] font-semibold text-[#5E5348]">
-                      Without UPI offer
-                    </p>
-                    <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#1C140E] sm:text-[52px]">
-                      {formatINR(2490)}
-                    </p>
-                    <p className="mt-2 text-[12.5px] text-[#5E5348]">
-                      200 ml full MRP
-                    </p>
-                  </div>
+                <div className="text-left">
+                  <p className="text-[12.5px] font-semibold text-[#5E5348]">
+                    Without UPI offer
+                  </p>
+                  <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#1C140E] sm:text-[50px]">
+                    {formatINR(2490)}
+                  </p>
+                  <p className="mt-2 text-[12.5px] text-[#5E5348]">
+                    200 ml full MRP
+                  </p>
                 </div>
 
-                <div className="grid gap-3 text-[13px] sm:text-[13.5px]">
-                  <div className="flex items-center justify-between border-b border-[#1C140E]/12 pb-2.5">
-                    <span className="text-[#4F4236]">Returned parcels</span>
-                    <strong className="num-price font-semibold text-[#A84432]">
+                <div className="grid max-w-[200px] gap-3.5 text-left">
+                  <div>
+                    <p className="text-[11.5px] text-[#5E5348]">Returned parcels</p>
+                    <p className="num-price text-[16px] font-semibold text-[#A84432]">
                       {before.rtoCod} / 100
-                    </strong>
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between border-b border-[#1C140E]/12 pb-2.5">
-                    <span className="text-[#4F4236]">COD fee disclosure</span>
-                    <span className="font-medium text-[#5E5348]">Hidden</span>
+                  <div>
+                    <p className="text-[11.5px] text-[#5E5348]">COD fee</p>
+                    <p className="text-[15px] font-medium text-[#1C140E]">Hidden</p>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#4F4236]">Workshop keeps</span>
-                    <strong className="num-price font-semibold text-[#1C140E]">
+                  <div>
+                    <p className="text-[11.5px] text-[#5E5348]">Workshop keeps</p>
+                    <p className="num-price text-[16px] font-semibold text-[#1C140E]">
                       {formatINR(before.totalContribution)}
-                    </strong>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -203,38 +201,36 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
                   transition: dragging ? 'none' : 'clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
-                <div className="flex items-start justify-end gap-4 text-right">
-                  <div>
-                    <p className="text-[12px] font-semibold text-[#C8B598]">
-                      With ₹100 UPI offer
-                    </p>
-                    <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#C8B598] sm:text-[52px]">
-                      {formatINR(2390)}
-                    </p>
-                    <p className="mt-2 text-[12.5px] text-[#D8CEC0]/80">
-                      Free shipping included
-                    </p>
-                  </div>
+                <div className="text-right">
+                  <p className="text-[12.5px] font-semibold text-[#C8B598]">
+                    With ₹100 UPI offer
+                  </p>
+                  <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#C8B598] sm:text-[50px]">
+                    {formatINR(2390)}
+                  </p>
+                  <p className="mt-2 text-[12.5px] text-[#D8CEC0]/80">
+                    Free shipping included
+                  </p>
                 </div>
 
-                <div className="grid gap-3 text-[13px] sm:text-[13.5px]">
-                  <div className="flex items-center justify-between border-b border-[#F5EFE4]/14 pb-2.5">
-                    <span className="text-[#D8CEC0]/80">Returned parcels</span>
-                    <strong className="num-price font-semibold text-[#C8B598]">
+                <div className="ml-auto grid max-w-[200px] gap-3.5 text-right">
+                  <div>
+                    <p className="text-[11.5px] text-[#D8CEC0]/75">Returned parcels</p>
+                    <p className="num-price text-[16px] font-semibold text-[#C8B598]">
                       {after.rtoCod} / 100
-                    </strong>
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between border-b border-[#F5EFE4]/14 pb-2.5">
-                    <span className="text-[#D8CEC0]/80">COD fee disclosure</span>
-                    <strong className="num-price font-semibold text-[#F5EFE4]">
+                  <div>
+                    <p className="text-[11.5px] text-[#D8CEC0]/75">COD fee</p>
+                    <p className="text-[15px] font-medium text-[#F5EFE4]">
                       ₹49 upfront
-                    </strong>
+                    </p>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#D8CEC0]/80">Workshop keeps</span>
-                    <strong className="num-price font-semibold text-[#F5EFE4]">
+                  <div>
+                    <p className="text-[11.5px] text-[#D8CEC0]/75">Workshop keeps</p>
+                    <p className="num-price text-[16px] font-semibold text-[#F5EFE4]">
                       {formatINR(after.totalContribution)}
-                    </strong>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -255,52 +251,33 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
                 }}
               >
                 <div className="absolute top-0 bottom-0 w-[2px] bg-[#8C6F47]" />
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#F5F1E8] bg-[#8C6F47] text-[#F5EFE4] shadow-[0_4px_14px_rgba(28,20,14,0.3)]">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#F5F1E8] bg-[#8C6F47] text-[#F5EFE4]">
                   <MoveHorizontal className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
             </div>
 
-            {/* Quick view snap buttons */}
+            {/* Clean outcome row — zero redundant pill clutter */}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {(
-                  [
-                    { label: 'Show before', value: 88 },
-                    { label: 'Split view', value: 50 },
-                    { label: 'Show after', value: 12 },
-                  ] as const
-                ).map((snap) => {
-                  const active = Math.abs(splitPct - snap.value) < 6;
-                  return (
-                    <button
-                      key={snap.label}
-                      type="button"
-                      onClick={() => setSplitPct(snap.value)}
-                      className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
-                        active
-                          ? 'bg-[#1C140E] text-[#F5EFE4]'
-                          : 'bg-[#ECE6DA] text-[#4F4236] hover:bg-[#E1D8C8] hover:text-[#1C140E]'
-                      }`}
-                    >
-                      {snap.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="num-price text-[13px] font-medium text-[#7A5B2B]">
+              <p className="num-price text-[13.5px] font-semibold text-[#7A5B2B]">
                 {extraKept >= 0 ? '+' : ''}
                 {formatINR(extraKept)} extra kept per 100 orders
               </p>
+              <button
+                type="button"
+                onClick={() => setSplitPct(50)}
+                className="text-[12.5px] text-[#5E5348] underline decoration-[#1C140E]/25 underline-offset-4 transition-colors hover:text-[#1C140E]"
+              >
+                Reset split
+              </button>
             </div>
 
-            {/* Quiet plain-English footnote */}
-            <p className="mt-5 border-t border-[#1C140E]/12 pt-4 text-[12px] leading-[1.55] text-[#5E5348]">
+            {/* Plain-English footnote */}
+            <p className="mt-4 text-[12.5px] leading-[1.55] text-[#5E5348]">
               Illustrative 100-order model at ₹2,490 MRP. Fewer returned COD
               parcels let us pass ₹100 straight back to prepaid UPI orders while
-              disclosing the flat ₹49 COD fee upfront. Demo pricing only with
-              zero real charges.
+              disclosing the flat ₹49 COD fee upfront. Simulated demo pricing
+              with no live charges.
             </p>
           </motion.div>
         </div>
