@@ -259,20 +259,20 @@ function BrewerRig({
             float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.7);
 
             // Espresso core → warm amber vertical specular highlight
-            vec3 espressoCore = vec3(0.11, 0.048, 0.022);
-            vec3 warmRoast = vec3(0.32, 0.16, 0.068);
-            vec3 amberHighlight = vec3(0.76, 0.50, 0.24);
+            vec3 espressoCore = vec3(0.16, 0.072, 0.032);
+            vec3 warmRoast = vec3(0.46, 0.24, 0.10);
+            vec3 amberHighlight = vec3(0.88, 0.62, 0.30);
 
-            // Subtle upper-to-lower amber sheen catching overhead light
-            float verticalGlow = smoothstep(0.0, 0.85, vUv.y) * 0.45 + 0.12;
-            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.6)), 6.0) * (0.55 + 0.45 * flow);
+            // Soft upper-to-lower amber sheen catching overhead key light
+            float verticalGlow = smoothstep(0.0, 0.90, vUv.y) * 0.52 + 0.20;
+            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.5)), 4.5) * (0.60 + 0.40 * flow);
 
-            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.72 + streak * 0.22);
-            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.22);
+            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.65 + streak * 0.28 + 0.12);
+            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.32);
 
             // Soften very top and bottom ends slightly so stream merges seamlessly
-            float edgeFade = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
-            gl_FragColor = vec4(col, uOpacity * edgeFade * 0.96);
+            float edgeFade = smoothstep(0.0, 0.07, vUv.y) * smoothstep(1.0, 0.93, vUv.y);
+            gl_FragColor = vec4(col, uOpacity * edgeFade * 0.88);
           }
         `,
       }),
@@ -781,7 +781,7 @@ function BrewerRig({
         renderOrder={2}
         material={pourStreamMaterial}
       >
-        <cylinderGeometry args={[0.0024, 0.0017, 1, 24, 1, false]} />
+        <cylinderGeometry args={[0.0017, 0.0011, 1, 24, 1, false]} />
       </mesh>
     </>
   );

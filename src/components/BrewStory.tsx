@@ -28,7 +28,7 @@ export function BrewStory({ progress }: BrewStoryProps) {
     <section
       id="brew-story"
       aria-label="Brewing Story: Let It Bloom to Morning Decoction"
-      className="relative z-10 min-h-[135vh] w-full overflow-x-clip overflow-y-clip pb-0"
+      className="relative z-10 min-h-[112vh] w-full overflow-x-clip overflow-y-clip pb-0"
       style={{
         background: 'linear-gradient(180deg, #EFE8DA 0%, #E8DEC9 100%)',
         color: '#1C140E',
