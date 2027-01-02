@@ -852,15 +852,14 @@ function BrewerRig({
 
     const enterShiftY =
       brewRectTop > 0 ? -(brewRectTop / vh) * viewport.height : 0;
-    const exitLiftY =
-      brewRectBottom < vh && targetBuyGlide < 0.02
-        ? ((vh - brewRectBottom) / vh) * viewport.height
-        : 0;
+    const brewExitLiftY =
+      brewRectBottom < vh ? ((vh - brewRectBottom) / vh) * viewport.height : 0;
     const buyExitLiftY =
       buyRectTop < 0 ? -(buyRectTop / vh) * viewport.height : 0;
-    const cupScrollOffsetY = brewRectTop > 0 ? enterShiftY : exitLiftY;
-    const cupInView = brewRectTop < vh * 1.15 && buyGlide < 0.42;
-    const cupSeated = smoothstep(24, -4, brewRectTop) * (1 - smoothstep(0.0, 0.25, buyGlide));
+    // Davara/Tumbler ALWAYS stays locked 1:1 to #brew-story's travertine plinth and scrolls straight off-screen
+    const cupScrollOffsetY = brewRectTop > 0 ? enterShiftY : brewExitLiftY;
+    const cupInView = brewRectTop < vh * 1.15 && brewRectBottom > -vh * 0.25;
+    const cupSeated = smoothstep(24, -4, brewRectTop) * (1 - smoothstep(0.0, 0.22, buyGlide));
 
     // Subtle wheel-responsive camera micro-drift during the pinned pour so the frame always feels alive
     const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
@@ -908,7 +907,7 @@ function BrewerRig({
         buyGlide,
       );
       const targetBrewerY = THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY + exitLiftY,
+        THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY,
         -0.110 + buyExitLiftY,
         buyGlide,
       );
@@ -937,35 +936,34 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Seat brass Davara flat onto the travertine top face during #brew-story,
-    // fading cleanly out as the brewer descends onto the #buy-box plinth.
-    const cupFade = 1 - smoothstep(0.04, 0.34, buyGlide);
+    // Keep brass Davara & Tumbler strictly locked 1:1 onto #brew-story's travertine plinth:
+    // never carry or translate them into #buy-box — let them scroll cleanly upward off-screen with #brew-story!
     if (pourCupGroupRef.current) {
-      pourCupGroupRef.current.visible = cupInView && cupFade > 0.02;
+      pourCupGroupRef.current.visible = cupInView;
       pourCupGroupRef.current.position.set(
         0.088,
-        -0.110 + cupScrollOffsetY - buyGlide * 0.025,
+        -0.110 + cupScrollOffsetY,
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0.0);
-      pourCupGroupRef.current.scale.setScalar(0.66 * (0.9 + 0.1 * cupFade));
+      pourCupGroupRef.current.scale.setScalar(0.66);
     }
 
-    // Grounded AO contact crease + lower-left directional shadow:
-    // tracks the Davara foot during #brew-story and glides smoothly under the seated brewer foot at #buy-box!
+    // Grounded AO contact crease + soft lower-left directional shadow:
+    // sits beneath the Davara foot on #brew-story and beneath the seated brewer foot on #buy-box
     if (pourShadowMeshRef.current) {
-      const showShadow = brewRectTop < vh * 1.15 || buyGlide > 0.01;
-      const shadowX = THREE.MathUtils.lerp(0.072, 0.096, buyGlide);
-      const shadowY = THREE.MathUtils.lerp(
-        -0.1101 + cupScrollOffsetY,
-        -0.1101 + buyExitLiftY,
-        buyGlide,
-      );
-      const shadowScale = THREE.MathUtils.lerp(1.0, 1.08, buyGlide);
-      pourShadowMeshRef.current.visible = showShadow;
+      const inBuyPhase = buyGlide > 0.22;
+      const showShadow = inBuyPhase || (brewRectTop < vh * 1.15 && brewRectBottom > -vh * 0.25);
+      const shadowX = inBuyPhase ? 0.100 : 0.072;
+      const shadowY = inBuyPhase
+        ? -0.1101 + buyExitLiftY
+        : -0.1101 + cupScrollOffsetY;
+      const shadowScale = inBuyPhase ? 1.06 : 1.0;
+      const shadowAlpha = inBuyPhase ? smoothstep(0.55, 0.96, buyGlide) : 1;
+      pourShadowMeshRef.current.visible = showShadow && shadowAlpha > 0.01;
       pourShadowMeshRef.current.position.set(shadowX, shadowY, 0.005);
       pourShadowMeshRef.current.scale.set(shadowScale, shadowScale, 1);
-      pourShadowMaterial.uniforms.uOpacity.value = showShadow ? 1 : 0;
+      pourShadowMaterial.uniforms.uOpacity.value = shadowAlpha;
     }
 
     // Lock the pour strictly to Keyframe C: BOTH the Davara/Tumbler must be seated on the plinth
@@ -1013,7 +1011,7 @@ function BrewerRig({
 
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
-        const topY = -0.010 + exitLiftY;
+        const topY = -0.010;
         const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -1040,7 +1038,7 @@ function BrewerRig({
     }
 
     // Keep hot steam wisps glued 1:1 to the scrolling Tumbler rim once Keyframe C fills
-    pourSteamOrigin.y = -0.057 + exitLiftY;
+    pourSteamOrigin.y = -0.057 + brewExitLiftY;
     pourSteamOpacityRef.current = readyToPour * smoothstep(0.35, 0.78, pourP) * 0.9;
 
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
