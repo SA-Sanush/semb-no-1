@@ -75,20 +75,14 @@ interface AnatomyProps {
 }
 
 export function Anatomy({ progress }: AnatomyProps) {
-  // Keep Anatomy visible into BrewStory cross-fade (no blank screen gap)
-  const exitFade = progress > 0.96 ? Math.max(0, 1 - (progress - 0.96) / 0.04) : 1;
-
   return (
     <section
       id="anatomy"
       aria-label="Semb No. 1 Anatomy"
-      className="relative z-10 min-h-[290vh] w-full overflow-x-clip bg-[#EDE8DF] pb-0 text-[#1C140E]"
+      className="relative z-10 min-h-[250vh] w-full overflow-x-clip bg-[#EDE8DF] pb-0 text-[#1C140E]"
       style={{ fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif' }}
     >
-      <div
-        className="sticky top-0 flex h-[100svh] w-full items-stretch px-6 md:px-12 2xl:px-[96px]"
-        style={{ opacity: exitFade }}
-      >
+      <div className="sticky top-0 flex h-[100svh] w-full items-stretch px-6 md:px-12 2xl:px-[96px]">
         {/* Sunlit limewash plaster & honed limestone studio backdrop */}
         <div
           aria-hidden="true"

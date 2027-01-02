@@ -64,8 +64,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
 
       const brewEl = document.getElementById('brew-story');
       const buyEl = document.getElementById('buy-box');
-      const enteredBrew = Boolean(brewEl && brewEl.getBoundingClientRect().top <= 84);
-      const exitedBrew = Boolean(buyEl && buyEl.getBoundingClientRect().top <= 84);
+      const enteredBrew = Boolean(brewEl && brewEl.getBoundingClientRect().top <= 96);
+      const exitedBrew = Boolean(buyEl && buyEl.getBoundingClientRect().top <= 96);
       setPastAnatomy(enteredBrew);
       setInBrewStory(enteredBrew && !exitedBrew);
 

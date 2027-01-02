@@ -462,6 +462,7 @@ function BrewerRig({
   const travelRef = useRef(0);
   const brewGlideRef = useRef(0);
   const reassembleRef = useRef(0);
+  const pourRunRef = useRef(0);
   const partRefs = useRef({
     lid: 0,
     upper: 0,
@@ -829,6 +830,15 @@ function BrewerRig({
       );
     }
 
+    // Measure #brew-story once per frame so the Davara, Tumbler, shadow, and settled brewer
+    // ride 1:1 with the travertine plinth both entering from below AND scrolling off upward into #buy-box!
+    const brewSection = document.getElementById('brew-story');
+    const brewRectTop = brewSection ? brewSection.getBoundingClientRect().top : window.innerHeight;
+    const cupScrollOffsetY = -(brewRectTop / Math.max(1, window.innerHeight)) * viewport.height;
+    const exitLiftY = brewRectTop < 0 ? cupScrollOffsetY : 0;
+    const cupInView = brewRectTop < window.innerHeight * 1.15;
+    const cupSeated = smoothstep(24, -4, brewRectTop);
+
     // Hero & Anatomy stay 100% locked at [0.015, 0.195, 0.455] → lookAt(0.012, 0.003, 0).
     // Only during BrewStory (brewGlide > 0) ease camera elevation to match the travertine plinth horizon.
     camera.position.set(0.015, THREE.MathUtils.lerp(0.195, 0.125, brewGlide), 0.455);
@@ -853,7 +863,7 @@ function BrewerRig({
 
       // Locked plumb at x = 0.088 (~65% viewport X) centered directly above the seated Davara & Tumbler
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.014, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.014, brewGlide) + exitLiftY;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -877,14 +887,6 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Exact 1:1 DOM sync so Davara, Tumbler & contact shadow ride physically on the scrolling travertine plinth
-    // (mirroring heroOnlyGroup's 1:1 sync with the Hero stone slab!)
-    const brewSection = document.getElementById('brew-story');
-    const brewRectTop = brewSection ? brewSection.getBoundingClientRect().top : window.innerHeight;
-    const cupScrollOffsetY =
-      brewRectTop > 0 ? -(brewRectTop / Math.max(1, window.innerHeight)) * viewport.height : 0;
-    const cupInView = brewRectTop < window.innerHeight * 1.15;
-
     // Seat brass Davara flat onto the middle of the flat travertine top face (x: 0.088 ≈ 65% X, y: -0.108 ≈ 82.7% Y)
     if (pourCupGroupRef.current) {
       pourCupGroupRef.current.visible = cupInView;
@@ -904,11 +906,20 @@ function BrewerRig({
       pourShadowMaterial.uniforms.uOpacity.value = cupInView ? 1 : 0;
     }
 
-    // Start with steaming hot MILK already halfway up the tumbler,
-    // then swirl dark decoction into it (0.45 → 0.85) until it becomes frothy golden filter kaapi!
+    // Advance a silky real-time pour animation once the Davara/Tumbler are seated on the plinth;
+    // rewind cleanly when scrolling back up into Anatomy.
     const tSec = performance.now() * 0.001;
+    if (cupSeated > 0.25) {
+      pourRunRef.current = Math.min(1, pourRunRef.current + dt * 0.42);
+    } else if (brewRectTop > window.innerHeight * 0.35) {
+      pourRunRef.current = 0;
+    }
+    const pourP = pourRunRef.current;
+
+    // Start with steaming hot MILK already halfway up the tumbler,
+    // then swirl dark decoction into it only AFTER the cup is seated on the travertine plinth!
     const cupReveal = cupInView ? 1 : 0;
-    const fillT = easeInOutCubic((brewP - 0.45) / 0.39);
+    const fillT = easeInOutCubic(smoothstep(0.08, 0.88, pourP)) * cupSeated;
     if (pourCremaMeshesRef.current.length > 0 && pourCremaMatRef.current) {
       for (const entry of pourCremaMeshesRef.current) {
         const milkStartLocalY = entry.fullY - 0.024; // starts halfway full with creamy hot milk
@@ -927,17 +938,17 @@ function BrewerRig({
     const cupFullTopWorldY = -0.108 + cupScrollOffsetY + 0.0715 * 0.66;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
-    // Tapered glossy espresso stream falling strictly plumb from Base_Ring into swirling milk center
+    // Tapered glossy espresso stream strictly hidden until the Davara/Tumbler are fully seated on screen
     if (pourStreamMeshRef.current) {
-      const shootIn = smoothstep(0.40, 0.45, brewP);
-      const cutOut = smoothstep(0.82, 0.87, brewP);
-      const endFade = 1 - smoothstep(0.84, 0.87, brewP);
-      const visibleStream = shootIn > 0.01 && cutOut < 0.99 && endFade > 0.01;
+      const shootIn = smoothstep(0.02, 0.14, pourP) * cupSeated;
+      const cutOut = smoothstep(0.80, 0.95, pourP);
+      const endFade = 1 - smoothstep(0.86, 0.96, pourP);
+      const visibleStream = cupSeated > 0.05 && shootIn > 0.01 && cutOut < 0.99 && endFade > 0.01;
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
-        const topY = -0.008;
+        const topY = -0.008 + exitLiftY;
         const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -953,7 +964,8 @@ function BrewerRig({
 
     // Subtle concentric ripple/splash ring strictly on the rising top surface
     if (pourRippleMeshRef.current) {
-      const rippleActive = smoothstep(0.45, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
+      const rippleActive =
+        cupSeated * smoothstep(0.10, 0.18, pourP) * (1 - smoothstep(0.82, 0.95, pourP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
         pourRippleMeshRef.current.position.set(0.088, liquidTopWorldY + 0.001, 0.0);
@@ -962,8 +974,8 @@ function BrewerRig({
       }
     }
 
-    // Slow-drifting hot steam wisps fade in softly once the tumbler passes ~50% full
-    pourSteamOpacityRef.current = smoothstep(0.64, 0.82, brewP) * 0.9;
+    // Slow-drifting hot steam wisps fade in softly once the tumbler fills & is seated
+    pourSteamOpacityRef.current = cupSeated * smoothstep(0.35, 0.78, pourP) * 0.9;
 
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
     const heroShadowFade = 1 - smoothstep(0.0, 0.04, p);
