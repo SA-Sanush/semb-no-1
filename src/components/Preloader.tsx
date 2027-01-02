@@ -317,8 +317,8 @@ export function Preloader() {
         className="bean-half bean-left pointer-events-none select-none will-change-transform"
         src={assetUrl('assets/bean.png')}
         alt=""
-        width={393}
-        height={442}
+        width={226}
+        height={328}
         style={{
           position: 'absolute',
           left: '50%',
@@ -335,8 +335,8 @@ export function Preloader() {
         className="bean-half bean-right pointer-events-none select-none will-change-transform"
         src={assetUrl('assets/bean.png')}
         alt=""
-        width={393}
-        height={442}
+        width={226}
+        height={328}
         style={{
           position: 'absolute',
           left: '50%',
