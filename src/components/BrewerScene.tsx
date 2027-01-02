@@ -858,8 +858,8 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Exits cleanly from brewer base ring center down into the exact center of the swirling milk vortex
-        const topY = -0.011;
+        // Align top ray at z=+0.022 with exact center underside of brewer base ring (y=-0.008, z=0)
+        const topY = 0.0015;
         const splashTargetY = liquidTopWorldY - 0.018;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
