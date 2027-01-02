@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import { Header } from './components/Header';
+import { Preloader } from './components/Preloader';
 import { CookieBanner } from './components/CookieBanner';
 import { ToastStack, type ToastItem, type ToastTone } from './components/ToastStack';
 import { ThemeProvider } from './lib/theme';
@@ -259,6 +260,7 @@ function AppShell() {
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
       <CookieBanner />
+      <Preloader />
     </div>
   );
 }
