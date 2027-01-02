@@ -167,7 +167,7 @@ export function HeroBuyBox({
                 <div
                   role="radiogroup"
                   aria-label="Select brewer capacity"
-                  className="flex h-[44px] items-center gap-5"
+                  className="flex h-[44px] items-center gap-6"
                 >
                   {sembData.variants.map((item) => {
                     const active = item.id === selectedVariant;
@@ -178,31 +178,31 @@ export function HeroBuyBox({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onSelectVariant(item.id as VariantId)}
-                        className={`group inline-flex items-center gap-2.5 text-[13.5px] whitespace-nowrap transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B598] ${
+                        className={`group inline-flex items-center gap-2.5 text-[15.5px] whitespace-nowrap transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B598] ${
                           active
-                            ? 'font-medium text-[#F5EFE4]'
-                            : 'font-normal text-[#C8B598]/75 hover:text-[#F5EFE4]'
+                            ? 'font-semibold text-[#F5EFE4]'
+                            : 'font-medium text-[#C8B598]/80 hover:text-[#F5EFE4]'
                         }`}
                       >
                         <span
                           aria-hidden="true"
-                          className={`relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          className={`relative flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             active
                               ? 'border-[#C8B598]'
-                              : 'border-[#C8B598]/45 group-hover:border-[#C8B598]/85'
+                              : 'border-[#C8B598]/50 group-hover:border-[#C8B598]/85'
                           }`}
                         >
                           {active && (
                             <motion.span
                               layoutId="buy-box-size-dot"
                               transition={{ type: 'spring', stiffness: 180, damping: 28, mass: 0.9 }}
-                              className="h-1.5 w-1.5 rounded-full bg-[#C8B598]"
+                              className="h-2 w-2 rounded-full bg-[#C8B598]"
                             />
                           )}
                         </span>
                         <span>
                           {item.label}
-                          <span className="num-price ml-1.5 text-[12px] font-normal opacity-75">
+                          <span className="num-price ml-1.5 text-[13.5px] font-medium opacity-80">
                             ({item.weightGrams} g)
                           </span>
                         </span>
