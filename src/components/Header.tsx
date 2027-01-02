@@ -299,7 +299,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                 : 'rounded-[4px] border border-border px-3 text-sm text-ink-secondary hover:bg-surface-hover hover:text-ink-primary'
             }`}
           >
-            UX Notes
+            Why UPI
           </button>
 
           <button

@@ -64,7 +64,7 @@ export function Footer({ onOpenUxNotes }: FooterProps) {
                     onClick={onOpenUxNotes}
                     className="text-left text-ink-secondary hover:text-action-upi"
                   >
-                    UX Notes Simulator
+                    Why UPI saves ₹100
                   </button>
                 </li>
               )}

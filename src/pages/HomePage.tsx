@@ -485,7 +485,7 @@ export function HomePage({
                 onClick={onOpenUxNotes}
                 className="learn-more-link mt-3 inline-flex items-center gap-1.5 text-[13.5px] text-[#C8B598] transition-colors hover:text-[#F5EFE4]"
               >
-                <span>Inspect Anti-RTO margin notes</span>
+                <span>See why UPI saves ₹100</span>
                 <ArrowRight className="learn-more-arrow h-4 w-4" aria-hidden="true" />
               </button>
             </div>
