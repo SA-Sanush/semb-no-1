@@ -151,7 +151,7 @@ export function HeroBuyBox({
                         initial={{ y: 14, opacity: 0 }}
                         animate={{ y: 0, opacity: 1 }}
                         exit={{ y: -14, opacity: 0 }}
-                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                         className="num-price block text-[30px] leading-none font-medium tracking-[-0.02em] text-[#F5EFE4]"
                       >
                         {formatINR(upiPrice)}
@@ -178,7 +178,7 @@ export function HeroBuyBox({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onSelectVariant(item.id as VariantId)}
-                        className={`group inline-flex items-center gap-2.5 text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B598] ${
+                        className={`group inline-flex items-center gap-2.5 text-[13.5px] whitespace-nowrap transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B598] ${
                           active
                             ? 'font-medium text-[#F5EFE4]'
                             : 'font-normal text-[#C8B598]/75 hover:text-[#F5EFE4]'
@@ -186,7 +186,7 @@ export function HeroBuyBox({
                       >
                         <span
                           aria-hidden="true"
-                          className={`relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          className={`relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             active
                               ? 'border-[#C8B598]'
                               : 'border-[#C8B598]/45 group-hover:border-[#C8B598]/85'
@@ -195,7 +195,7 @@ export function HeroBuyBox({
                           {active && (
                             <motion.span
                               layoutId="buy-box-size-dot"
-                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                              transition={{ type: 'spring', stiffness: 180, damping: 28, mass: 0.9 }}
                               className="h-1.5 w-1.5 rounded-full bg-[#C8B598]"
                             />
                           )}
@@ -241,7 +241,7 @@ export function HeroBuyBox({
                         setPincode(digits);
                         if (pinError) setPinError(null);
                       }}
-                      className={`num-code h-[44px] w-[144px] rounded-full border bg-transparent pr-9 pl-4.5 text-[13.5px] text-[#F5EFE4] placeholder:text-[#C8B598]/60 transition-colors focus-visible:border-[#C8B598] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8B598]/25 ${
+                      className={`num-code h-[44px] w-[144px] rounded-full border bg-transparent pr-9 pl-4.5 text-[13.5px] text-[#F5EFE4] placeholder:text-[#C8B598]/60 transition-all duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:border-[#C8B598] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8B598]/25 ${
                         pinError ? 'border-[#D97A6C]' : 'border-[#C8B598]/38 hover:border-[#C8B598]/65'
                       }`}
                     />
@@ -254,8 +254,8 @@ export function HeroBuyBox({
                           initial={{ opacity: 0, scale: 0.85 }}
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.8 }}
-                          transition={{ duration: 0.14 }}
-                          className="absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#C8B598] transition-colors hover:bg-[#C8B598]/15 hover:text-[#F5EFE4]"
+                          transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                          className="absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#C8B598] transition-colors duration-400 hover:bg-[#C8B598]/15 hover:text-[#F5EFE4]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </motion.button>
@@ -296,25 +296,25 @@ export function HeroBuyBox({
                 <motion.button
                   ref={primaryCtaRef}
                   type="button"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                  whileHover={{ y: -1.5 }}
+                  whileTap={{ scale: 0.975 }}
+                  transition={{ type: 'spring', stiffness: 190, damping: 26, mass: 0.8 }}
                   onClick={() => onBuyUpi(selectedVariant)}
-                  className="group num-price relative h-[48px] overflow-hidden rounded-full border border-[#C8B598] bg-transparent px-8 text-[14px] leading-none font-medium text-[#F5EFE4] whitespace-nowrap shadow-[inset_0_1px_0_rgba(245,239,228,0.14)] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C8B598]"
+                  className="group num-price relative h-[48px] overflow-hidden rounded-full border border-[#C8B598] bg-transparent px-8 text-[14px] leading-none font-medium text-[#F5EFE4] whitespace-nowrap shadow-[inset_0_1px_0_rgba(245,239,228,0.14)] transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C8B598]"
                 >
-                  {/* GPU-accelerated warm parchment sweep fill on hover */}
+                  {/* Slow, silky GPU-accelerated warm parchment sweep fill on hover */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 origin-left scale-x-0 rounded-full bg-[#F5EFE4] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                    className="pointer-events-none absolute inset-0 origin-left scale-x-0 rounded-full bg-[#F5EFE4] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
                   />
-                  <span className="relative z-10 transition-colors duration-250 group-hover:text-[#1C140E]">
+                  <span className="relative z-10 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:text-[#1C140E]">
                     Buy with UPI — {formatINR(upiPrice)}
                   </span>
                 </motion.button>
                 <button
                   type="button"
                   onClick={() => onBuyCod(selectedVariant)}
-                  className="relative pb-0.5 text-[12.5px] text-[#D8CEC0]/85 whitespace-nowrap transition-colors hover:text-[#F5EFE4] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#C8B598]/70 after:transition-transform after:duration-250 hover:after:scale-x-100"
+                  className="relative pb-0.5 text-[12.5px] text-[#D8CEC0]/85 whitespace-nowrap transition-colors duration-500 hover:text-[#F5EFE4] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#C8B598]/70 after:transition-transform after:duration-500 after:ease-[cubic-bezier(0.22,1,0.36,1)] hover:after:scale-x-100"
                 >
                   Or Cash on Delivery (+{formatINR(variant.codFee)} upfront)
                 </button>
