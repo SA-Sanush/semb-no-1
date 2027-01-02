@@ -1,3 +1,4 @@
+import { Clock, Droplet, Gauge } from 'lucide-react';
 import { assetUrl } from '../lib/assetUrl';
 
 function clamp01(x: number): number {
@@ -72,6 +73,43 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
               The calibrated 0.8 mm grid filters sediment while keeping
               body, oil, and crema intact from the final drip into hot milk.
             </p>
+
+            {/* Compact brew spec box matching the dark espresso limewash palette */}
+            <dl className="mt-8 w-fit rounded-[8px] border border-[#C8B598]/24 bg-[#261B14]/65 px-5 py-4 backdrop-blur-[2px]">
+              <div className="grid grid-cols-[auto_auto_1fr] items-center gap-x-3 gap-y-3 text-[13.5px] leading-[1.4]">
+                <Droplet
+                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <dt className="tracking-[0.06em] text-[#C8B598] uppercase">
+                  Decoction yield
+                </dt>
+                <dd className="num-price pl-2 text-[#F5EFE4]">
+                  200 ml / 350 ml
+                </dd>
+
+                <Clock
+                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <dt className="tracking-[0.06em] text-[#C8B598] uppercase">
+                  Extraction time
+                </dt>
+                <dd className="pl-2 text-[#F5EFE4]">15–20 min slow drip</dd>
+
+                <Gauge
+                  className="h-4 w-4 shrink-0 text-[#C8B598]"
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                />
+                <dt className="tracking-[0.06em] text-[#C8B598] uppercase">
+                  Pressure
+                </dt>
+                <dd className="pl-2 text-[#F5EFE4]">Gravity fed, zero seals</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </div>
