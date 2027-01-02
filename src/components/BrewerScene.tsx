@@ -830,13 +830,21 @@ function BrewerRig({
       );
     }
 
-    // Measure #brew-story once per frame so the Davara, Tumbler, shadow, and settled brewer
-    // ride 1:1 with the travertine plinth both entering from below AND scrolling off upward into #buy-box!
+    // Measure #brew-story once per frame:
+    //  - Entering (top > 0): cup/shadow ride UP 1:1 from bottom edge with the travertine plinth.
+    //  - Pinned (top <= 0 && bottom >= vh): everything sits rock-solid while pouring 0 → 100%.
+    //  - Unpinning (bottom < vh): brewer, cup, shadow, and steam ride UP 1:1 into #buy-box!
+    const vh = Math.max(1, window.innerHeight);
     const brewSection = document.getElementById('brew-story');
-    const brewRectTop = brewSection ? brewSection.getBoundingClientRect().top : window.innerHeight;
-    const cupScrollOffsetY = -(brewRectTop / Math.max(1, window.innerHeight)) * viewport.height;
-    const exitLiftY = brewRectTop < 0 ? cupScrollOffsetY : 0;
-    const cupInView = brewRectTop < window.innerHeight * 1.15;
+    const brewRect = brewSection ? brewSection.getBoundingClientRect() : null;
+    const brewRectTop = brewRect ? brewRect.top : vh;
+    const brewRectBottom = brewRect ? brewRect.bottom : vh * 2;
+    const enterShiftY =
+      brewRectTop > 0 ? -(brewRectTop / vh) * viewport.height : 0;
+    const exitLiftY =
+      brewRectBottom < vh ? ((vh - brewRectBottom) / vh) * viewport.height : 0;
+    const cupScrollOffsetY = brewRectTop > 0 ? enterShiftY : exitLiftY;
+    const cupInView = brewRectTop < vh * 1.15;
     const cupSeated = smoothstep(24, -4, brewRectTop);
 
     // Hero & Anatomy stay 100% locked at [0.015, 0.195, 0.455] → lookAt(0.012, 0.003, 0).
@@ -912,14 +920,15 @@ function BrewerRig({
       smoothstep(0.86, 0.98, brewGlide) * smoothstep(0.86, 0.98, reassembleRef.current);
     const readyToPour = cupSeated * brewerArrived;
 
-    // Advance a silky real-time pour animation once Keyframe C is reached;
-    // rewind cleanly when scrolling back up into Anatomy.
+    // Scroll-coupled pour across the pinned sticky runway with silky unhurried damping
     const tSec = performance.now() * 0.001;
-    if (readyToPour > 0.25) {
-      pourRunRef.current = Math.min(1, pourRunRef.current + dt * 0.42);
-    } else if (brewRectTop > window.innerHeight * 0.35) {
-      pourRunRef.current = 0;
-    }
+    const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
+    const targetPour =
+      brewRect && brewRect.top <= 0
+        ? clamp01(-brewRect.top / (maxPin * 0.92))
+        : 0;
+    pourRunRef.current = THREE.MathUtils.damp(pourRunRef.current, targetPour, 2.0, dt);
+    if (targetPour === 0 && pourRunRef.current < 0.001) pourRunRef.current = 0;
     const pourP = pourRunRef.current;
 
     // Start with steaming hot MILK already halfway up the tumbler,

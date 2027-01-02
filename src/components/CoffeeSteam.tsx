@@ -120,9 +120,14 @@ export function CoffeeSteam({ origin, opacityRef }: CoffeeSteamProps) {
     };
   }, [materials]);
 
+  const groupRef = useRef<THREE.Group>(null);
   const timeRef = useRef(0);
 
   useFrame((_, delta) => {
+    if (groupRef.current) {
+      // Keep steam glued 1:1 to live mutated origin (no React re-render lag) while shader drifts strictly +Y upward
+      groupRef.current.position.set(origin.x, origin.y, origin.z);
+    }
     if (reducedMotion) return;
     timeRef.current += Math.min(delta, 0.05);
     const mult = opacityRef ? opacityRef.current : 1;
@@ -135,7 +140,7 @@ export function CoffeeSteam({ origin, opacityRef }: CoffeeSteamProps) {
   if (reducedMotion) return null;
 
   return (
-    <group position={[origin.x, origin.y, origin.z]}>
+    <group ref={groupRef} position={[origin.x, origin.y, origin.z]}>
       {LAYER_CONFIG.map((cfg, idx) => (
         <mesh
           key={cfg.seed}
