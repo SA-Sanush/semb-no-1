@@ -3,81 +3,148 @@ import { motion } from 'framer-motion';
 import { useProgress } from '@react-three/drei';
 
 const SESSION_KEY = 'semb_preloader_seen';
-const MIN_READY_MS = 1000; // Wait at least through gravity drop + crack beat
-const SAFETY_TIMEOUT_MS = 4500;
+const MIN_READY_MS = 1550; // Breathe smoothly through drop + crack beat
+const SAFETY_TIMEOUT_MS = 5500;
 
 type Phase = 'drop' | 'impact' | 'split' | 'done';
 
 /**
- * Sculptural roasted coffee bean half rendered via crisp SVG clip path.
- * Each half sits flush inside its corresponding 50vw curtain panel so
- * the bean splits in exact mathematical lockstep when the doors slide apart.
+ * Shared jagged torn-paper edge profile (x: 0..100%, y offset around 50% in viewBox 0..100).
+ * Top panel keeps everything ABOVE this line; bottom panel keeps everything BELOW it,
+ * so the two halves interlock seamlessly when closed and reveal a fibrous torn seam when split.
  */
-function CoffeeBeanHalf({ side }: { side: 'left' | 'right' }) {
-  const isLeft = side === 'left';
+const TEAR_POINTS: Array<[number, number]> = [
+  [0, 50], [4, 48.6], [8, 51.2], [12, 49.0], [16, 51.6], [20, 48.2],
+  [24, 50.8], [28, 47.9], [32, 51.4], [36, 48.8], [40, 52.0], [44, 48.5],
+  [48, 51.0], [52, 48.1], [56, 51.8], [60, 48.9], [64, 51.1], [68, 48.3],
+  [72, 51.5], [76, 48.6], [80, 51.0], [84, 48.0], [88, 51.3], [92, 49.1],
+  [96, 50.9], [100, 50],
+];
+
+const TOP_CURTAIN_POLY = `polygon(0% 0%, 100% 0%, ${[...TEAR_POINTS]
+  .reverse()
+  .map(([x, y]) => `${x}% ${y * 2}%`)
+  .join(', ')})`;
+
+const BOTTOM_CURTAIN_POLY = `polygon(${TEAR_POINTS.map(
+  ([x, y]) => `${x}% ${(y - 50) * 2 + 4}%`,
+).join(', ')}, 100% 100%, 0% 100%)`;
+
+const TEAR_SVG_PATH = TEAR_POINTS.map(
+  ([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x * 10} ${y}`,
+).join(' ');
+
+/**
+ * Richly detailed horizontal roasted coffee bean split cleanly along an organic jagged line.
+ * Each half sits inside its corresponding top/bottom curtain panel so the split moves in lockstep.
+ */
+function DetailedCoffeeBeanHalf({ side }: { side: 'top' | 'bottom' }) {
+  const isTop = side === 'top';
+  // Bean-local tear seam around y = 66 inside viewBox 0 0 180 132
+  const seam =
+    'M0 66 L14 63.5 L28 68.5 L42 64.2 L56 69 L72 63 L88 68.2 L104 63.8 L120 68.8 L136 64 L152 68.4 L166 64.8 L180 66';
+  const clipPathD = isTop ? `${seam} L180 0 L0 0 Z` : `${seam} L180 132 L0 132 Z`;
+
   return (
     <svg
-      viewBox="0 0 120 156"
-      width={96}
-      height={125}
+      viewBox="0 0 180 132"
+      width={158}
+      height={116}
       aria-hidden="true"
       className="pointer-events-none select-none overflow-visible"
     >
       <defs>
-        <clipPath id={`bean-clip-${side}`}>
-          {isLeft ? (
-            <path d="M0 0 H62 C52 38, 69 62, 60 80 C51 98, 67 124, 58 156 H0 Z" />
-          ) : (
-            <path d="M120 0 H62 C52 38, 69 62, 60 80 C51 98, 67 124, 58 156 H120 Z" />
-          )}
+        <clipPath id={`bean-tear-clip-${side}`}>
+          <path d={clipPathD} />
         </clipPath>
-        <radialGradient id={`bean-body-${side}`} cx="38%" cy="32%" r="68%">
-          <stop offset="0%" stopColor="#4A2D1A" />
-          <stop offset="52%" stopColor="#2A170C" />
-          <stop offset="100%" stopColor="#140B06" />
+        <radialGradient id={`bean-roast-${side}`} cx="36%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#6B4226" />
+          <stop offset="32%" stopColor="#422514" />
+          <stop offset="68%" stopColor="#26140A" />
+          <stop offset="100%" stopColor="#120904" />
+        </radialGradient>
+        <radialGradient id={`bean-oil-${side}`} cx="42%" cy="24%" r="36%">
+          <stop offset="0%" stopColor="#E6CFA8" stopOpacity="0.28" />
+          <stop offset="55%" stopColor="#B8914A" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#B8914A" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`bean-rim-${side}`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#C8B598" stopOpacity="0.65" />
-          <stop offset="48%" stopColor="#8C6F47" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#C8B598" stopOpacity="0.12" />
+          <stop offset="0%" stopColor="#DECAA8" stopOpacity="0.72" />
+          <stop offset="50%" stopColor="#8C6F47" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#C8B598" stopOpacity="0.16" />
         </linearGradient>
       </defs>
 
-      <g clipPath={`url(#bean-clip-${side})`}>
-        {/* Roasted bean outer silhouette */}
+      <g clipPath={`url(#bean-tear-clip-${side})`}>
+        {/* Main sculpted horizontal coffee bean silhouette */}
         <ellipse
-          cx="60"
-          cy="78"
-          rx="46"
-          ry="66"
-          fill={`url(#bean-body-${side})`}
+          cx="90"
+          cy="66"
+          rx="74"
+          ry="52"
+          fill={`url(#bean-roast-${side})`}
           stroke={`url(#bean-rim-${side})`}
           strokeWidth="1.6"
         />
-        {/* Subtle inner shoulder highlight */}
-        <ellipse
-          cx={isLeft ? '42' : '78'}
-          cy="58"
-          rx="18"
-          ry="34"
-          fill="#8C6F47"
-          fillOpacity={isLeft ? '0.09' : '0.05'}
-        />
-        {/* Classic S-curve center crease */}
+
+        {/* Curved surface oil sheen */}
+        <ellipse cx="76" cy="44" rx="44" ry="20" fill={`url(#bean-oil-${side})`} />
+
+        {/* Subtle organic roast texture contours & micro-grain speckles */}
         <path
-          d="M62 12 C52 44, 69 64, 60 80 C51 96, 67 120, 58 144"
-          fill="none"
-          stroke="#0E0703"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M62 12 C52 44, 69 64, 60 80 C51 96, 67 120, 58 144"
+          d="M32 48 C58 34, 114 34, 146 47"
           fill="none"
           stroke="#C8B598"
-          strokeOpacity="0.38"
-          strokeWidth="0.9"
+          strokeOpacity="0.12"
+          strokeWidth="1"
+        />
+        <path
+          d="M34 86 C64 98, 116 98, 148 84"
+          fill="none"
+          stroke="#0A0502"
+          strokeOpacity="0.45"
+          strokeWidth="1.4"
+        />
+        {[
+          [44, 42, 1.3], [58, 36, 0.9], [74, 48, 1.1], [96, 38, 1.0], [118, 44, 1.2], [132, 50, 0.9],
+          [48, 88, 1.1], [68, 94, 0.9], [86, 84, 1.2], [108, 92, 1.0], [126, 86, 1.3], [140, 78, 0.8],
+          [34, 58, 0.9], [148, 60, 1.0], [64, 56, 0.8], [112, 76, 0.9],
+        ].map(([cx, cy, r], i) => (
+          <circle
+            key={i}
+            cx={cx}
+            cy={cy}
+            r={r}
+            fill={i % 2 === 0 ? '#0D0603' : '#8C6F47'}
+            fillOpacity={i % 2 === 0 ? '0.45' : '0.22'}
+          />
+        ))}
+
+        {/* Deep sculpted horizontal S-curve center crease */}
+        <path
+          d="M19 66 C48 53, 74 79, 92 66 C110 53, 136 77, 161 65"
+          fill="none"
+          stroke="#090402"
+          strokeWidth="4.6"
           strokeLinecap="round"
+        />
+        {/* Delicate parchment chaff filament tucked inside the crease */}
+        <path
+          d="M21 66 C48 53.5, 74 78.5, 92 66 C110 53.5, 136 76.5, 159 65"
+          fill="none"
+          stroke="#D8C29F"
+          strokeOpacity="0.46"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+        />
+
+        {/* Fibrous warm torn-edge rim highlight right along the split line */}
+        <path
+          d={seam}
+          fill="none"
+          stroke="#E5D4B8"
+          strokeOpacity="0.4"
+          strokeWidth="1.15"
         />
       </g>
     </svg>
@@ -121,7 +188,7 @@ export function Preloader() {
     };
   }, [shouldRender, phase]);
 
-  // Track fonts + key studio background images + safety timeout
+  // Preload fonts + studio backgrounds + safety timeout
   useEffect(() => {
     if (!shouldRender) return;
     let cancelled = false;
@@ -160,17 +227,17 @@ export function Preloader() {
     };
   }, [shouldRender]);
 
-  // Phase 1 → Phase 2 timing (gravity drop 0.0s → 0.75s)
+  // Phase 1 → Phase 2 timing (slow smooth gravity drop: 0.0s → 1.15s)
   useEffect(() => {
     if (!shouldRender || reducedMotion) return;
     const t = window.setTimeout(() => {
       setPhase('impact');
       setDropComplete(true);
-    }, 760);
+    }, 1150);
     return () => window.clearTimeout(t);
   }, [shouldRender, reducedMotion]);
 
-  // Coordinate Phase 2 → Phase 3 split once assets + 3D model + min time are ready
+  // Phase 2 → Phase 3 synchronized horizontal torn-paper split (slow 1.1s)
   useEffect(() => {
     if (!shouldRender || readyTriggeredRef.current) return;
     const threeDone = !threeActive && (threeTotal === 0 || threeLoaded >= threeTotal);
@@ -189,14 +256,13 @@ export function Preloader() {
           }
           setPhase('done');
           setShouldRender(false);
-        }, 380);
-      }, 150);
+        }, 420);
+      }, 180);
       return () => window.clearTimeout(t);
     }
 
     if (!dropComplete || !assetsReady) return;
-    // Wait gently for 3D scene if still actively downloading, unless near safety timeout
-    if (!threeDone && elapsed < SAFETY_TIMEOUT_MS - 600) return;
+    if (!threeDone && elapsed < SAFETY_TIMEOUT_MS - 700) return;
 
     readyTriggeredRef.current = true;
     const waitMore = Math.max(0, MIN_READY_MS - elapsed);
@@ -211,7 +277,7 @@ export function Preloader() {
         }
         setPhase('done');
         setShouldRender(false);
-      }, 760);
+      }, 1180);
     }, waitMore);
 
     return () => window.clearTimeout(tSplit);
@@ -219,15 +285,14 @@ export function Preloader() {
 
   if (!shouldRender || phase === 'done') return null;
 
-  // Reduced-motion gentle fade-out
   if (reducedMotion) {
     return (
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 1 }}
         animate={{ opacity: phase === 'split' ? 0 : 1 }}
-        transition={{ duration: 0.36, ease: 'easeOut' }}
-        className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#1C140E] pointer-events-none"
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="pointer-events-none fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#1C140E]"
       >
         <p className="text-[11px] font-medium tracking-[0.26em] text-[#C8B598]/75 uppercase">
           SEMB · PREPARING DECOCTION
@@ -246,86 +311,138 @@ export function Preloader() {
         isSplitting ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* Left dark espresso curtain panel + left bean half */}
+      {/* Top dark espresso curtain panel (jagged torn-paper bottom edge) */}
       <motion.div
-        initial={{ x: '0%' }}
-        animate={{ x: isSplitting ? '-100%' : '0%' }}
-        transition={{ duration: 0.72, ease: [0.77, 0, 0.175, 1] }}
-        className="absolute inset-y-0 left-0 w-1/2 bg-[#1C140E] will-change-transform"
+        initial={{ y: '0%' }}
+        animate={{ y: isSplitting ? '-104%' : '0%' }}
+        transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
+        className="absolute inset-x-0 top-0 h-[52%] will-change-transform"
       >
-        {/* Left bean half pinned to exact right seam of left curtain */}
+        <div
+          className="h-full w-full bg-[#1C140E]"
+          style={{ clipPath: TOP_CURTAIN_POLY }}
+        />
+
+        {/* Subtle torn fibrous paper rim on top curtain */}
+        <svg
+          viewBox="0 0 1000 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] w-full opacity-55"
+        >
+          <path
+            d={TEAR_SVG_PATH}
+            fill="none"
+            stroke="#C8B598"
+            strokeWidth="1.2"
+            strokeOpacity="0.42"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        {/* Top half of detailed roasted coffee bean pinned flush to center seam */}
         <motion.div
-          initial={{ y: '-48vh', rotate: -18, scale: 1 }}
+          initial={{ y: '-46vh', rotate: -14, scale: 1 }}
           animate={
             phase === 'drop'
               ? { y: 0, rotate: 0, scale: 1 }
               : isImpact
-                ? { y: 0, rotate: 0, scale: [1, 1.06, 1] }
-                : { y: 0, rotate: -12, scale: 1 }
+                ? { y: 0, rotate: 0, scale: [1, 1.055, 1] }
+                : { y: 0, rotate: -5, scale: 1 }
           }
           transition={
             phase === 'drop'
-              ? { duration: 0.75, ease: [0.55, 0.055, 0.675, 0.19] }
+              ? { duration: 1.15, ease: [0.42, 0.02, 0.58, 0.98] }
               : isImpact
-                ? { duration: 0.22, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.72, ease: [0.77, 0, 0.175, 1] }
+                ? { duration: 0.34, times: [0, 0.45, 1], ease: 'easeOut' }
+                : { duration: 1.1, ease: [0.76, 0, 0.24, 1] }
           }
-          className="pointer-events-none absolute top-1/2 right-[-48px] -translate-y-1/2 will-change-transform"
+          className="pointer-events-none absolute bottom-[-39px] left-1/2 -translate-x-1/2 will-change-transform"
         >
-          <CoffeeBeanHalf side="left" />
+          <DetailedCoffeeBeanHalf side="top" />
         </motion.div>
       </motion.div>
 
-      {/* Right dark espresso curtain panel + right bean half */}
+      {/* Bottom dark espresso curtain panel (interlocking jagged torn-paper top edge) */}
       <motion.div
-        initial={{ x: '0%' }}
-        animate={{ x: isSplitting ? '100%' : '0%' }}
-        transition={{ duration: 0.72, ease: [0.77, 0, 0.175, 1] }}
-        className="absolute inset-y-0 right-0 w-1/2 bg-[#1C140E] will-change-transform"
+        initial={{ y: '0%' }}
+        animate={{ y: isSplitting ? '104%' : '0%' }}
+        transition={{ duration: 1.1, ease: [0.76, 0, 0.24, 1] }}
+        className="absolute inset-x-0 bottom-0 h-[52%] will-change-transform"
       >
-        {/* Right bean half pinned to exact left seam of right curtain */}
+        <div
+          className="h-full w-full bg-[#1C140E]"
+          style={{ clipPath: BOTTOM_CURTAIN_POLY }}
+        />
+
+        {/* Subtle torn fibrous paper rim on bottom curtain */}
+        <svg
+          viewBox="0 0 1000 100"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[52%] w-full opacity-55"
+        >
+          <path
+            d={TEAR_SVG_PATH}
+            fill="none"
+            stroke="#C8B598"
+            strokeWidth="1.2"
+            strokeOpacity="0.34"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+
+        {/* Bottom half of detailed roasted coffee bean pinned flush to center seam */}
         <motion.div
-          initial={{ y: '-48vh', rotate: -18, scale: 1 }}
+          initial={{ y: '-46vh', rotate: -14, scale: 1 }}
           animate={
             phase === 'drop'
               ? { y: 0, rotate: 0, scale: 1 }
               : isImpact
-                ? { y: 0, rotate: 0, scale: [1, 1.06, 1] }
-                : { y: 0, rotate: 12, scale: 1 }
+                ? { y: 0, rotate: 0, scale: [1, 1.055, 1] }
+                : { y: 0, rotate: 5, scale: 1 }
           }
           transition={
             phase === 'drop'
-              ? { duration: 0.75, ease: [0.55, 0.055, 0.675, 0.19] }
+              ? { duration: 1.15, ease: [0.42, 0.02, 0.58, 0.98] }
               : isImpact
-                ? { duration: 0.22, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.72, ease: [0.77, 0, 0.175, 1] }
+                ? { duration: 0.34, times: [0, 0.45, 1], ease: 'easeOut' }
+                : { duration: 1.1, ease: [0.76, 0, 0.24, 1] }
           }
-          className="pointer-events-none absolute top-1/2 left-[-48px] -translate-y-1/2 will-change-transform"
+          className="pointer-events-none absolute top-[-39px] left-1/2 -translate-x-1/2 will-change-transform"
         >
-          <CoffeeBeanHalf side="right" />
+          <DetailedCoffeeBeanHalf side="bottom" />
         </motion.div>
+
+        {/* Quiet muted brass eyebrow anchored cleanly in the bottom panel */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isSplitting ? 0 : 1 }}
+          transition={{ duration: isSplitting ? 0.28 : 0.65, ease: 'easeOut' }}
+          className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-[11px] font-medium tracking-[0.26em] whitespace-nowrap text-[#C8B598]/70 uppercase"
+          style={{
+            fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+          }}
+        >
+          SEMB · PREPARING DECOCTION
+        </motion.p>
       </motion.div>
 
-      {/* Whisper-subtle vertical brushed-brass seam flashing briefly on impact */}
-      <motion.div
+      {/* Brief horizontal warm-brass crack flash right along the jagged tear seam */}
+      <motion.svg
+        viewBox="0 0 1000 100"
+        preserveAspectRatio="none"
         initial={{ opacity: 0 }}
-        animate={{ opacity: isImpact ? [0, 0.6, 0.18] : isSplitting ? 0 : 0 }}
-        transition={{ duration: isImpact ? 0.22 : 0.18, ease: 'easeOut' }}
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#C8B598]"
-      />
-
-      {/* Minimal muted brass eyebrow near bottom */}
-      <motion.p
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isSplitting ? 0 : 1 }}
-        transition={{ duration: isSplitting ? 0.22 : 0.45, ease: 'easeOut' }}
-        className="pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 text-[11px] font-medium tracking-[0.26em] whitespace-nowrap text-[#C8B598]/70 uppercase"
-        style={{
-          fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
-        }}
+        animate={{ opacity: isImpact ? [0, 0.85, 0.2] : 0 }}
+        transition={{ duration: isImpact ? 0.38 : 0.2, ease: 'easeOut' }}
+        className="pointer-events-none absolute inset-x-0 top-1/2 h-16 w-full -translate-y-1/2"
       >
-        SEMB · PREPARING DECOCTION
-      </motion.p>
+        <path
+          d={TEAR_SVG_PATH}
+          fill="none"
+          stroke="#E5D4B8"
+          strokeWidth="2.2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </motion.svg>
     </div>
   );
 }
