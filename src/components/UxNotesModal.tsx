@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { MoveHorizontal, X } from 'lucide-react';
 import sembData from '../data/sembData.json';
 import { calculateContribution, formatINR } from '../lib/pricing';
 
@@ -9,54 +9,10 @@ interface UxNotesModalProps {
   onClose: () => void;
 }
 
-interface PresetConfig {
-  id: string;
-  label: string;
-  prepaidSharePct: number;
-  codRtoRatePct: number;
-  upiDiscount: 0 | 100 | 150;
-  codFeeCharged: number;
-  waVerifyCost: number;
-}
-
-const PRESETS: PresetConfig[] = [
-  {
-    id: 'baseline',
-    label: 'Baseline (No Nudge)',
-    prepaidSharePct: 55,
-    codRtoRatePct: 28,
-    upiDiscount: 0,
-    codFeeCharged: 0,
-    waVerifyCost: 0,
-  },
-  {
-    id: 'sweet-spot',
-    label: '₹100 Sweet Spot',
-    prepaidSharePct: 70,
-    codRtoRatePct: 16,
-    upiDiscount: 100,
-    codFeeCharged: 49,
-    waVerifyCost: 2,
-  },
-  {
-    id: 'over-discount',
-    label: '₹150 Over-Discount',
-    prepaidSharePct: 72,
-    codRtoRatePct: 14,
-    upiDiscount: 150,
-    codFeeCharged: 49,
-    waVerifyCost: 2,
-  },
-];
-
-const DISCOUNT_OPTIONS: (0 | 100 | 150)[] = [0, 100, 150];
-
 export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
-  const [prepaidSharePct, setPrepaidSharePct] = useState(70);
-  const [codRtoRatePct, setCodRtoRatePct] = useState(16);
-  const [upiDiscount, setUpiDiscount] = useState<0 | 100 | 150>(100);
-  const [codFeeCharged, setCodFeeCharged] = useState(49);
-  const [waVerifyCost, setWaVerifyCost] = useState(2);
+  const [splitPct, setSplitPct] = useState(50);
+  const [dragging, setDragging] = useState(false);
+  const stageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +30,7 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
     };
   }, [open, onClose]);
 
-  const baselineContribution = useMemo(
+  const before = useMemo(
     () =>
       calculateContribution({
         ...sembData.simulatorDefaults,
@@ -83,11 +39,11 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
         upiDiscount: 0,
         codFeeCharged: 0,
         waVerifyCost: 0,
-      }).totalContribution,
+      }),
     [],
   );
 
-  const sweetSpotContribution = useMemo(
+  const after = useMemo(
     () =>
       calculateContribution({
         ...sembData.simulatorDefaults,
@@ -96,32 +52,50 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
         upiDiscount: 100,
         codFeeCharged: 49,
         waVerifyCost: 2,
-      }).totalContribution,
+      }),
     [],
   );
 
-  const result = useMemo(
-    () =>
-      calculateContribution({
-        ...sembData.simulatorDefaults,
-        prepaidShare: prepaidSharePct / 100,
-        codRtoRate: codRtoRatePct / 100,
-        upiDiscount,
-        codFeeCharged,
-        waVerifyCost,
-      }),
-    [prepaidSharePct, codRtoRatePct, upiDiscount, codFeeCharged, waVerifyCost],
-  );
+  const extraKept = after.totalContribution - before.totalContribution;
 
-  const deltaVsBaseline = result.totalContribution - baselineContribution;
-  const deltaVsSweetSpot = result.totalContribution - sweetSpotContribution;
+  const updateSplitFromClientX = useCallback((clientX: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const raw = ((clientX - rect.left) / rect.width) * 100;
+    const clamped = Math.max(8, Math.min(92, raw));
+    setSplitPct(clamped);
+  }, []);
 
-  const applyPreset = (preset: PresetConfig) => {
-    setPrepaidSharePct(preset.prepaidSharePct);
-    setCodRtoRatePct(preset.codRtoRatePct);
-    setUpiDiscount(preset.upiDiscount);
-    setCodFeeCharged(preset.codFeeCharged);
-    setWaVerifyCost(preset.waVerifyCost);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    updateSplitFromClientX(e.clientX);
+  };
+
+  const handlePointerUp = () => {
+    setDragging(false);
+  };
+
+  const handleSliderKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setSplitPct((v) => Math.max(8, v - 5));
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setSplitPct((v) => Math.min(92, v + 5));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setSplitPct(8);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setSplitPct(92);
+    }
   };
 
   return (
@@ -132,213 +106,202 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="ux-notes-title"
+          style={{
+            fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+          }}
         >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="absolute inset-0 bg-ink-primary/45 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#1C140E]/65 backdrop-blur-[2px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.98 }}
+            initial={{ opacity: 0, y: 18, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 max-h-[90svh] w-full max-w-[680px] overflow-y-auto rounded-[8px] border border-border-strong bg-canvas p-5 md:p-7"
+            exit={{ opacity: 0, y: 12, scale: 0.985 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 max-h-[92svh] w-full max-w-[740px] overflow-y-auto rounded-[8px] border border-[#1C140E]/18 bg-[#F5F1E8] p-5 text-[#1C140E] md:p-7"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+            {/* Header */}
+            <div className="flex items-start justify-between gap-4">
               <div>
                 <h2
                   id="ux-notes-title"
-                  className="text-xl font-semibold tracking-tight text-ink-primary md:text-2xl"
+                  className="text-[22px] leading-[1.15] font-medium tracking-[-0.02em] text-[#1C140E] md:text-[26px]"
                 >
-                  Anti-RTO Margin Simulator
+                  Why paying with UPI saves you ₹100
                 </h2>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  Compare prepaid share, COD return-to-origin rate, and UPI discount tradeoffs.
+                <p className="mt-1.5 text-[13.5px] leading-[1.5] text-[#4F4236]">
+                  Drag the brass handle to compare pricing before and after our
+                  ₹100 prepaid offer.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close UX Notes modal"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-border text-ink-secondary hover:bg-surface-hover hover:text-ink-primary"
+                aria-label="Close pricing comparison modal"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#1C140E]/16 text-[#4F4236] transition-colors hover:bg-[#ECE6DA] hover:text-[#1C140E]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            {/* 3 one-click presets */}
-            <div className="mt-5 grid gap-2 sm:grid-cols-3">
-              {PRESETS.map((preset) => {
-                const isSelected =
-                  prepaidSharePct === preset.prepaidSharePct &&
-                  codRtoRatePct === preset.codRtoRatePct &&
-                  upiDiscount === preset.upiDiscount &&
-                  codFeeCharged === preset.codFeeCharged &&
-                  waVerifyCost === preset.waVerifyCost;
-
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => applyPreset(preset)}
-                    className={`min-h-[44px] rounded-[4px] border px-3 py-2 text-left text-sm font-medium transition-colors ${
-                      isSelected
-                        ? 'border-action-upi bg-action-tint text-action-upi'
-                        : 'border-border-strong bg-surface text-ink-primary hover:bg-surface-hover'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Live output readout */}
-            <div className="mt-5 grid gap-4 rounded-[8px] border border-border bg-surface p-4 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-medium text-ink-muted">
-                  Net contribution (per 100 orders)
-                </p>
-                <AnimatePresence mode="wait">
-                  <motion.p
-                    key={result.totalContribution}
-                    initial={{ opacity: 0.4, filter: 'blur(3px)' }}
-                    animate={{ opacity: 1, filter: 'blur(0px)' }}
-                    exit={{ opacity: 0.4, filter: 'blur(3px)' }}
-                    transition={{ duration: 0.16 }}
-                    className="num-price mt-1 text-3xl font-semibold tracking-tight text-ink-primary"
-                  >
-                    {formatINR(result.totalContribution)}
-                  </motion.p>
-                </AnimatePresence>
-              </div>
-              <div className="flex flex-col justify-center gap-1 text-sm">
-                <p className="num-price text-ink-secondary">
-                  Vs Baseline ({formatINR(baselineContribution)}):{' '}
-                  <span
-                    className={
-                      deltaVsBaseline >= 0
-                        ? 'font-medium text-action-upi'
-                        : 'font-medium text-semantic-err'
-                    }
-                  >
-                    {deltaVsBaseline >= 0 ? '+' : ''}
-                    {formatINR(deltaVsBaseline)}
-                  </span>
-                </p>
-                <p className="num-price text-ink-secondary">
-                  Vs ₹100 Sweet Spot:{' '}
-                  <span className="font-medium text-ink-primary">
-                    {deltaVsSweetSpot >= 0 ? '+' : ''}
-                    {formatINR(deltaVsSweetSpot)}
-                  </span>
-                </p>
-                <p className="num-price text-xs text-ink-muted">
-                  {result.prepaidOrders} prepaid, {result.codOrders} COD ({result.rtoCod} RTO)
-                </p>
-              </div>
-            </div>
-
-            {/* Interactive controls */}
-            <div className="mt-5 space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-sm">
-                  <label htmlFor="sim-prepaid" className="font-medium text-ink-primary">
-                    Prepaid share
-                  </label>
-                  <span className="num-price font-medium text-ink-primary">
-                    {prepaidSharePct}%
-                  </span>
+            {/* Interactive Before / After Split Curtain */}
+            <div
+              ref={stageRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              className="relative mt-6 h-[320px] select-none overflow-hidden rounded-[6px] border border-[#1C140E]/18 sm:h-[340px] cursor-ew-resize touch-none"
+            >
+              {/* Underlay: LEFT — Without UPI Offer (Warm Ivory Deep) */}
+              <div className="absolute inset-0 flex flex-col justify-between bg-[#ECE6DA] p-6 text-[#1C140E] sm:p-8">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[12px] font-semibold text-[#5E5348]">
+                      Without UPI offer
+                    </p>
+                    <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#1C140E] sm:text-[52px]">
+                      {formatINR(2490)}
+                    </p>
+                    <p className="mt-2 text-[12.5px] text-[#5E5348]">
+                      200 ml full MRP
+                    </p>
+                  </div>
                 </div>
-                <input
-                  id="sim-prepaid"
-                  type="range"
-                  min={30}
-                  max={95}
-                  value={prepaidSharePct}
-                  onChange={(e) => setPrepaidSharePct(Number(e.target.value))}
-                  className="mt-1.5 w-full accent-[var(--action-upi)]"
-                />
-              </div>
 
-              <div>
-                <div className="flex items-center justify-between text-sm">
-                  <label htmlFor="sim-rto" className="font-medium text-ink-primary">
-                    COD RTO rate
-                  </label>
-                  <span className="num-price font-medium text-ink-primary">{codRtoRatePct}%</span>
+                <div className="grid gap-3 text-[13px] sm:text-[13.5px]">
+                  <div className="flex items-center justify-between border-b border-[#1C140E]/12 pb-2.5">
+                    <span className="text-[#4F4236]">Returned parcels</span>
+                    <strong className="num-price font-semibold text-[#A84432]">
+                      {before.rtoCod} / 100
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-[#1C140E]/12 pb-2.5">
+                    <span className="text-[#4F4236]">COD fee disclosure</span>
+                    <span className="font-medium text-[#5E5348]">Hidden</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#4F4236]">Workshop keeps</span>
+                    <strong className="num-price font-semibold text-[#1C140E]">
+                      {formatINR(before.totalContribution)}
+                    </strong>
+                  </div>
                 </div>
-                <input
-                  id="sim-rto"
-                  type="range"
-                  min={5}
-                  max={45}
-                  value={codRtoRatePct}
-                  onChange={(e) => setCodRtoRatePct(Number(e.target.value))}
-                  className="mt-1.5 w-full accent-[var(--action-upi)]"
-                />
               </div>
 
-              <div>
-                <span className="block text-sm font-medium text-ink-primary">UPI discount</span>
-                <div
-                  role="radiogroup"
-                  aria-label="Select UPI discount tier"
-                  className="mt-2 grid grid-cols-3 gap-1 rounded-[4px] border border-border-strong bg-surface p-1"
-                >
-                  {DISCOUNT_OPTIONS.map((amount) => {
-                    const active = upiDiscount === amount;
-                    return (
-                      <button
-                        key={amount}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setUpiDiscount(amount);
-                          if (amount === 0) {
-                            setCodFeeCharged(0);
-                            setWaVerifyCost(0);
-                          } else {
-                            setCodFeeCharged(49);
-                            setWaVerifyCost(2);
-                          }
-                        }}
-                        className={`h-9 rounded-[4px] text-sm font-medium num-price ${
-                          active
-                            ? 'bg-canvas text-ink-primary'
-                            : 'text-ink-secondary hover:text-ink-primary'
-                        }`}
-                      >
-                        ₹{amount}
-                      </button>
-                    );
-                  })}
+              {/* Overlay: RIGHT — With ₹100 UPI Offer (Deep Espresso) */}
+              <div
+                className="absolute inset-0 flex flex-col justify-between bg-[#1C140E] p-6 text-[#F5EFE4] sm:p-8"
+                style={{
+                  clipPath: `inset(0 0 0 ${splitPct}%)`,
+                  transition: dragging ? 'none' : 'clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                <div className="flex items-start justify-end gap-4 text-right">
+                  <div>
+                    <p className="text-[12px] font-semibold text-[#C8B598]">
+                      With ₹100 UPI offer
+                    </p>
+                    <p className="num-price mt-2 text-[40px] leading-none font-medium tracking-[-0.03em] text-[#C8B598] sm:text-[52px]">
+                      {formatINR(2390)}
+                    </p>
+                    <p className="mt-2 text-[12.5px] text-[#D8CEC0]/80">
+                      Free shipping included
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 text-[13px] sm:text-[13.5px]">
+                  <div className="flex items-center justify-between border-b border-[#F5EFE4]/14 pb-2.5">
+                    <span className="text-[#D8CEC0]/80">Returned parcels</span>
+                    <strong className="num-price font-semibold text-[#C8B598]">
+                      {after.rtoCod} / 100
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-[#F5EFE4]/14 pb-2.5">
+                    <span className="text-[#D8CEC0]/80">COD fee disclosure</span>
+                    <strong className="num-price font-semibold text-[#F5EFE4]">
+                      ₹49 upfront
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#D8CEC0]/80">Workshop keeps</span>
+                    <strong className="num-price font-semibold text-[#F5EFE4]">
+                      {formatINR(after.totalContribution)}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+
+              {/* Vertical Brass Curtain Handle */}
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label="Compare before and after ₹100 UPI offer"
+                aria-valuemin={8}
+                aria-valuemax={92}
+                aria-valuenow={Math.round(splitPct)}
+                onKeyDown={handleSliderKeyDown}
+                className="pointer-events-none absolute top-0 bottom-0 z-20 flex -translate-x-1/2 items-center justify-center focus-visible:outline-none"
+                style={{
+                  left: `${splitPct}%`,
+                  transition: dragging ? 'none' : 'left 380ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+              >
+                <div className="absolute top-0 bottom-0 w-[2px] bg-[#8C6F47]" />
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-[#F5F1E8] bg-[#8C6F47] text-[#F5EFE4] shadow-[0_4px_14px_rgba(28,20,14,0.3)]">
+                  <MoveHorizontal className="h-4 w-4" aria-hidden="true" />
                 </div>
               </div>
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-ink-muted">
-              Assumptions: 100 expected orders at ₹2,490 MRP, ~2% pre-dispatch prepaid cancels
-              (no reverse shipping), illustrative unit costs (₹920 COGS, ₹95 forward, ₹85 reverse,
-              ₹45 COD remittance, 0.5% blended prepaid PG fee).
+            {/* Quick view snap buttons */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                {(
+                  [
+                    { label: 'Show before', value: 88 },
+                    { label: 'Split view', value: 50 },
+                    { label: 'Show after', value: 12 },
+                  ] as const
+                ).map((snap) => {
+                  const active = Math.abs(splitPct - snap.value) < 6;
+                  return (
+                    <button
+                      key={snap.label}
+                      type="button"
+                      onClick={() => setSplitPct(snap.value)}
+                      className={`rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#1C140E] text-[#F5EFE4]'
+                          : 'bg-[#ECE6DA] text-[#4F4236] hover:bg-[#E1D8C8] hover:text-[#1C140E]'
+                      }`}
+                    >
+                      {snap.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="num-price text-[13px] font-medium text-[#7A5B2B]">
+                {extraKept >= 0 ? '+' : ''}
+                {formatINR(extraKept)} extra kept per 100 orders
+              </p>
+            </div>
+
+            {/* Quiet plain-English footnote */}
+            <p className="mt-5 border-t border-[#1C140E]/12 pt-4 text-[12px] leading-[1.55] text-[#5E5348]">
+              Illustrative 100-order model at ₹2,490 MRP. Fewer returned COD
+              parcels let us pass ₹100 straight back to prepaid UPI orders while
+              disclosing the flat ₹49 COD fee upfront. Demo pricing only with
+              zero real charges.
             </p>
-
-            {/* 4 concise engineering notes */}
-            <div className="mt-6 border-t border-border pt-4">
-              <h3 className="text-sm font-semibold text-ink-primary">Engineering notes</h3>
-              <ul className="mt-2 grid gap-1.5 text-sm text-ink-secondary sm:grid-cols-2">
-                <li>Hero Frame-0 loads eagerly with explicit dimensions.</li>
-                <li>WCAG 2.1 AA contrast verified across light and dark tokens.</li>
-                <li>All totals, ₹100 UPI savings, and ₹49 COD fee shown upfront.</li>
-                <li>Demo payment states clearly labeled with zero backend charges.</li>
-              </ul>
-            </div>
           </motion.div>
         </div>
       )}
