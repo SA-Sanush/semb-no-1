@@ -15,25 +15,25 @@ interface BrewStoryProps {
 }
 
 /**
- * Chapter 02 → 03 stage with a 260vh sticky scroll runway so the viewport stays pinned
- * on the travertine plinth while the brewer settles, pours the full decoction stream,
- * and fills the Tumbler before unpinning smoothly into #buy-box.
+ * Chapter 02 → 03 stage with a crisp 150vh sticky scroll runway so the pour feels alive,
+ * brisk, and continuous with zero stalled "locked screen" zone before #buy-box enters.
  */
 export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
   const decoctionOpacity = smoothstep(0.04, 0.16, progress) * overlayOpacity;
+  const bgParallaxY = (progress - 0.5) * -14;
 
   return (
     <section
       id="brew-story"
       aria-label="Brewing Story: Morning Decoction"
-      className="relative z-10 -mt-px h-[260vh] w-full overflow-x-clip bg-[#1D1510] pb-0"
+      className="relative z-10 -mt-px h-[150vh] w-full overflow-x-clip bg-[#1D1510] pb-0"
       style={{
         color: '#F5EFE4',
         fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
       }}
     >
       <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden bg-[#1D1510]">
-        {/* Normal-flow dark espresso limewash & travertine studio background scrolls up physically */}
+        {/* Normal-flow dark espresso limewash & travertine studio background with subtle scroll micro-parallax */}
         <img
           src={assetUrl('assets/how-it-works-bg.webp')}
           alt=""
@@ -42,7 +42,10 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
           loading="eager"
           decoding="async"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
+          style={{
+            transform: `translate3d(0, ${bgParallaxY}px, 0) scale(1.035)`,
+          }}
         />
         {/* Subtle left-edge vignette for crisp typography contrast over the limewash wall */}
         <div

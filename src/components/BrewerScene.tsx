@@ -847,9 +847,21 @@ function BrewerRig({
     const cupInView = brewRectTop < vh * 1.15;
     const cupSeated = smoothstep(24, -4, brewRectTop);
 
+    // Subtle wheel-responsive camera micro-drift during the pinned pour so the frame always feels alive
+    const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
+    const rawPourScroll =
+      brewRect && brewRect.top <= 0
+        ? clamp01(-brewRect.top / (maxPin * 0.85))
+        : 0;
+    const camMicroY = rawPourScroll * -0.004 * cupSeated;
+
     // Hero & Anatomy stay 100% locked at [0.015, 0.195, 0.455] → lookAt(0.012, 0.003, 0).
     // Only during BrewStory (brewGlide > 0) ease camera elevation to match the travertine plinth horizon.
-    camera.position.set(0.015, THREE.MathUtils.lerp(0.195, 0.125, brewGlide), 0.455);
+    camera.position.set(
+      0.015,
+      THREE.MathUtils.lerp(0.195, 0.125, brewGlide) + camMicroY,
+      0.455,
+    );
     camera.lookAt(0.012, THREE.MathUtils.lerp(0.003, -0.010, brewGlide), 0);
 
     const explodePresence = Math.max(pr.lid, pr.upper) * splitMult;
@@ -870,8 +882,11 @@ function BrewerRig({
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
       // Locked plumb at x = 0.088 (~65% viewport X) centered directly above the seated Davara & Tumbler
+      // Subtle vertical micro-settle during the pour keeps the brewer feeling physically responsive
+      const brewerMicroY = Math.sin(rawPourScroll * Math.PI) * -0.0025 * cupSeated;
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + exitLiftY;
+      brewerGroupRef.current.position.y =
+        THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY + exitLiftY;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -920,14 +935,10 @@ function BrewerRig({
       smoothstep(0.86, 0.98, brewGlide) * smoothstep(0.86, 0.98, reassembleRef.current);
     const readyToPour = cupSeated * brewerArrived;
 
-    // Scroll-coupled pour across the pinned sticky runway with silky unhurried damping
+    // Brisk, wheel-responsive pour across the 150vh sticky runway (shorter damping lag = zero stall)
     const tSec = performance.now() * 0.001;
-    const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
-    const targetPour =
-      brewRect && brewRect.top <= 0
-        ? clamp01(-brewRect.top / (maxPin * 0.92))
-        : 0;
-    pourRunRef.current = THREE.MathUtils.damp(pourRunRef.current, targetPour, 2.0, dt);
+    const targetPour = rawPourScroll;
+    pourRunRef.current = THREE.MathUtils.damp(pourRunRef.current, targetPour, 5.2, dt);
     if (targetPour === 0 && pourRunRef.current < 0.001) pourRunRef.current = 0;
     const pourP = pourRunRef.current;
 
