@@ -899,33 +899,40 @@ function BrewerRig({
       const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
-      // Keyframe C (0.088, -0.016) → curved lateral arc clearing the Davara right edge → Keyframe D (0.112, -0.114)
+      // Keyframe C (0.088, -0.016) → lift & sweep far right FIRST (clearing Davara outer edge at x=0.120)
+      // → only THEN descend gently onto Keyframe D (0.132, -0.106) dead-center inside the flat plinth top.
       const brewerMicroY = Math.sin(rawPourScroll * Math.PI) * -0.0025 * cupSeated;
-      const buyArcRightX = Math.sin(buyGlide * Math.PI) * 0.082;
-      const buyArcLiftY = Math.sin(buyGlide * Math.PI) * 0.024;
-      const buyArcDepthZ = Math.sin(buyGlide * Math.PI) * 0.052;
+      const sweepRightT = smoothstep(0.0, 0.56, buyGlide);
+      const settleLeftT = smoothstep(0.58, 1.0, buyGlide);
+      const dropT = smoothstep(0.40, 1.0, buyGlide);
+      const liftT = Math.sin(clamp01(buyGlide / 0.54) * Math.PI) * 0.028;
+      const depthZ = Math.sin(buyGlide * Math.PI) * -0.028;
+
+      const buyPathX = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.088, 0.175, sweepRightT),
+        0.132,
+        settleLeftT,
+      );
       const targetBrewerX =
-        THREE.MathUtils.lerp(
-          THREE.MathUtils.lerp(arcX, 0.088, brewGlide),
-          0.112,
-          buyGlide,
-        ) + buyArcRightX;
+        buyGlide > 0.001
+          ? THREE.MathUtils.lerp(THREE.MathUtils.lerp(arcX, 0.088, brewGlide), buyPathX, smoothstep(0.0, 0.08, buyGlide))
+          : THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
       const targetBrewerY =
         THREE.MathUtils.lerp(
           THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY,
-          -0.114 + buyExitLiftY,
-          buyGlide,
-        ) + buyArcLiftY;
+          -0.106 + buyExitLiftY,
+          dropT,
+        ) + liftT;
       const targetBrewerZ =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide) +
-        buyArcDepthZ;
+        depthZ;
       brewerGroupRef.current.position.x = targetBrewerX;
       brewerGroupRef.current.position.y = targetBrewerY;
       brewerGroupRef.current.position.z = targetBrewerZ;
 
       // 2. Weighty 3D twist, banking roll, and pitch following the path tangent; level (0, y, 0) on plinth landings
       const pitchSweep = Math.sin(t1 * Math.PI) * -0.26;
-      const buyPitchSweep = Math.sin(buyGlide * Math.PI) * 0.085;
+      const buyPitchSweep = Math.sin(buyGlide * Math.PI) * 0.065;
       brewerGroupRef.current.rotation.x =
         THREE.MathUtils.lerp(
           THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep,
@@ -933,12 +940,14 @@ function BrewerRig({
           brewGlide,
         ) + buyPitchSweep;
 
-      // Smooth ~205° continuous spin + gentle showcase turn settling onto the #buy-box plinth
+      // Smooth ~205° continuous spin + gentle ease-in-out showcase turn settling onto the #buy-box plinth
       brewerGroupRef.current.rotation.y =
-        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn * splitMult + 0.35 * brewGlide + 0.55 * buyGlide;
+        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn * splitMult + 0.35 * brewGlide + 0.65 * easeInOutCubic(buyGlide);
 
-      // Organic banking sway: leans left on Hero→Anatomy, banks right around Davara on C→D, levels cleanly at landing
-      const buyBankRoll = Math.sin(buyGlide * Math.PI) * -0.095;
+      // Organic banking sway: banks right sweeping outward, eases gently back as it brakes onto landing
+      const buyBankRoll =
+        Math.sin(clamp01(buyGlide / 0.56) * Math.PI) * -0.11 +
+        Math.sin(clamp01((buyGlide - 0.56) / 0.44) * Math.PI) * 0.035;
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45) * splitMult + buyBankRoll;
 
@@ -960,16 +969,16 @@ function BrewerRig({
     }
 
     // Grounded two-layer AO contact ring + soft lower-left directional shadow:
-    // sits beneath the Davara foot on #brew-story and hugs the brewer base ring flush on #buy-box
+    // AO crease sits at UV x=0.62 (+0.018m right of mesh center), so shadowX = brewerX - 0.018 = 0.114
     if (pourShadowMeshRef.current) {
       const inBuyPhase = buyGlide > 0.22;
       const showShadow = inBuyPhase || (brewRectTop < vh * 1.15 && brewRectBottom > -vh * 0.25);
-      const shadowX = inBuyPhase ? 0.098 : 0.072;
+      const shadowX = inBuyPhase ? 0.114 : 0.072;
       const shadowY = inBuyPhase
-        ? -0.1141 + buyExitLiftY
+        ? -0.1061 + buyExitLiftY
         : -0.1101 + cupScrollOffsetY;
       const shadowScale = inBuyPhase ? 1.12 : 1.0;
-      const shadowAlpha = inBuyPhase ? smoothstep(0.62, 0.96, buyGlide) : 1;
+      const shadowAlpha = inBuyPhase ? smoothstep(0.68, 0.98, buyGlide) : 1;
       pourShadowMeshRef.current.visible = showShadow && shadowAlpha > 0.01;
       pourShadowMeshRef.current.position.set(shadowX, shadowY, 0.005);
       pourShadowMeshRef.current.scale.set(shadowScale, shadowScale, 1);
