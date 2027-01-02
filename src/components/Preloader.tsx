@@ -43,31 +43,31 @@ const RIGHT_CREAM_STRIP_CLIP = `polygon(${OUTER_EDGE.map(([x, y]) => `${x}% ${y}
   .map(([x, y], i) => `${(x + RIGHT_CREAM_W[RIGHT_CREAM_W.length - 1 - i]).toFixed(2)}% ${y}%`)
   .join(', ')})`;
 
-// 6 irregular roasted bean pieces (14–28px), bursting 8–18vw left/right of the crack
+// 6 irregular jagged roasted bean pieces (14–28px), each with a distinct non-hexagonal shape
 const CRUMBS = [
   {
     x: '-9.5vw', y: '-9vh', dx: '-14.5vw', dy: '-14vh', rot: -68, size: 22,
-    poly: 'polygon(14% 8%, 78% 0%, 100% 42%, 82% 94%, 26% 100%, 0% 58%)',
+    poly: 'polygon(6% 18%, 34% 2%, 58% 14%, 92% 4%, 100% 38%, 74% 66%, 86% 96%, 40% 88%, 12% 98%, 0% 54%)',
   },
   {
     x: '-12.5vw', y: '3vh', dx: '-17.5vw', dy: '6vh', rot: 54, size: 16,
-    poly: 'polygon(22% 0%, 92% 18%, 100% 72%, 58% 100%, 6% 80%, 0% 34%)',
+    poly: 'polygon(14% 0%, 48% 12%, 88% 2%, 100% 48%, 78% 82%, 44% 100%, 8% 76%, 2% 30%)',
   },
   {
     x: '-8.2vw', y: '12vh', dx: '-12.8vw', dy: '18vh', rot: -42, size: 26,
-    poly: 'polygon(8% 16%, 64% 0%, 100% 36%, 90% 88%, 34% 100%, 0% 64%)',
+    poly: 'polygon(0% 28%, 28% 4%, 62% 0%, 96% 24%, 84% 58%, 100% 84%, 56% 100%, 22% 86%, 4% 62%)',
   },
   {
     x: '9.8vw', y: '-8vh', dx: '15.2vw', dy: '-13vh', rot: 62, size: 20,
-    poly: 'polygon(18% 0%, 86% 14%, 100% 56%, 72% 100%, 12% 88%, 0% 38%)',
+    poly: 'polygon(12% 6%, 54% 0%, 98% 22%, 82% 52%, 94% 88%, 48% 100%, 16% 78%, 0% 44%)',
   },
   {
     x: '13.2vw', y: '4vh', dx: '18vw', dy: '7vh', rot: -52, size: 14,
-    poly: 'polygon(10% 24%, 72% 0%, 100% 44%, 84% 96%, 24% 100%, 0% 66%)',
+    poly: 'polygon(20% 0%, 74% 8%, 100% 42%, 80% 94%, 38% 84%, 6% 100%, 0% 48%)',
   },
   {
     x: '8.6vw', y: '13vh', dx: '13.6vw', dy: '19vh', rot: 46, size: 28,
-    poly: 'polygon(20% 4%, 84% 12%, 100% 58%, 68% 100%, 8% 82%, 0% 36%)',
+    poly: 'polygon(4% 14%, 40% 0%, 76% 18%, 100% 8%, 92% 64%, 66% 100%, 28% 88%, 2% 66%, 10% 38%)',
   },
 ];
 
@@ -116,7 +116,6 @@ function LoaderPanel({
   const isLeft = side === 'left';
   const outerClip = isLeft ? LEFT_OUTER_CLIP : RIGHT_OUTER_CLIP;
   const creamClip = isLeft ? LEFT_CREAM_STRIP_CLIP : RIGHT_CREAM_STRIP_CLIP;
-  const beanClip = isLeft ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)';
 
   return (
     <div
@@ -149,25 +148,6 @@ function LoaderPanel({
           className="pl-cream-edge pointer-events-none absolute inset-0 z-[10] bg-[#F1E5D1] will-change-[opacity]"
           style={{ clipPath: creamClip, opacity: 0 }}
         />
-
-        {/* Bean half — clip-path applied DIRECTLY on <img>, layered above cream strip at z-[20] */}
-        <div className="pointer-events-none absolute top-1/2 left-1/2 z-[20] -translate-x-1/2 -translate-y-1/2">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 scale-125 rounded-full bg-[#D9622B]/20 blur-[32px]"
-          />
-          <img
-            src={assetUrl('assets/bean.png')}
-            alt=""
-            width={393}
-            height={442}
-            className="pl-bean relative block h-[23vh] min-h-[150px] max-h-[280px] w-auto select-none object-contain will-change-transform"
-            style={{
-              clipPath: beanClip,
-              filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))',
-            }}
-          />
-        </div>
       </div>
     </div>
   );
@@ -219,7 +199,9 @@ export function Preloader() {
       const leftPanel = root.querySelector('.pl-left-panel');
       const rightPanel = root.querySelector('.pl-right-panel');
       const creamEdges = root.querySelectorAll('.pl-cream-edge');
-      const beans = root.querySelectorAll('.pl-bean');
+      const beanHalves = root.querySelectorAll('.bean-half');
+      const beanLeft = root.querySelector('.bean-left');
+      const beanRight = root.querySelector('.bean-right');
       const progressFill = root.querySelector('.pl-progress-fill');
       const progressTrack = root.querySelector('.pl-progress-track');
       const crumbEls = root.querySelectorAll('.pl-crumb');
@@ -227,7 +209,7 @@ export function Preloader() {
       // Initial GPU-only states
       gsap.set([leftPanel, rightPanel], { x: '0vw', rotation: 0, transformOrigin: '50% 50%' });
       gsap.set(creamEdges, { opacity: 0 });
-      gsap.set(beans, { scale: 1, transformOrigin: '50% 50%' });
+      gsap.set(beanHalves, { xPercent: -50, yPercent: -50, x: '0vw', scale: 1, rotation: 0, transformOrigin: '50% 50%' });
       gsap.set(progressFill, { scaleX: 0, transformOrigin: '0% 50%' });
       gsap.set(progressTrack, { opacity: 1 });
       gsap.set(crumbEls, { x: 0, y: 0, opacity: 0, scale: 0.5, rotation: 0 });
@@ -238,16 +220,18 @@ export function Preloader() {
       tl.to(progressFill, { scaleX: 1, duration: 0.38, ease: 'power2.out' }, 0.0)
         .to(progressTrack, { opacity: 0, duration: 0.16, ease: 'power1.out' }, 0.34);
 
-      // 2. 0.4–0.8s: hold on the bean
+      // 2. 0.4–0.8s: hold on the whole bean
 
       // 3. 0.8–1.1s: cream torn strips fade in only when the crack starts
       tl.to(creamEdges, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.8)
-        .to(leftPanel, { x: '-0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8)
-        .to(rightPanel, { x: '0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8);
+        .to([leftPanel, beanLeft], { x: '-0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8)
+        .to([rightPanel, beanRight], { x: '0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8);
 
       // 4. 1.1–1.4s: open to ~12% gap; 6 irregular bean fragments burst 8–18vw outward
       tl.to(leftPanel, { x: '-6vw', rotation: -0.7, duration: 0.3, ease: 'power2.out' }, 1.1)
-        .to(rightPanel, { x: '6vw', rotation: 0.7, duration: 0.3, ease: 'power2.out' }, 1.1);
+        .to(rightPanel, { x: '6vw', rotation: 0.7, duration: 0.3, ease: 'power2.out' }, 1.1)
+        .to(beanLeft, { x: '-6vw', rotation: -0.7, duration: 0.3, ease: 'power2.out' }, 1.1)
+        .to(beanRight, { x: '6vw', rotation: 0.7, duration: 0.3, ease: 'power2.out' }, 1.1);
 
       crumbEls.forEach((el, idx) => {
         const c = CRUMBS[idx];
@@ -269,7 +253,8 @@ export function Preloader() {
       // 5. 1.4–2.3s (0.9s): slow-motion drift; crumbs float & rotate; bean halves 1 -> 1.15
       tl.to(leftPanel, { x: '-10vw', rotation: -1.2, duration: 0.9, ease: 'none' }, 1.4)
         .to(rightPanel, { x: '10vw', rotation: 1.2, duration: 0.9, ease: 'none' }, 1.4)
-        .to(beans, { scale: 1.15, duration: 0.9, ease: 'power1.inOut' }, 1.4);
+        .to(beanLeft, { x: '-10vw', rotation: -1.2, scale: 1.15, duration: 0.9, ease: 'none' }, 1.4)
+        .to(beanRight, { x: '10vw', rotation: 1.2, scale: 1.15, duration: 0.9, ease: 'none' }, 1.4);
 
       crumbEls.forEach((el, idx) => {
         const c = CRUMBS[idx];
@@ -290,7 +275,8 @@ export function Preloader() {
       // 6. 2.3–3.1s (0.8s, power3.in): fast burst — panels leave & bean halves scale to 2.5x
       tl.to(leftPanel, { x: '-108vw', rotation: -2.2, duration: 0.8, ease: 'power3.in' }, 2.3)
         .to(rightPanel, { x: '108vw', rotation: 2.2, duration: 0.8, ease: 'power3.in' }, 2.3)
-        .to(beans, { scale: 2.5, duration: 0.8, ease: 'power3.in' }, 2.3)
+        .to(beanLeft, { x: '-108vw', rotation: -2.2, scale: 2.5, duration: 0.8, ease: 'power3.in' }, 2.3)
+        .to(beanRight, { x: '108vw', rotation: 2.2, scale: 2.5, duration: 0.8, ease: 'power3.in' }, 2.3)
         .to(crumbEls, { opacity: 0, duration: 0.35, ease: 'power2.in' }, 2.3);
     };
 
@@ -326,23 +312,60 @@ export function Preloader() {
       <LoaderPanel side="left" panelClass="pl-left-panel" />
       <LoaderPanel side="right" panelClass="pl-right-panel" />
 
+      {/* Direct-child half beans at z-[50] — clipped strictly to left/right halves */}
+      <img
+        className="bean-half bean-left pointer-events-none select-none will-change-transform"
+        src={assetUrl('assets/bean.png')}
+        alt=""
+        width={393}
+        height={442}
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          height: '23vh',
+          width: 'auto',
+          maxWidth: 'none',
+          zIndex: 50,
+          clipPath: 'inset(0 50% 0 0)',
+          filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))',
+        }}
+      />
+      <img
+        className="bean-half bean-right pointer-events-none select-none will-change-transform"
+        src={assetUrl('assets/bean.png')}
+        alt=""
+        width={393}
+        height={442}
+        style={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          height: '23vh',
+          width: 'auto',
+          maxWidth: 'none',
+          zIndex: 50,
+          clipPath: 'inset(0 0 0 50%)',
+          filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))',
+        }}
+      />
+
       {/* Thin 2px orange (#D9622B) loading line at ~69% height, ~20% viewport width */}
-      <div className="pl-progress-track pointer-events-none absolute top-[69%] left-1/2 z-[30] h-[2px] w-[20vw] min-w-[140px] max-w-[280px] -translate-x-1/2 overflow-hidden rounded-full bg-[#F1E5D1]/16">
+      <div className="pl-progress-track pointer-events-none absolute top-[69%] left-1/2 z-[60] h-[2px] w-[20vw] min-w-[140px] max-w-[280px] -translate-x-1/2 overflow-hidden rounded-full bg-[#F1E5D1]/16">
         <div className="pl-progress-fill h-full w-full bg-[#D9622B] will-change-transform" />
       </div>
 
-      {/* 6 irregular polygonal roasted bean pieces (14–28px) with warm highlight */}
+      {/* 6 irregular non-hexagonal roasted bean pieces (14–28px) */}
       {CRUMBS.map((c, idx) => (
         <span
           key={idx}
-          className="pl-crumb pointer-events-none absolute top-1/2 left-1/2 z-[30] -translate-x-1/2 -translate-y-1/2 will-change-transform"
+          className="pl-crumb pointer-events-none absolute top-1/2 left-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 will-change-transform"
           style={{
             width: c.size,
             height: Math.round(c.size * 0.78),
             clipPath: c.poly,
             opacity: 0,
-            background:
-              'linear-gradient(135deg, #9A6136 0%, #522810 42%, #291105 100%)',
+            background: 'linear-gradient(135deg, #8A4A2A 0%, #2E1206 100%)',
           }}
         />
       ))}
