@@ -128,19 +128,13 @@ export function HeroBuyBox({
 
         {/* Foreground content (z-30 sits cleanly above the z-20 persistent 3D <Canvas>) */}
         <div className="relative z-30 mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col justify-center px-6 pt-24 pb-16 md:px-12 2xl:px-[88px]">
-          {/* Left editorial buy column */}
+          {/* Left editorial buy column — zero eyebrow, zero pipe-separated micro-specs, unified Nippo typography */}
           <div className="max-w-[600px] lg:w-[46vw] lg:max-w-[640px]">
-            <p className="num-code text-[12px] tracking-[0.12em] text-[#C8B598]/85 uppercase">
-              SMB-01 — Morning Decoction
-            </p>
-            <h2
-              className="mt-3 text-[36px] leading-[1.08] font-normal tracking-[-0.02em] text-[#F5EFE4] sm:text-[44px] md:text-[52px]"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-            >
+            <h2 className="text-[38px] leading-[1.06] font-medium tracking-[-0.025em] text-[#F5EFE4] sm:text-[46px] md:text-[52px]">
               Heavy-gauge brass filter coffee with zero hidden checkout fees.
             </h2>
-            <p className="mt-4 max-w-[42ch] text-[15px] leading-[1.6] text-[#D8CEC0]">
-              Spun 1.4 mm solid brass with hand-tinned kalai interior.{' '}
+            <p className="mt-5 max-w-[46ch] text-[15.5px] leading-[1.6] text-[#D8CEC0]">
+              Spun 1.4 mm solid brass with a hand-tinned kalai interior and a{' '}
               <span className="whitespace-nowrap">10-year</span> weld warranty.
             </p>
 
@@ -298,15 +292,6 @@ export function HeroBuyBox({
                 </button>
               </div>
             </div>
-
-            {/* Quiet spec strip placed cleanly beneath the left CTA block */}
-            <p className="mt-8 font-mono text-[11.5px] tracking-[0.02em] text-[#C8B598]/85">
-              <span>1.4 mm Spun Brass</span>
-              <span className="mx-2.5 text-[#C8B598]/50" aria-hidden="true">|</span>
-              <span>0.8 mm Perforation Grid</span>
-              <span className="mx-2.5 text-[#C8B598]/50" aria-hidden="true">|</span>
-              <span>Turned Solid Brass Finial</span>
-            </p>
           </div>
         </div>
       </div>

@@ -78,6 +78,15 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           current = item.id;
         }
       }
+      // Don't leave "Anatomy" highlighted while viewing the dark #brew-story / #buy-box bands
+      if (enteredBrew && !reachedIvorySpecs) {
+        const buyEl = document.getElementById('buy-box');
+        if (buyEl && buyEl.getBoundingClientRect().top <= threshold) {
+          current = '';
+        } else {
+          current = 'how-it-works';
+        }
+      }
       setActiveSection(current);
       ticking = false;
     };
