@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Experience } from '../components/Experience';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import sembData from '../data/sembData.json';
@@ -186,222 +186,402 @@ export function HomePage({
           </div>
         </section>
 
-        {/* 3. Row 2 — Specification sheets + Owner's manual & dark bottom CTA */}
+        {/* 3. Specification sheets — 3C Travertine Framed Blueprint */}
         <section
-          aria-label="Specification sheets and frequently asked questions"
-          className="bg-[#F5F1E8] py-14 md:py-20"
+          aria-label="Specification sheets"
+          className="bg-[#F5F1E8] pt-8 pb-16 md:pt-12 md:pb-24"
           style={{
             fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
           }}
         >
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 items-start gap-12 px-6 md:px-12 lg:grid-cols-12 lg:gap-14 2xl:px-[88px]">
-            {/* Left column: Specification sheets + macro photo + 3 compact ledger tables */}
-            <div className="lg:col-span-6">
-              <h2 className="text-[26px] leading-[1.14] font-medium tracking-[-0.02em] text-[#1C140E] md:text-[30px]">
+          <div className="mx-auto w-full max-w-[1680px] px-6 md:px-10 lg:px-14 2xl:px-16">
+            {/* Section Header */}
+            <div>
+              <h2 className="text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[36px] md:text-[42px]">
                 Specification sheets
               </h2>
-              <p className="mt-2 text-[13.5px] text-[#4F4236]">
-                Every dimension, alloy wall thickness, and shipping fee disclosed
-                before checkout opens.
+              <p className="mt-2.5 text-[12px] tracking-[0.06em] text-[#5E5348] uppercase">
+                01 / SPECIFICATION SHEETS — Every dimension, alloy wall thickness,
+                and shipping fee disclosed before checkout.
               </p>
+            </div>
 
-              <div className="mt-6 grid grid-cols-1 items-start gap-6 sm:grid-cols-[200px_1fr] xl:grid-cols-[225px_1fr]">
-                {/* Macro photo */}
-                <figure className="m-0">
-                  <div className="aspect-square w-full overflow-hidden rounded-[8px] border border-[#1C140E]/14 bg-[#E6DDD0]">
+            {/* Three-Column Travertine Framed Specification Grid */}
+            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {/* Card 1 — 0.8 mm Precision Gravity Grid */}
+              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
+                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+                  0.8 mm Precision Gravity Grid
+                </h3>
+
+                <figure className="relative mt-4 flex flex-1 flex-col m-0">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#1C140E]/12 bg-[#E3DBCC]">
                     <img
                       src={assetUrl('frames/thumb-filter-base.webp')}
-                      alt="Close-up overhead macro of the 0.8 mm precision gravity perforation grid"
+                      alt="Close-up overhead macro of the 0.8 mm calibrated gravity perforation grid"
                       width={1200}
                       height={1200}
                       loading="lazy"
                       className="h-full w-full object-cover mix-blend-multiply"
                     />
+
+                    {/* Subtle hairline blueprint pointer callouts */}
+                    <svg
+                      viewBox="0 0 400 300"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                      aria-hidden="true"
+                    >
+                      <line x1="210" y1="145" x2="295" y2="62" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
+                      <circle cx="210" cy="145" r="2.5" fill="#8C6F47" />
+                      <line x1="126" y1="196" x2="72" y2="238" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
+                      <circle cx="126" cy="196" r="2.5" fill="#8C6F47" />
+                      <line x1="252" y1="196" x2="298" y2="244" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
+                      <circle cx="252" cy="196" r="2.5" fill="#8C6F47" />
+                    </svg>
+
+                    <span className="pointer-events-none absolute top-[12%] right-3 rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
+                      Ø 0.8 mm perforations
+                    </span>
+                    <span className="pointer-events-none absolute bottom-[14%] left-3 rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
+                      1.4 mm spun brass wall
+                    </span>
+                    <span className="pointer-events-none absolute right-3 bottom-[10%] rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
+                      Concentric grid pattern
+                    </span>
                   </div>
-                  <figcaption className="mt-2 text-[11.5px] text-[#5C4E41]">
-                    Close-up 0.8 mm precision gravity grid
+
+                  <figcaption className="mt-3 text-[12px] leading-[1.5] text-[#5E5348]">
+                    Close-up: 0.8 mm calibrated gravity perforation grid
                   </figcaption>
                 </figure>
-
-                {/* 3 compact hairline ledger tables */}
-                <div className="flex flex-col gap-6 text-[12.5px]">
-                  <div>
-                    <h3 className="font-semibold text-[#1C140E]">
-                      Capacity and pricing
-                    </h3>
-                    <table className="mt-2 w-full border-collapse border-t border-b border-[#1C140E]/20 text-left">
-                      <thead>
-                        <tr className="border-b border-[#1C140E]/14 text-[#5C4E41]">
-                          <th className="py-1.5 pr-2 font-medium">Measure</th>
-                          <th className="py-1.5 pr-2 text-right font-medium">200 ml</th>
-                          <th className="py-1.5 text-right font-medium">350 ml</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#1C140E]/10 text-[#4F4236]">
-                        <tr>
-                          <td className="py-1.5 pr-2">Weight</td>
-                          <td className="num-price py-1.5 pr-2 text-right text-[#1C140E]">540 g</td>
-                          <td className="num-price py-1.5 text-right text-[#1C140E]">720 g</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">Serves</td>
-                          <td className="py-1.5 pr-2 text-right text-[#1C140E]">2–3 cups</td>
-                          <td className="py-1.5 text-right text-[#1C140E]">4–5 cups</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">MRP</td>
-                          <td className="num-price py-1.5 pr-2 text-right text-[#1C140E]">{formatINR(2490)}</td>
-                          <td className="num-price py-1.5 text-right text-[#1C140E]">{formatINR(3190)}</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">UPI Price</td>
-                          <td className="num-price py-1.5 pr-2 text-right font-medium text-[#7A5B2B]">{formatINR(2390)}</td>
-                          <td className="num-price py-1.5 text-right font-medium text-[#7A5B2B]">{formatINR(3090)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div>
-                    <h3 className="font-semibold text-[#1C140E]">
-                      Thin-gauge filter vs Semb No. 1
-                    </h3>
-                    <table className="mt-2 w-full border-collapse border-t border-b border-[#1C140E]/20 text-left">
-                      <tbody className="divide-y divide-[#1C140E]/10 text-[#4F4236]">
-                        <tr>
-                          <td className="py-1.5 pr-2">Wall thickness</td>
-                          <td className="py-1.5 pr-2 text-right">~0.5 mm</td>
-                          <td className="py-1.5 text-right text-[#1C140E]">1.4 mm spun brass</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">Interior lining</td>
-                          <td className="py-1.5 pr-2 text-right">Unlined</td>
-                          <td className="py-1.5 text-right text-[#1C140E]">Hand-tinned kalai</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">Counter stability</td>
-                          <td className="py-1.5 pr-2 text-right">Bare rim</td>
-                          <td className="py-1.5 text-right text-[#1C140E]">Silicone grip ring</td>
-                        </tr>
-                        <tr>
-                          <td className="py-1.5 pr-2">COD disclosure</td>
-                          <td className="py-1.5 pr-2 text-right">Hidden fees</td>
-                          <td className="py-1.5 text-right text-[#1C140E]">{formatINR(variant.codFee)} upfront</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div>
-                    <h3 className="font-semibold text-[#1C140E]">
-                      Shipping and returns
-                    </h3>
-                    <dl className="mt-2 divide-y divide-[#1C140E]/10 border-t border-b border-[#1C140E]/20 text-[#4F4236]">
-                      <div className="flex justify-between gap-2 py-1.5">
-                        <dt>Prepaid orders (UPI, Cards)</dt>
-                        <dd className="font-medium text-[#7A5B2B]">Free shipping</dd>
-                      </div>
-                      <div className="flex justify-between gap-2 py-1.5">
-                        <dt>Cash on Delivery fee</dt>
-                        <dd className="num-price font-medium text-[#7A5B2B]">{formatINR(variant.codFee)} upfront</dd>
-                      </div>
-                      <div className="flex justify-between gap-2 py-1.5">
-                        <dt>Return window (unused)</dt>
-                        <dd className="text-[#1C140E]">7 days from delivery</dd>
-                      </div>
-                      <div className="flex justify-between gap-2 py-1.5">
-                        <dt>Refund processing timeline</dt>
-                        <dd className="text-[#1C140E]">5–7 business days</dd>
-                      </div>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right column: Owner's manual (6 SEO FAQs) + dark espresso bottom CTA card */}
-            <div id="faq" className="lg:col-span-6">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#1C140E]/20 pb-3">
-                <h2 className="text-[26px] leading-[1.14] font-medium tracking-[-0.02em] text-[#1C140E] md:text-[30px]">
-                  Owner’s manual and orders
-                </h2>
-                <span className="text-[12px] text-[#5C4E41]">
-                  Six plain answers, open on the page
-                </span>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                {FAQS.map((item) => (
-                  <article key={item.question} className="border-t border-[#B8914A]/65 pt-3">
-                    <h2 className="text-[13.5px] leading-[1.35] font-semibold text-[#1C140E]">
-                      {item.question}
-                    </h2>
-                    <p className="mt-1.5 text-[12.5px] leading-[1.58] text-[#4F4236]">
-                      {item.answer}
-                    </p>
-                  </article>
-                ))}
-              </div>
+              {/* Card 2 — Capacity and pricing */}
+              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
+                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+                  Capacity and pricing
+                </h3>
 
-              {/* Compact dark espresso closing CTA bar */}
-              <div className="mt-8 flex flex-col justify-between gap-5 rounded-[8px] bg-[#241A13] px-6 py-5 text-[#F5EFE4] sm:flex-row sm:items-center">
-                <div>
-                  <h3 className="max-w-[30ch] text-[15.5px] leading-[1.35] font-medium text-[#F5EFE4]">
-                    Brew thicker decoction with upfront pricing and zero
-                    checkout surprises.
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={onOpenUxNotes}
-                    className="learn-more-link mt-2 inline-flex items-center gap-1 text-[12px] text-[#C8B598] hover:text-[#F5EFE4]"
-                  >
-                    <span>Inspect Anti-RTO margin notes</span>
-                    <ArrowRight className="learn-more-arrow h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[13px]">
+                    <thead>
+                      <tr className="text-[#5E5348]">
+                        <th className="border-b border-[#1C140E]/15 py-2 pr-3 font-medium">
+                          Measure
+                        </th>
+                        <th
+                          className={`px-3 py-2 text-right font-semibold ${
+                            selectedVariant === '200ml'
+                              ? 'border-x border-t border-[#8C6F47] bg-[#F5F1E8]/60 text-[#1C140E]'
+                              : 'border-b border-[#1C140E]/15 text-[#5E5348]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onSelectVariant('200ml')}
+                            className="w-full text-right"
+                          >
+                            200 ml <span className="font-normal opacity-80">(540 g)</span>
+                          </button>
+                        </th>
+                        <th
+                          className={`px-3 py-2 text-right font-semibold ${
+                            selectedVariant === '350ml'
+                              ? 'border-x border-t border-[#8C6F47] bg-[#F5F1E8]/60 text-[#1C140E]'
+                              : 'border-b border-[#1C140E]/15 text-[#5E5348]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onSelectVariant('350ml')}
+                            className="w-full text-right"
+                          >
+                            350 ml <span className="font-normal opacity-80">(720 g)</span>
+                          </button>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-[#4F4236]">
+                      {(
+                        [
+                          { label: 'Measure', a: '200 ml', b: '350 ml', num: false, accent: false },
+                          { label: 'Weight', a: '540 g', b: '720 g', num: true, accent: false },
+                          { label: 'Serves', a: '2–3 cups', b: '4–5 cups', num: false, accent: false },
+                          { label: 'MRP', a: formatINR(2490), b: formatINR(3190), num: true, accent: false },
+                          { label: 'UPI Price', a: formatINR(2390), b: formatINR(3090), num: true, accent: true },
+                        ] as const
+                      ).map((row, idx, arr) => {
+                        const isLast = idx === arr.length - 1;
+                        return (
+                          <tr key={row.label} className="border-t border-[#1C140E]/10">
+                            <td className="py-2.5 pr-3 text-[#4F4236]">{row.label}</td>
+                            <td
+                              className={`px-3 py-2.5 text-right ${row.num ? 'num-price' : ''} ${
+                                row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
+                              } ${
+                                selectedVariant === '200ml'
+                                  ? `border-x border-[#8C6F47] bg-[#F5F1E8]/60 ${isLast ? 'border-b border-b-[#8C6F47]' : ''}`
+                                  : ''
+                              }`}
+                            >
+                              {row.a}
+                            </td>
+                            <td
+                              className={`px-3 py-2.5 text-right ${row.num ? 'num-price' : ''} ${
+                                row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
+                              } ${
+                                selectedVariant === '350ml'
+                                  ? `border-x border-[#8C6F47] bg-[#F5F1E8]/60 ${isLast ? 'border-b border-b-[#8C6F47]' : ''}`
+                                  : ''
+                              }`}
+                            >
+                              {row.b}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-stretch gap-1 sm:items-end">
-                  <button
-                    type="button"
-                    onClick={() => onBuyUpi(selectedVariant)}
-                    className="num-price h-11 rounded-[6px] bg-[#8C6F47] px-5 text-[13.5px] font-medium text-[#F5EFE4] whitespace-nowrap transition-colors hover:bg-[#A38457]"
-                  >
-                    Buy with UPI — {formatINR(upiPrice)}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onBuyCod(selectedVariant)}
-                    className="text-center text-[11.5px] text-[#D8CEC0]/80 underline decoration-[#C8B598]/40 underline-offset-4 whitespace-nowrap hover:text-[#F5EFE4] sm:text-right"
-                  >
-                    Cash on Delivery (+{formatINR(variant.codFee)})
-                  </button>
+                {/* Sub-block: Shipping & Returns */}
+                <div className="mt-5 border-t border-[#1C140E]/15 pt-4">
+                  <h4 className="text-[13.5px] font-semibold text-[#1C140E]">
+                    Shipping & Returns
+                  </h4>
+                  <dl className="mt-2.5 divide-y divide-[#1C140E]/10 text-[12.5px] text-[#4F4236]">
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <dt>Prepaid shipping</dt>
+                      <dd className="font-medium text-[#7A5B2B]">Free across India</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <dt>COD handling fee</dt>
+                      <dd className="num-price font-medium text-[#1C140E]">
+                        {formatINR(variant.codFee)} flat upfront
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+
+              {/* Card 3 — Thin-gauge filter vs Semb No. 1 */}
+              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
+                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+                  Thin-gauge filter vs Semb No. 1
+                </h3>
+
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[12.5px]">
+                    <thead>
+                      <tr className="border-b border-[#1C140E]/15 text-[#5E5348]">
+                        <th className="py-2 pr-2 font-medium">Spec</th>
+                        <th className="py-2 pr-2 font-medium">Standard</th>
+                        <th className="py-2 text-right font-semibold text-[#1C140E]">
+                          Semb No. 1
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1C140E]/10 text-[#4F4236]">
+                      {(
+                        [
+                          {
+                            label: 'Wall thickness',
+                            std: '~0.5 mm steel/brass',
+                            semb: '1.4 mm spun brass',
+                          },
+                          {
+                            label: 'Interior lining',
+                            std: 'Untreated / tinless',
+                            semb: 'Hand-tinned kalai',
+                          },
+                          {
+                            label: 'Counter stability',
+                            std: 'Bare rim (wobbles)',
+                            semb: 'Silicone grip ring',
+                          },
+                          {
+                            label: 'COD transparency',
+                            std: 'Hidden courier fees',
+                            semb: `${formatINR(variant.codFee)} upfront`,
+                          },
+                          {
+                            label: 'Return window',
+                            std: 'Unpredictable',
+                            semb: '7 days unused returns',
+                          },
+                        ] as const
+                      ).map((row) => (
+                        <tr key={row.label}>
+                          <td className="py-2.5 pr-2 text-[#5E5348]">{row.label}</td>
+                          <td className="py-2.5 pr-2 text-[#5E5348]">{row.std}</td>
+                          <td className="py-2.5 text-right font-medium text-[#1C140E]">
+                            <span className="inline-flex items-center justify-end gap-1.5">
+                              <span>{row.semb}</span>
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 text-[#8C6F47]"
+                                strokeWidth={2.2}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Quiet single-line footer strip */}
-        <footer className="border-t border-[#1C140E]/15 bg-[#F5F1E8] px-6 py-5 text-[12px] text-[#5C4E41]">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-2 md:px-6 2xl:px-[64px]">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span
-                className="font-serif font-semibold tracking-[0.12em] text-[#1C140E]"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+        {/* 4. Owner's Manual and Orders — 3-Column Borderless Editorial FAQ */}
+        <section
+          id="faq"
+          aria-label="Owner's manual and orders"
+          className="bg-[#F5F1E8] pt-6 pb-20 md:pt-8 md:pb-28"
+          style={{
+            fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+          }}
+        >
+          <div className="mx-auto w-full max-w-[1680px] px-6 md:px-10 lg:px-14 2xl:px-16">
+            <div className="border-b border-[#1C140E]/15 pb-5">
+              <h2 className="text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[36px] md:text-[42px]">
+                Owner’s manual and orders
+              </h2>
+              <p className="mt-2.5 text-[12px] tracking-[0.06em] text-[#5E5348] uppercase">
+                02 / SIX PLAIN ANSWERS, OPEN ON THE PAGE
+              </p>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-0">
+              {/* Column 1: CARE & PATINA */}
+              <div className="lg:pr-10">
+                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
+                  Care &amp; Patina
+                </h3>
+                <div className="mt-5 space-y-8">
+                  {[FAQS[0], FAQS[1]].map((item) => (
+                    <article key={item.question}>
+                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                        {item.question}
+                      </h2>
+                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                        {item.answer}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column 2: BREWING & GRIND */}
+              <div className="lg:border-l lg:border-[#1C140E]/15 lg:px-10">
+                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
+                  Brewing &amp; Grind
+                </h3>
+                <div className="mt-5 space-y-8">
+                  {[FAQS[2], FAQS[4]].map((item) => (
+                    <article key={item.question}>
+                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                        {item.question}
+                      </h2>
+                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                        {item.answer}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column 3: ORDERS & RETURNS */}
+              <div className="lg:border-l lg:border-[#1C140E]/15 lg:pl-10">
+                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
+                  Orders &amp; Returns
+                </h3>
+                <div className="mt-5 space-y-8">
+                  {[FAQS[3], FAQS[5]].map((item) => (
+                    <article key={item.question}>
+                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                        {item.question}
+                      </h2>
+                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                        {item.answer}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Closing Dark Espresso CTA Band */}
+        <section
+          aria-label="Order Semb No. 1"
+          className="w-full bg-[#1C140E] py-12 text-[#F5EFE4] md:py-16"
+          style={{
+            fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+          }}
+        >
+          <div className="mx-auto flex w-full max-w-[1680px] flex-col justify-between gap-8 px-6 md:px-10 lg:flex-row lg:items-center lg:px-14 2xl:px-16">
+            <div>
+              <h2 className="max-w-[34ch] text-[24px] leading-[1.2] font-medium tracking-[-0.015em] text-[#F5EFE4] sm:text-[28px] md:text-[32px]">
+                Brew thicker decoction with upfront pricing and zero checkout
+                surprises.
+              </h2>
+              <button
+                type="button"
+                onClick={onOpenUxNotes}
+                className="learn-more-link mt-3 inline-flex items-center gap-1.5 text-[13.5px] text-[#C8B598] transition-colors hover:text-[#F5EFE4]"
               >
+                <span>Inspect Anti-RTO margin notes</span>
+                <ArrowRight className="learn-more-arrow h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
+              <button
+                type="button"
+                onClick={() => onBuyUpi(selectedVariant)}
+                className="num-price h-12 rounded-[2px] bg-[#8C6F47] px-7 text-[15px] font-medium text-[#F5EFE4] whitespace-nowrap transition-colors hover:bg-[#A38457]"
+              >
+                Buy with UPI — {formatINR(upiPrice)}
+              </button>
+              <button
+                type="button"
+                onClick={() => onBuyCod(selectedVariant)}
+                className="text-center text-[12.5px] text-[#D8CEC0]/75 whitespace-nowrap transition-colors hover:text-[#F5EFE4] lg:text-right"
+              >
+                Or Cash on Delivery (+{formatINR(variant.codFee)} upfront)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Minimalist footer strip */}
+        <footer className="border-t border-[#1C140E]/15 bg-[#F5F1E8] px-6 py-5 text-[12px] text-[#5E5348] md:px-10 lg:px-14 2xl:px-16">
+          <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-semibold tracking-[0.1em] text-[#1C140E]">
                 SEMB
               </span>
+              <span aria-hidden="true">·</span>
               <span>Build Notes by S A Sanush [SA][SK]</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Link to="/about" className="hover:text-[#1C140E]">About</Link>
+              <span aria-hidden="true">·</span>
               <Link to="/pricing" className="hover:text-[#1C140E]">Pricing</Link>
+              <span aria-hidden="true">·</span>
               <Link to="/privacy" className="hover:text-[#1C140E]">Privacy</Link>
+              <span aria-hidden="true">·</span>
               <Link to="/terms" className="hover:text-[#1C140E]">Terms</Link>
+              <span aria-hidden="true">·</span>
               <Link to="/refund" className="hover:text-[#1C140E]">Refunds</Link>
+              <span aria-hidden="true">·</span>
               <Link to="/contact" className="hover:text-[#1C140E]">Contact</Link>
-              <span className="num-code text-[#5C4E41]/80">2027 CONCEPT</span>
+              <span aria-hidden="true">·</span>
+              <span className="num-code text-[#5E5348]/80">2027 CONCEPT</span>
             </div>
           </div>
         </footer>
