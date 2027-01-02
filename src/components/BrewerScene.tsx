@@ -227,7 +227,7 @@ function BrewerRig({
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
-  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.052, 0.0), []);
+  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.044, 0.0), []);
 
   const pourRippleMaterial = useMemo(
     () =>
@@ -419,6 +419,11 @@ function BrewerRig({
     const brewerGrp = new THREE.Group();
     const pourCupGrp = new THREE.Group();
     const pourCremaMat = cremaMat.clone();
+    // Deep roasted espresso decoction with glossy specular highlights (Hero cremaMat untouched)
+    pourCremaMat.color = new THREE.Color('#6B421E');
+    pourCremaMat.roughness = 0.14;
+    pourCremaMat.metalness = 0.06;
+    pourCremaMat.envMapIntensity = 0.65;
     pourCremaMat.transparent = true;
     pourCremaMat.opacity = 0;
     pourCremaMatRef.current = pourCremaMat;
@@ -663,7 +668,11 @@ function BrewerRig({
     }
     if (anatomyBounceRef.current) {
       // Soft alabaster plaster wall bounce lifting the shadow side into airy satin brass
-      anatomyBounceRef.current.intensity = THREE.MathUtils.lerp(0.0, 0.78, t1);
+      anatomyBounceRef.current.intensity = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(0.0, 0.78, t1),
+        1.08,
+        brewGlide,
+      );
     }
 
     // Camera stays 100% locked at Hero coordinates so Tumbler, Davara, Crema & Steam never shift or tilt.
@@ -674,7 +683,7 @@ function BrewerRig({
     const baseAnatomyScale =
       THREE.MathUtils.lerp(0.85, 0.86, t1) *
       (1 - 0.19 * explodePresence);
-    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.56, brewGlide);
+    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.54, brewGlide);
 
     if (brewerGroupRef.current) {
       // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
@@ -688,7 +697,7 @@ function BrewerRig({
 
       // Stay well below the navbar (top finial clears Specs/FAQ by ~100px) aligned with headline
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.064, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.008, brewGlide);
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -718,11 +727,11 @@ function BrewerRig({
       pourCupGroupRef.current.visible = cupEnter > 0.01;
       pourCupGroupRef.current.position.set(
         0.064,
-        THREE.MathUtils.lerp(-0.135, -0.098, cupEnter),
+        THREE.MathUtils.lerp(-0.125, -0.088, cupEnter),
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.04, 0.0, 0);
-      pourCupGroupRef.current.scale.setScalar(0.62 * (0.94 + 0.06 * cupEnter));
+      pourCupGroupRef.current.scale.setScalar(0.59 * (0.94 + 0.06 * cupEnter));
     }
 
     // Bottom-pivoted fill: scale.y grows strictly upward from inner floor (0.001 → 1.0)
@@ -740,19 +749,20 @@ function BrewerRig({
     }
 
     // Track exact rising crema top surface in world space for stream landing & ripple ring
-    const cupFloorWorldY = -0.098 + 0.009 * 0.62;
-    const cupFullTopWorldY = -0.098 + 0.072 * 0.62;
+    const cupFloorWorldY = -0.088 + 0.009 * 0.59;
+    const cupFullTopWorldY = -0.088 + 0.072 * 0.59;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupFloorWorldY, cupFullTopWorldY, fillT);
 
     // Wider organic espresso stream anchored from spout to rising crema top; detaches cleanly top-to-bottom
     if (pourStreamMeshRef.current) {
       const shootIn = smoothstep(0.40, 0.455, brewP);
-      const cutOut = smoothstep(0.81, 0.87, brewP);
-      const visibleStream = shootIn > 0.01 && cutOut < 0.99;
+      const cutOut = smoothstep(0.82, 0.87, brewP);
+      const endFade = 1 - smoothstep(0.84, 0.87, brewP);
+      const visibleStream = shootIn > 0.01 && cutOut < 0.99 && endFade > 0.01;
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        const topY = -0.010;
+        const topY = -0.004;
         const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, targetBottomY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -761,7 +771,7 @@ function BrewerRig({
         pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.0);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
-        pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * 1.15);
+        pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
         pourStreamMaterial.uniforms.uCutTop.value = 1.18 - cutOut * 1.25;
       }
     }

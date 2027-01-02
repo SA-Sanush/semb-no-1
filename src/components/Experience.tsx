@@ -49,13 +49,13 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        // Keep settled brewer + full tumbler at opacity: 1 until #buy-box slides directly beneath them
+        // Keep settled brewer + full tumbler crisp (opacity: 1) — clean handoff with zero ghost fade
         const buyEl = document.getElementById('buy-box') ?? el.nextElementSibling;
         let fadeOut = 1;
         if (buyEl) {
           const buyTop = buyEl.getBoundingClientRect().top;
-          const fadeStart = window.innerHeight * 0.90;
-          const fadeEnd = window.innerHeight * 0.85;
+          const fadeStart = window.innerHeight * 0.99;
+          const fadeEnd = window.innerHeight * 0.985;
           fadeOut = clamp01((buyTop - fadeEnd) / Math.max(1, fadeStart - fadeEnd));
         }
         const inStage = rect.bottom > 0 && rect.top < window.innerHeight && fadeOut > 0.01;
