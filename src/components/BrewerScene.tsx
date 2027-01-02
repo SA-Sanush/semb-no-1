@@ -539,16 +539,15 @@ function BrewerRig({
           mesh.position.z + 0.036,
         );
         if (mesh.name.includes('Crema')) {
-          const isBodyPrim = matName.includes('Coffee_Body');
-          if (isBodyPrim) {
-            // Inside an opaque brass Tumbler, side/bottom liquid walls are never visible —
-            // omitting them guarantees zero brown pixel poke-through at the lower taper!
+          const clonedGeom = pourClone.geometry.clone();
+          clonedGeom.computeBoundingBox();
+          const bb = clonedGeom.boundingBox;
+          const heightY = bb ? bb.max.y - bb.min.y : 0;
+          // Inside an opaque brass Tumbler, only the thin concave meniscus cap (height <= 0.01 m)
+          // should rise; hide the tall side/bottom liquid wall so nothing ever pokes through!
+          if (heightY > 0.01) {
             pourClone.visible = false;
           } else {
-            // Center top meniscus cap around its own (cx, minY, cz) and rise cleanly from floor → rim
-            const clonedGeom = pourClone.geometry.clone();
-            clonedGeom.computeBoundingBox();
-            const bb = clonedGeom.boundingBox;
             const cx = bb ? (bb.min.x + bb.max.x) * 0.5 : 0;
             const cz = bb ? (bb.min.z + bb.max.z) * 0.5 : 0;
             const minLocalY = bb ? bb.min.y : 0;
@@ -777,15 +776,14 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Tuck top solidly inside brewer base ring (+0.002) so zero white halo appears under spout
-        const topY = 0.002;
+        // Start just inside the lower center of the silicone ring so it never overlaps the front lip
+        const topY = -0.011;
         const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, targetBottomY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
 
-        // z = +0.018 keeps the stream in front of the back rim and landing dead-center on the crema
-        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.018);
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.002);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
         pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
@@ -798,7 +796,7 @@ function BrewerRig({
       const rippleActive = smoothstep(0.455, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.018);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.002);
         pourRippleMaterial.uniforms.uTime.value = tSec;
         pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }
