@@ -44,6 +44,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
   const [activeSection, setActiveSection] = useState<string>('');
   const [overHero, setOverHero] = useState<boolean>(location.pathname === '/');
   const [pastAnatomy, setPastAnatomy] = useState<boolean>(false);
+  const [inBrewStory, setInBrewStory] = useState<boolean>(false);
 
   const isHome = location.pathname === '/';
 
@@ -52,6 +53,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       setActiveSection('');
       setOverHero(false);
       setPastAnatomy(false);
+      setInBrewStory(false);
       return;
     }
 
@@ -61,7 +63,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       setOverHero(window.scrollY < heroThreshold);
 
       const brewEl = document.getElementById('brew-story');
-      setPastAnatomy(Boolean(brewEl && brewEl.getBoundingClientRect().top <= 84));
+      const buyEl = document.getElementById('buy-box');
+      const enteredBrew = Boolean(brewEl && brewEl.getBoundingClientRect().top <= 84);
+      const exitedBrew = Boolean(buyEl && buyEl.getBoundingClientRect().top <= 84);
+      setPastAnatomy(enteredBrew);
+      setInBrewStory(enteredBrew && !exitedBrew);
 
       const threshold = 56 + window.innerHeight * 0.25;
       let current = '';
@@ -139,21 +145,23 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
 
   const transparent = isHome;
 
-    const onAnatomyLight = transparent && !overHero && activeSection === 'anatomy';
-    const useLightText = transparent && overHero;
-    const useDarkFixedText = onAnatomyLight || (transparent && pastAnatomy);
+    const onAnatomyLight = transparent && !overHero && activeSection === 'anatomy' && !inBrewStory;
+    const useLightText = transparent && (overHero || inBrewStory);
+    const useDarkFixedText = onAnatomyLight || (transparent && pastAnatomy && !inBrewStory);
 
     return (
       <header
         className={
           transparent
             ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full transition-colors duration-200 ${
-                pastAnatomy
-                  ? 'border-b border-[#1C140E]/10 bg-[#EFE8DA]/95 text-[#1C140E] backdrop-blur-sm'
-                  : 'bg-transparent'
+                inBrewStory
+                  ? 'border-b border-[#F5EFE4]/10 bg-[#2B2019]/80 text-[#F5EFE4] backdrop-blur-sm'
+                  : pastAnatomy
+                    ? 'border-b border-[#1C140E]/10 bg-[#EFE8DA]/95 text-[#1C140E] backdrop-blur-sm'
+                    : 'bg-transparent'
               } ${
                 useLightText
-                  ? 'text-[#EDE1CE]'
+                  ? 'text-[#F5EFE4]'
                   : useDarkFixedText
                     ? 'text-[#1C140E]'
                     : 'text-ink-primary'
@@ -185,8 +193,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
           className={`inline-flex items-center whitespace-nowrap font-serif font-semibold tracking-[0.12em] transition-colors duration-200 ${
             transparent
               ? `text-[22px] 2xl:text-[28px] ${
-                  overHero
-                    ? 'text-[#EDE1CE]'
+                  overHero || inBrewStory
+                    ? 'text-[#F5EFE4]'
                     : onAnatomyLight || pastAnatomy
                       ? 'text-[#1C140E]'
                       : 'text-ink-primary'
@@ -232,8 +240,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
                     href={`#${item.id}`}
                     className={
                       transparent
-                        ? overHero
-                          ? 'text-[15px] font-medium text-[#EDE1CE]/92 hover:text-[#EDE1CE] whitespace-nowrap 2xl:text-[18px]'
+                        ? overHero || inBrewStory
+                          ? 'text-[15px] font-medium text-[#F5EFE4]/90 hover:text-[#F5EFE4] whitespace-nowrap 2xl:text-[18px]'
                           : onAnatomyLight
                             ? active
                               ? 'text-[15px] font-semibold text-[#1C140E] whitespace-nowrap 2xl:text-[18px]'
@@ -278,8 +286,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             onClick={onOpenUxNotes}
             className={`hidden h-9 items-center font-medium transition-colors duration-200 md:inline-flex whitespace-nowrap ${
               transparent
-                ? overHero
-                  ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                ? overHero || inBrewStory
+                  ? 'text-[15px] text-[#F5EFE4]/90 hover:text-[#F5EFE4] 2xl:text-[18px]'
                   : onAnatomyLight
                     ? 'text-[15px] text-[#3E3228] hover:text-[#1C140E] 2xl:text-[18px]'
                     : 'text-[15px] text-ink-secondary hover:text-ink-primary 2xl:text-[18px]'
@@ -295,8 +303,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
             className={`inline-flex h-9 items-center gap-1.5 font-medium transition-colors duration-200 whitespace-nowrap ${
               transparent
-                ? overHero
-                  ? 'text-[15px] text-[#EDE1CE]/92 hover:text-[#EDE1CE] 2xl:text-[18px]'
+                ? overHero || inBrewStory
+                  ? 'text-[15px] text-[#F5EFE4]/90 hover:text-[#F5EFE4] 2xl:text-[18px]'
                   : onAnatomyLight
                     ? 'text-[15px] text-[#3E3228] hover:text-[#1C140E] 2xl:text-[18px]'
                     : 'text-[15px] text-ink-secondary hover:text-ink-primary 2xl:text-[18px]'
@@ -317,8 +325,8 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             onClick={onOpenCart}
             className={`inline-flex h-9 items-center gap-1.5 font-medium transition-colors duration-200 whitespace-nowrap ${
               transparent
-                ? overHero
-                  ? 'text-[15px] text-[#EDE1CE] hover:text-[#EDE1CE]/80 2xl:text-[18px]'
+                ? overHero || inBrewStory
+                  ? 'text-[15px] text-[#F5EFE4] hover:text-[#F5EFE4]/80 2xl:text-[18px]'
                   : onAnatomyLight
                     ? 'text-[15px] text-[#1C140E] hover:text-[#3E3228] 2xl:text-[18px]'
                     : 'text-[15px] text-ink-primary hover:text-ink-secondary 2xl:text-[18px]'
