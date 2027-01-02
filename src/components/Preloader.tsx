@@ -1,380 +1,303 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useProgress } from '@react-three/drei';
+import gsap from 'gsap';
 import { assetUrl } from '../lib/assetUrl';
 
-const MIN_READY_MS = 1750;
-const SAFETY_TIMEOUT_MS = 4200;
-const FONT_RACE_MS = 900;
-const CURTAIN_HEX = '#1F170F';
-
-type Phase = 'load' | 'crack' | 'split' | 'done';
-
 /**
- * Asymmetric, organic hand-torn vertical paper edge (viewBox 0 0 120 1000, center x = 60).
- * Irregular scallops + micro-tears replicate real heavy cotton cardstock ripping vertically.
+ * Shared 36-point irregular organic vertical tear edge (x around 50%, y: 0%..100%).
+ * Both full-copy panels use this exact polygon so they lock together with 0px gap
+ * when closed and split the background, logo, and coffee bean identically.
  */
-const TEAR_CURVE_D = [
-  'M 60 0',
-  'L 54 18 L 62 34 L 49 56 L 44 74 L 53 96 L 66 118',
-  'L 61 138 L 73 162 L 68 184 L 52 206 L 40 228 L 46 248',
-  'L 36 272 L 44 294 L 58 318 L 64 342 L 54 366 L 70 392',
-  'L 63 414 L 77 438 L 69 462 L 51 486 L 45 508 L 57 532',
-  'L 42 558 L 35 582 L 48 608 L 62 634 L 55 658 L 69 684',
-  'L 76 708 L 60 734 L 48 758 L 41 784 L 54 810 L 67 836',
-  'L 58 862 L 72 888 L 64 914 L 49 940 L 56 966 L 51 986 L 60 1000',
-].join(' ');
-
-const LEFT_TEAR_FILL_D = `${TEAR_CURVE_D} L 0 1000 L 0 0 Z`;
-const RIGHT_TEAR_FILL_D = `${TEAR_CURVE_D} L 120 1000 L 120 0 Z`;
-
-// Tiny roasted coffee crumbs that scatter outward on split
-const CRUMBS = [
-  { x: -124, y: -66, r: -48, s: 5.5 },
-  { x: -156, y: 20, r: 32, s: 4 },
-  { x: -98, y: 88, r: -25, s: 6.5 },
-  { x: -168, y: -20, r: 64, s: 3.5 },
-  { x: 126, y: -60, r: 42, s: 6 },
-  { x: 158, y: 28, r: -38, s: 4.5 },
-  { x: 106, y: 92, r: 28, s: 5.5 },
-  { x: 174, y: -12, r: -60, s: 3.5 },
+const TEAR_POINTS: Array<[number, number]> = [
+  [50.0, 0.0], [49.4, 2.8], [50.7, 5.5], [48.8, 8.2], [51.3, 11.4], [49.1, 14.0],
+  [50.5, 16.8], [48.2, 19.6], [51.1, 22.8], [49.6, 25.4], [51.8, 28.6], [48.7, 31.2],
+  [50.4, 34.4], [47.9, 37.5], [51.2, 40.2], [49.3, 43.0], [50.9, 46.1], [48.6, 49.0],
+  [50.6, 51.8], [48.3, 54.6], [51.4, 57.5], [49.2, 60.3], [51.9, 63.4], [48.8, 66.2],
+  [50.3, 69.0], [48.1, 72.1], [51.1, 75.0], [49.5, 77.8], [51.6, 80.6], [48.6, 83.4],
+  [50.8, 86.2], [49.0, 89.1], [51.2, 92.0], [48.9, 94.8], [50.4, 97.4], [50.0, 100.0],
 ];
 
+const LEFT_CLIP = `polygon(0% 0%, ${TEAR_POINTS.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 0% 100%)`;
+const RIGHT_CLIP = `polygon(100% 0%, ${TEAR_POINTS.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 100% 100%)`;
+
+const CRACK_SVG_D = TEAR_POINTS.map(
+  ([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x * 10} ${y * 10}`,
+).join(' ');
+
+const CRUMBS = [
+  { x: -115, y: -74, dx: -170, dy: -112, rot: -55, size: 7 },
+  { x: -146, y: 12, dx: -225, dy: 28, rot: 42, size: 5.5 },
+  { x: -94, y: 88, dx: -152, dy: 138, rot: -34, size: 8 },
+  { x: -128, y: -16, dx: -195, dy: -22, rot: 74, size: 4.5 },
+  { x: 118, y: -64, dx: 182, dy: -102, rot: 48, size: 7.5 },
+  { x: 152, y: 24, dx: 232, dy: 42, rot: -44, size: 5.5 },
+  { x: 102, y: 94, dx: 162, dy: 146, rot: 36, size: 7 },
+];
+
+function BrandMark() {
+  return (
+    <div className="flex flex-col items-center gap-1.5 text-[#F1E5D1]">
+      <svg
+        viewBox="0 0 16 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-5 w-4"
+        aria-hidden="true"
+      >
+        <path d="M6.5 2h3" />
+        <path d="M8 2v2" />
+        <path d="M3.2 4.2h9.6l-.7 6.4H3.9l-.7-6.4Z" />
+        <path d="M3.9 10.6h8.2l-.6 7H4.5l-.6-7Z" />
+        <path d="M3 17.8h10" />
+      </svg>
+      <div
+        className="text-center text-[9.5px] leading-[1.2] font-medium tracking-[0.28em] uppercase"
+        style={{ fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif' }}
+      >
+        <div>SEMB</div>
+        <div className="text-[#F1E5D1]/75">COFFEE</div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Full-screen copy of the loader scene rendered inside BOTH left and right panels
+ * so clipping along the shared irregular polygon splits bg, diagonal shadows, logo, and bean cleanly.
+ */
+function LoaderSceneContent({ beanClass }: { beanClass: string }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[#4A1900]">
+      {/* Soft blurred diagonal shadow bands (#3A1300) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[20%] -left-[15%] h-[140%] w-[38%] rotate-[22deg] bg-[#3A1300]/75 blur-[48px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[20%] left-[44%] h-[140%] w-[24%] rotate-[22deg] bg-[#3A1300]/65 blur-[54px]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[20%] -right-[10%] h-[140%] w-[34%] rotate-[22deg] bg-[#3A1300]/80 blur-[52px]"
+      />
+
+      {/* Top-center small white logo + 2-line brand label (~6% from top) */}
+      <div className="pointer-events-none absolute top-[6%] left-1/2 -translate-x-1/2">
+        <BrandMark />
+      </div>
+
+      {/* Centered upright glossy roasted coffee bean with faint warm orange glow */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 scale-125 rounded-full bg-[#D9622B]/22 blur-[34px]"
+        />
+        <img
+          src={assetUrl('assets/bean.png')}
+          alt=""
+          width={393}
+          height={442}
+          className={`${beanClass} relative block h-[clamp(150px,23vh,260px)] w-auto select-none object-contain will-change-transform`}
+          style={{ filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))' }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export function Preloader() {
-  // Always plays on full page load / refresh; never replays on internal route clicks
   const [mounted, setMounted] = useState(true);
-  const [phase, setPhase] = useState<Phase>('load');
-  const [assetsReady, setAssetsReady] = useState(false);
-  const [loadBeatDone, setLoadBeatDone] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const { active: threeActive, loaded: threeLoaded, total: threeTotal } = useProgress();
-  const startedAtRef = useRef<number>(Date.now());
-  const splitStartedRef = useRef(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
-  // Respect prefers-reduced-motion
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  // Lock page scrolling while preloader covers viewport
-  useEffect(() => {
-    if (!mounted || phase === 'done') return;
-    const prev = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [mounted, phase]);
 
-  // Preload bean halves + backgrounds + race fonts with snappy timeout (never stalls on unreachable CDN)
-  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) {
+      document.body.style.overflow = prevOverflow;
+      return;
+    }
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cancelled = false;
+    let tl: gsap.core.Timeline | null = null;
 
-    const preloadImg = (src: string) =>
-      new Promise<void>((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve();
-        img.onerror = () => resolve();
-        img.src = assetUrl(src);
-      });
+    const finish = () => {
+      document.body.style.overflow = prevOverflow;
+      if (!cancelled) setMounted(false);
+    };
 
-    const delay = (ms: number) =>
-      new Promise<void>((resolve) => {
-        window.setTimeout(resolve, ms);
-      });
+    const startAnimation = () => {
+      if (cancelled || !rootRef.current) return;
 
-    const fontsPromise =
-      'fonts' in document
-        ? Promise.race([document.fonts.ready.then(() => undefined), delay(FONT_RACE_MS)])
-        : Promise.resolve();
-
-    const imgsPromise = Promise.all([
-      preloadImg('assets/preloader-bean-left.webp'),
-      preloadImg('assets/preloader-bean-right.webp'),
-      preloadImg('assets/how-it-works-bg.webp'),
-      preloadImg('assets/buy-box-bg.webp'),
-    ]).then(() => undefined);
-
-    Promise.all([fontsPromise, imgsPromise]).then(() => {
-      if (!cancelled) setAssetsReady(true);
-    });
-
-    const safety = window.setTimeout(() => {
-      if (!cancelled) {
-        setAssetsReady(true);
-        setLoadBeatDone(true);
+      if (prefersReduced) {
+        gsap.to(rootRef.current, {
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          onComplete: finish,
+        });
+        return;
       }
-    }, SAFETY_TIMEOUT_MS);
+
+      const leftPanel = root.querySelector('.pl-left-panel');
+      const rightPanel = root.querySelector('.pl-right-panel');
+      const beans = root.querySelectorAll('.pl-bean');
+      const progressFill = root.querySelector('.pl-progress-fill');
+      const progressTrack = root.querySelector('.pl-progress-track');
+      const crackWrap = root.querySelector('.pl-crack-wrap');
+      const crumbEls = root.querySelectorAll('.pl-crumb');
+
+      // Ensure crisp initial states (GPU transform + opacity only)
+      gsap.set([leftPanel, rightPanel], { x: '0vw', rotation: 0, transformOrigin: '50% 50%' });
+      gsap.set(beans, { scale: 1, transformOrigin: '50% 50%' });
+      gsap.set(progressFill, { scaleX: 0, transformOrigin: '0% 50%' });
+      gsap.set(progressTrack, { opacity: 1 });
+      gsap.set(crackWrap, { scaleY: 0, opacity: 0, transformOrigin: '50% 0%' });
+      gsap.set(crumbEls, { x: 0, y: 0, opacity: 0, scale: 0.5, rotation: 0 });
+
+      tl = gsap.timeline({ onComplete: finish });
+
+      // 1. 0.0–0.4s: loading line completes left -> right, then fades out
+      tl.to(progressFill, { scaleX: 1, duration: 0.38, ease: 'power2.out' }, 0.0)
+        .to(progressTrack, { opacity: 0, duration: 0.16, ease: 'power1.out' }, 0.34);
+
+      // 2. 0.4–0.8s: calm hold on the bean
+
+      // 3. 0.8–1.1s: jagged hand-torn cream (#F1E5D1) crack draws top -> bottom
+      tl.set(crackWrap, { opacity: 1 }, 0.8)
+        .to(crackWrap, { scaleY: 1, duration: 0.3, ease: 'power2.inOut' }, 0.8);
+
+      // 4. 1.1–1.4s: crack opens into ~12% gap; 7 crumbs burst outward
+      tl.to(crackWrap, { opacity: 0, duration: 0.12, ease: 'power1.out' }, 1.1)
+        .to(leftPanel, { x: '-6vw', rotation: -0.7, duration: 0.3, ease: 'power2.out' }, 1.1)
+        .to(rightPanel, { x: '6vw', rotation: 0.7, duration: 0.3, ease: 'power2.out' }, 1.1);
+
+      crumbEls.forEach((el, idx) => {
+        const c = CRUMBS[idx];
+        tl!.to(
+          el,
+          {
+            x: c.x,
+            y: c.y,
+            opacity: 1,
+            scale: 1,
+            rotation: c.rot * 0.6,
+            duration: 0.3,
+            ease: 'power2.out',
+          },
+          1.1,
+        );
+      });
+
+      // 5. 1.4–2.3s: slow-motion drift; crumbs float & rotate; bean halves scale 1 -> 1.15
+      tl.to(leftPanel, { x: '-9vw', rotation: -1.1, duration: 0.9, ease: 'none' }, 1.4)
+        .to(rightPanel, { x: '9vw', rotation: 1.1, duration: 0.9, ease: 'none' }, 1.4)
+        .to(beans, { scale: 1.15, duration: 0.9, ease: 'power1.inOut' }, 1.4);
+
+      crumbEls.forEach((el, idx) => {
+        const c = CRUMBS[idx];
+        tl!.to(
+          el,
+          {
+            x: c.dx,
+            y: c.dy,
+            rotation: c.rot,
+            scale: 1.15,
+            duration: 0.9,
+            ease: 'none',
+          },
+          1.4,
+        );
+      });
+
+      // 6. 2.3–3.1s: fast burst power3.in — panels fly off edges, beans push to 2.5x
+      tl.to(leftPanel, { x: '-105vw', rotation: -2, duration: 0.8, ease: 'power3.in' }, 2.3)
+        .to(rightPanel, { x: '105vw', rotation: 2, duration: 0.8, ease: 'power3.in' }, 2.3)
+        .to(beans, { scale: 2.5, duration: 0.8, ease: 'power3.in' }, 2.3)
+        .to(crumbEls, { opacity: 0, duration: 0.35, ease: 'power2.in' }, 2.3);
+    };
+
+    // Preload transparent bean.png (with quick safety fallback) before starting timeline
+    const beanImg = new Image();
+    let started = false;
+    const kick = () => {
+      if (started || cancelled) return;
+      started = true;
+      startAnimation();
+    };
+    beanImg.onload = kick;
+    beanImg.onerror = kick;
+    beanImg.src = assetUrl('assets/bean.png');
+    const safety = window.setTimeout(kick, 1200);
 
     return () => {
       cancelled = true;
       window.clearTimeout(safety);
+      tl?.kill();
+      document.body.style.overflow = prevOverflow;
     };
   }, []);
 
-  // Phase timings: smooth load line (0 → 1.25s), vertical crack beat (1.25 → 1.7s)
-  useEffect(() => {
-    if (reducedMotion) return;
-    const tCrack = window.setTimeout(() => setPhase('crack'), 1250);
-    const tReady = window.setTimeout(() => setLoadBeatDone(true), 1700);
-    return () => {
-      window.clearTimeout(tCrack);
-      window.clearTimeout(tReady);
-    };
-  }, [reducedMotion]);
-
-  // Trigger synchronized wavy vertical torn-paper split once ready
-  useEffect(() => {
-    if (splitStartedRef.current) return;
-    const threeDone = !threeActive && (threeTotal === 0 || threeLoaded >= threeTotal);
-    const elapsed = Date.now() - startedAtRef.current;
-
-    if (reducedMotion) {
-      if (!assetsReady) return;
-      splitStartedRef.current = true;
-      const t = window.setTimeout(() => {
-        setPhase('split');
-        window.setTimeout(() => {
-          setPhase('done');
-          setMounted(false);
-        }, 420);
-      }, 200);
-      return () => window.clearTimeout(t);
-    }
-
-    if (!loadBeatDone || !assetsReady) return;
-    if (!threeDone && elapsed < SAFETY_TIMEOUT_MS - 600) return;
-
-    splitStartedRef.current = true;
-    const waitMore = Math.max(0, MIN_READY_MS - elapsed);
-
-    const tSplit = window.setTimeout(() => {
-      setPhase('split');
-      window.setTimeout(() => {
-        setPhase('done');
-        setMounted(false);
-      }, 1500);
-    }, waitMore);
-
-    return () => window.clearTimeout(tSplit);
-  }, [reducedMotion, loadBeatDone, assetsReady, threeActive, threeLoaded, threeTotal]);
-
-  if (!mounted || phase === 'done') return null;
-
-  if (reducedMotion) {
-    return (
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 1 }}
-        animate={{ opacity: phase === 'split' ? 0 : 1 }}
-        transition={{ duration: 0.42, ease: 'easeOut' }}
-        style={{ backgroundColor: CURTAIN_HEX }}
-        className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center"
-      >
-        <p className="text-[11px] font-medium tracking-[0.26em] text-[#C8B598]/75 uppercase">
-          SEMB
-        </p>
-      </motion.div>
-    );
-  }
-
-  const isCrack = phase === 'crack';
-  const isSplitting = phase === 'split';
+  if (!mounted) return null;
 
   return (
     <div
+      ref={rootRef}
       aria-hidden="true"
-      className={`fixed inset-0 z-[9999] overflow-hidden ${
-        isSplitting ? 'pointer-events-none' : 'pointer-events-auto'
-      }`}
+      className="fixed inset-0 z-[9999] h-[100svh] w-screen overflow-hidden"
     >
-      {/* ─── LEFT CURTAIN PANEL (smooth organic vertical torn-paper edge rips LEFT) ─── */}
-      <motion.div
-        initial={{ x: '0%' }}
-        animate={{ x: isSplitting ? '-114%' : '0%' }}
-        transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
-        className="absolute inset-y-0 left-0 w-1/2 will-change-transform"
+      {/* LEFT full-copy panel clipped to shared irregular 36-point edge */}
+      <div
+        className="pl-left-panel absolute inset-0 will-change-transform"
+        style={{ clipPath: LEFT_CLIP }}
       >
-        <div className="h-full w-full" style={{ backgroundColor: CURTAIN_HEX }} />
+        <LoaderSceneContent beanClass="pl-bean" />
+      </div>
 
-        {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
-        <svg
-          viewBox="0 0 120 1000"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -right-[60px] z-[1] h-full w-[120px] overflow-visible"
-        >
+      {/* RIGHT full-copy panel clipped to shared irregular 36-point edge */}
+      <div
+        className="pl-right-panel absolute inset-0 will-change-transform"
+        style={{ clipPath: RIGHT_CLIP }}
+      >
+        <LoaderSceneContent beanClass="pl-bean" />
+      </div>
+
+      {/* Thin 2px orange (#D9622B) loading line at ~69% height, ~20% viewport width */}
+      <div className="pl-progress-track pointer-events-none absolute top-[69%] left-1/2 h-[2px] w-[20vw] min-w-[140px] max-w-[280px] -translate-x-1/2 overflow-hidden rounded-full bg-[#F1E5D1]/16">
+        <div className="pl-progress-fill h-full w-full bg-[#D9622B] will-change-transform" />
+      </div>
+
+      {/* Jagged hand-torn cream (#F1E5D1) crack drawing top -> bottom through bean crease */}
+      <div className="pl-crack-wrap pointer-events-none absolute inset-0 will-change-transform">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" className="h-full w-full">
           <path
-            d={TEAR_CURVE_D}
+            d={CRACK_SVG_D}
             fill="none"
-            stroke="#F3ECDF"
-            strokeOpacity={isSplitting ? 0.96 : 0}
-            strokeWidth="16"
+            stroke="#F1E5D1"
+            strokeWidth="5"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 180ms ease' }}
           />
-          <path
-            d={TEAR_CURVE_D}
-            fill="none"
-            stroke="#8C6F47"
-            strokeOpacity={isSplitting ? 0.45 : 0}
-            strokeWidth="6"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 180ms ease' }}
-          />
-          <path d={LEFT_TEAR_FILL_D} fill={CURTAIN_HEX} />
         </svg>
+      </div>
 
-        {/* Left half of vertical 3D roasted coffee bean (layered above rim for crisp clean face) */}
-        <motion.div
-          initial={{ scale: 0.96, opacity: 0, rotate: 0 }}
-          animate={
-            isSplitting
-              ? { scale: 1, opacity: 1, rotate: -9, x: -18 }
-              : isCrack
-                ? { scale: [1, 1.055, 1], opacity: 1, rotate: 0, x: 0 }
-                : { scale: 1, opacity: 1, rotate: 0, x: 0 }
-          }
-          transition={
-            isSplitting
-              ? { duration: 1.4, ease: [0.76, 0, 0.24, 1] }
-              : isCrack
-                ? { duration: 0.42, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
-          }
-          className="pointer-events-none absolute top-1/2 -right-[132px] z-[10] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-right-[148px] sm:h-[296px] sm:w-[296px]"
-        >
-          <img
-            src={assetUrl('assets/preloader-bean-left.webp')}
-            alt=""
-            width={512}
-            height={512}
-            className="h-full w-full object-contain"
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* ─── RIGHT CURTAIN PANEL (interlocking wavy vertical torn-paper edge rips RIGHT) ─── */}
-      <motion.div
-        initial={{ x: '0%' }}
-        animate={{ x: isSplitting ? '114%' : '0%' }}
-        transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
-        className="absolute inset-y-0 right-0 w-1/2 will-change-transform"
-      >
-        <div className="h-full w-full" style={{ backgroundColor: CURTAIN_HEX }} />
-
-        {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
-        <svg
-          viewBox="0 0 120 1000"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -left-[60px] z-[1] h-full w-[120px] overflow-visible"
-        >
-          <path
-            d={TEAR_CURVE_D}
-            fill="none"
-            stroke="#F3ECDF"
-            strokeOpacity={isSplitting ? 0.96 : 0}
-            strokeWidth="16"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 180ms ease' }}
-          />
-          <path
-            d={TEAR_CURVE_D}
-            fill="none"
-            stroke="#8C6F47"
-            strokeOpacity={isSplitting ? 0.45 : 0}
-            strokeWidth="6"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 180ms ease' }}
-          />
-          <path d={RIGHT_TEAR_FILL_D} fill={CURTAIN_HEX} />
-        </svg>
-
-        {/* Right half of vertical 3D roasted coffee bean (layered above rim for crisp clean face) */}
-        <motion.div
-          initial={{ scale: 0.96, opacity: 0, rotate: 0 }}
-          animate={
-            isSplitting
-              ? { scale: 1, opacity: 1, rotate: 9, x: 18 }
-              : isCrack
-                ? { scale: [1, 1.055, 1], opacity: 1, rotate: 0, x: 0 }
-                : { scale: 1, opacity: 1, rotate: 0, x: 0 }
-          }
-          transition={
-            isSplitting
-              ? { duration: 1.4, ease: [0.76, 0, 0.24, 1] }
-              : isCrack
-                ? { duration: 0.42, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
-          }
-          className="pointer-events-none absolute top-1/2 -left-[132px] z-[10] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-left-[148px] sm:h-[296px] sm:w-[296px]"
-        >
-          <img
-            src={assetUrl('assets/preloader-bean-right.webp')}
-            alt=""
-            width={512}
-            height={512}
-            className="h-full w-full object-contain"
-          />
-        </motion.div>
-      </motion.div>
-
-      {/* Tiny roasted coffee bean crumbs puffing outward on split */}
-      {isSplitting &&
-        CRUMBS.map((c, idx) => (
-          <motion.span
-            key={idx}
-            initial={{ x: 0, y: 0, opacity: 1, rotate: 0, scale: 0.6 }}
-            animate={{ x: c.x, y: c.y, opacity: 0, rotate: c.r, scale: 1.1 }}
-            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            style={{ width: c.s, height: c.s * 0.72 }}
-            className="pointer-events-none absolute top-1/2 left-1/2 z-[15] rounded-[2px] bg-[#6E4427]"
-          />
-        ))}
-
-      {/* Subtle warm amber progress line right beneath the 3D bean (z-20 so seam never crosses it) */}
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: isSplitting || isCrack ? 0 : 1 }}
-        transition={{ duration: 0.22 }}
-        className="pointer-events-none absolute top-[calc(50%+158px)] left-1/2 z-[20] h-[2px] w-[150px] -translate-x-1/2 overflow-hidden rounded-full bg-[#C8B598]/18"
-      >
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full w-full origin-left bg-[#C8B598]"
+      {/* 7 small roasted coffee bean crumbs bursting outward on split */}
+      {CRUMBS.map((c, idx) => (
+        <span
+          key={idx}
+          className="pl-crumb pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[2px] bg-[#2C1205] will-change-transform"
+          style={{
+            width: c.size,
+            height: c.size * 0.72,
+            boxShadow: 'inset 0 0 0 1px rgba(217, 98, 43, 0.35)',
+          }}
         />
-      </motion.div>
-
-      {/* Single clean vertical wavy crack drawing down center only during crack beat */}
-      <motion.div
-        initial={{ scaleY: 0, opacity: 0 }}
-        animate={
-          isCrack
-            ? { scaleY: 1, opacity: [0, 0.85, 0.35] }
-            : { scaleY: 0, opacity: 0 }
-        }
-        transition={{ duration: isCrack ? 0.42 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute inset-y-0 left-1/2 z-[12] w-[120px] origin-center -translate-x-1/2 will-change-transform"
-      >
-        <svg viewBox="0 0 120 1000" preserveAspectRatio="none" className="h-full w-full">
-          <path
-            d={TEAR_CURVE_D}
-            fill="none"
-            stroke="#F3ECDF"
-            strokeWidth="2.8"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-      </motion.div>
+      ))}
     </div>
   );
 }
