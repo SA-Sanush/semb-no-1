@@ -15,60 +15,50 @@ interface BrewStoryProps {
 }
 
 /**
- * Chapter 02 → 03 stage on the dark espresso limewash & travertine studio backdrop.
- * The background image, left copy, and progress hairline stay viewport-locked (fixed)
- * in sync with the persistent 3D brewer + seated Davara/Tumbler, clearing cleanly
- * before #buy-box enters.
+ * Chapter 02 → 03 stage in NORMAL document flow so the dark espresso limewash wall
+ * & travertine plinth physically scroll up seamlessly from the bottom edge of the
+ * viewport right after #anatomy (matching Hero → Anatomy behavior).
  */
 export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
-  const bgOpacity = smoothstep(0.02, 0.16, progress) * overlayOpacity;
-  const decoctionOpacity = smoothstep(0.06, 0.20, progress) * overlayOpacity;
+  const decoctionOpacity = smoothstep(0.06, 0.24, progress) * overlayOpacity;
   const pourBar = clamp01((progress - 0.35) / 0.52);
 
   return (
     <section
       id="brew-story"
       aria-label="Brewing Story: Morning Decoction"
-      className="relative z-10 -mt-px h-[100svh] w-full overflow-x-clip bg-[#1D1510] pb-0"
+      className="relative z-10 -mt-px flex h-[100svh] w-full items-center overflow-hidden bg-[#1D1510] pb-0"
       style={{
         color: '#F5EFE4',
         fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
       }}
     >
-      {/* Full-bleed dark espresso limewash & travertine studio background behind the 3D canvas */}
+      {/* Normal-flow dark espresso limewash & travertine studio background scrolls up physically */}
+      <img
+        src={assetUrl('assets/how-it-works-bg.webp')}
+        alt=""
+        width={1344}
+        height={756}
+        loading="eager"
+        decoding="async"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      />
+      {/* Subtle left-edge vignette for crisp typography contrast over the limewash wall */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-10 overflow-hidden bg-[#1D1510]"
+        className="pointer-events-none absolute inset-0"
         style={{
-          opacity: bgOpacity,
-          visibility: bgOpacity > 0.01 ? 'visible' : 'hidden',
+          background:
+            'linear-gradient(90deg, rgba(20, 14, 10, 0.52) 0%, rgba(20, 14, 10, 0.18) 42%, rgba(20, 14, 10, 0.0) 68%)',
         }}
-      >
-        <img
-          src={assetUrl('assets/how-it-works-bg.webp')}
-          alt=""
-          width={1344}
-          height={756}
-          loading="eager"
-          decoding="async"
-          className="h-full w-full object-cover object-center"
-        />
-        {/* Subtle left-edge vignette for crisp typography contrast over the limewash wall */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(20, 14, 10, 0.52) 0%, rgba(20, 14, 10, 0.18) 42%, rgba(20, 14, 10, 0.0) 68%)',
-          }}
-        />
-      </div>
+      />
 
-      {/* Viewport-locked left copy synced 1:1 with the fixed 3D brewer & seated tumbler */}
+      {/* Left copy & progress hairline in normal flow inside #brew-story */}
       <div
-        className="pointer-events-none fixed inset-0 z-20 flex items-center px-6 md:px-12 2xl:px-[96px]"
+        className="pointer-events-none relative z-20 flex h-full w-full items-center px-6 md:px-12 2xl:px-[96px]"
         style={{
           opacity: decoctionOpacity,
-          visibility: decoctionOpacity > 0.01 ? 'visible' : 'hidden',
         }}
       >
         <div className="max-w-[500px]">

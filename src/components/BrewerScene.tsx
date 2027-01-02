@@ -877,30 +877,37 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
+    // Exact 1:1 DOM sync so Davara, Tumbler & contact shadow ride physically on the scrolling travertine plinth
+    // (mirroring heroOnlyGroup's 1:1 sync with the Hero stone slab!)
+    const brewSection = document.getElementById('brew-story');
+    const brewRectTop = brewSection ? brewSection.getBoundingClientRect().top : window.innerHeight;
+    const cupScrollOffsetY =
+      brewRectTop > 0 ? -(brewRectTop / Math.max(1, window.innerHeight)) * viewport.height : 0;
+    const cupInView = brewRectTop < window.innerHeight * 1.15;
+
     // Seat brass Davara flat onto the middle of the flat travertine top face (x: 0.088 ≈ 65% X, y: -0.108 ≈ 82.7% Y)
-    const cupEnter = easeInOutCubic((brewP - 0.14) / 0.24);
     if (pourCupGroupRef.current) {
-      pourCupGroupRef.current.visible = cupEnter > 0.01;
+      pourCupGroupRef.current.visible = cupInView;
       pourCupGroupRef.current.position.set(
         0.088,
-        -0.108,
+        -0.108 + cupScrollOffsetY,
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0.0);
-      pourCupGroupRef.current.scale.setScalar(0.66 * (0.94 + 0.06 * cupEnter));
+      pourCupGroupRef.current.scale.setScalar(0.66);
     }
 
-    // Grounded AO contact crease + lower-left directional shadow on the travertine stone
+    // Grounded AO contact crease + lower-left directional shadow riding 1:1 with the Davara on stone
     if (pourShadowMeshRef.current) {
-      pourShadowMeshRef.current.visible = cupEnter > 0.01;
-      pourShadowMeshRef.current.position.set(0.072, -0.1081, 0.005);
-      pourShadowMaterial.uniforms.uOpacity.value = cupEnter;
+      pourShadowMeshRef.current.visible = cupInView;
+      pourShadowMeshRef.current.position.set(0.072, -0.1081 + cupScrollOffsetY, 0.005);
+      pourShadowMaterial.uniforms.uOpacity.value = cupInView ? 1 : 0;
     }
 
-    // Start with steaming hot MILK already halfway up the tumbler (brewP: 0.16+),
+    // Start with steaming hot MILK already halfway up the tumbler,
     // then swirl dark decoction into it (0.45 → 0.85) until it becomes frothy golden filter kaapi!
     const tSec = performance.now() * 0.001;
-    const cupReveal = smoothstep(0.16, 0.28, brewP);
+    const cupReveal = cupInView ? 1 : 0;
     const fillT = easeInOutCubic((brewP - 0.45) / 0.39);
     if (pourCremaMeshesRef.current.length > 0 && pourCremaMatRef.current) {
       for (const entry of pourCremaMeshesRef.current) {
@@ -916,8 +923,8 @@ function BrewerRig({
     }
 
     // Track exact rising milk/kaapi top surface inside Tumbler rim (GLB local 0.0475 → 0.0715)
-    const cupMilkWorldY = -0.108 + 0.0475 * 0.66;
-    const cupFullTopWorldY = -0.108 + 0.0715 * 0.66;
+    const cupMilkWorldY = -0.108 + cupScrollOffsetY + 0.0475 * 0.66;
+    const cupFullTopWorldY = -0.108 + cupScrollOffsetY + 0.0715 * 0.66;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
     // Tapered glossy espresso stream falling strictly plumb from Base_Ring into swirling milk center
