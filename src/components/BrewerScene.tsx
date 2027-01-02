@@ -223,6 +223,8 @@ function BrewerRig({
   const pourCremaMeshRef = useRef<THREE.Mesh | null>(null);
   const pourCremaFullYRef = useRef<number>(0.070);
   const pourCremaMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
+  const pourStreamMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
 
   // Frame-rate independent damped state refs
   const travelRef = useRef(0);
@@ -613,6 +615,30 @@ function BrewerRig({
       pourCremaMatRef.current.opacity = cremaOpacity;
     }
 
+    // Continuous 3D glossy espresso stream in exact shared world space (x=0.064, z=0.0)
+    // Guarantees zero drift whether #brew-story is pinned or still scrolling into view.
+    if (pourStreamMeshRef.current && pourStreamMatRef.current) {
+      const shootIn = smoothstep(0.40, 0.46, brewP);
+      const taperOut = 1 - smoothstep(0.81, 0.87, brewP);
+      const active = shootIn * taperOut;
+      const visibleStream = active > 0.01;
+      pourStreamMeshRef.current.visible = visibleStream;
+
+      if (visibleStream) {
+        // Top anchors inside brewer bottom lip (-0.016); bottom enters tumbler rim (-0.088)
+        const topY = -0.016;
+        const targetBottomY = -0.088;
+        const curBottomY = THREE.MathUtils.lerp(topY - 0.004, targetBottomY, shootIn);
+        const h = Math.max(0.002, topY - curBottomY);
+        const pulse = 1 + Math.sin(performance.now() * 0.018) * 0.08;
+        const radiusScale = Math.max(0.05, taperOut) * pulse;
+
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.0);
+        pourStreamMeshRef.current.scale.set(radiusScale, h, radiusScale);
+        pourStreamMatRef.current.opacity = clamp01(active * 1.15);
+      }
+    }
+
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
     const heroShadowFade = 1 - smoothstep(0.0, 0.04, p);
 
@@ -689,6 +715,27 @@ function BrewerRig({
       >
         <primitive object={pourCupScene} />
       </group>
+
+      {/* Glossy 3D espresso decoction stream bridging Lower_Chamber lip straight into Tumbler rim */}
+      <mesh
+        ref={pourStreamMeshRef}
+        visible={false}
+        position={[0.064, -0.052, 0.0]}
+        renderOrder={2}
+      >
+        <cylinderGeometry args={[0.0036, 0.0028, 1, 20, 1, false]} />
+        <meshPhysicalMaterial
+          ref={pourStreamMatRef}
+          color="#241108"
+          roughness={0.07}
+          metalness={0.06}
+          clearcoat={1}
+          clearcoatRoughness={0.05}
+          envMapIntensity={0.85}
+          transparent
+          opacity={0}
+        />
+      </mesh>
     </>
   );
 }

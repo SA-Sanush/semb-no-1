@@ -1,6 +1,3 @@
-import { useEffect, useState } from 'react';
-import { PourSequence } from './PourSequence';
-
 function clamp01(x: number): number {
   return Math.max(0, Math.min(1, x));
 }
@@ -12,34 +9,20 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 
 interface BrewStoryProps {
   progress: number;
-  progressRef: React.MutableRefObject<number>;
+  progressRef?: React.MutableRefObject<number>;
 }
 
 /**
  * Chapter 02 → 03 pinned narrative stage on warm parchment-cream canvas (#EFE8DA → #E8DEC9).
- * The persistent 3D brass brewer re-assembles directly above the transparent Mantaflow pour
- * stream; a clean soft mask clips the coarse lower collision shape so only the sleek falling
- * espresso stream appears exiting the spout before sliding directly into the ₹2,390 buy box.
+ * The persistent 3D brass brewer re-assembles directly above a continuous 3D glossy espresso
+ * stream (rendered inside BrewerScene in shared world space for zero scroll-pin drift) that
+ * fills the tumbler smoothly before clearing cleanly ahead of #buy-box.
  */
-export function BrewStory({ progress, progressRef }: BrewStoryProps) {
+export function BrewStory({ progress }: BrewStoryProps) {
   // Chapter transitions: LET IT BLOOM (0.0 → 0.44) → MORNING DECOCTION (0.44 → 1.0)
   const bloomOpacity = 1 - smoothstep(0.36, 0.46, progress);
   const decoctionOpacity = smoothstep(0.44, 0.54, progress);
   const pourBar = clamp01((progress - 0.35) / 0.60);
-
-  // Project exact world x=0.064 relative to camera lookAt.x=0.012 across any desktop aspect ratio
-  const [streamLeftPct, setStreamLeftPct] = useState(60.3);
-  useEffect(() => {
-    const updateCenter = () => {
-      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-      const visHeight = 2 * 0.4938 * Math.tan((32 * Math.PI) / 360);
-      const visWidth = visHeight * aspect;
-      setStreamLeftPct(50 + ((0.064 - 0.012) / visWidth) * 100);
-    };
-    updateCenter();
-    window.addEventListener('resize', updateCenter, { passive: true });
-    return () => window.removeEventListener('resize', updateCenter);
-  }, []);
 
   return (
     <section
@@ -102,20 +85,6 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
 
           {/* Right focal stage: live 3D re-assembled brass brewer sits above this clipped stream */}
           <div className="relative hidden h-[78vh] lg:col-span-7 lg:block" />
-        </div>
-
-        {/* Stream-only PourSequence aligned plumb from Lower_Chamber lip (58%) straight into Tumbler rim (72.3%) */}
-        <div
-          className="pointer-events-none absolute top-[56.5%] z-10 hidden h-[17.5%] w-[88px] -translate-x-1/2 overflow-hidden lg:block"
-          style={{
-            left: `${streamLeftPct.toFixed(2)}%`,
-            maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
-          }}
-        >
-          <PourSequence progressRef={progressRef} className="h-full w-full" />
         </div>
 
         {/* Subtle bottom-left brew progress hairline */}
