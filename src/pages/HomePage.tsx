@@ -96,54 +96,52 @@ export function HomePage({
         <section
           id="specs"
           aria-label="Engineering problem and visual brewing & dispatch timeline"
-          className="bg-[#F5F1E8] py-16 md:py-24"
+          className="bg-[#F5F1E8] py-12 md:py-16 lg:py-20"
           style={{
             fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
           }}
         >
-          <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 2xl:px-[88px]">
-            {/* Top Row: Two Leaks (45% Headline | 55% Split Columns) — unified Nippo voice */}
-            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="lg:col-span-5">
-                <h2 className="text-[30px] leading-[1.12] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[34px] md:text-[38px]">
+          <div className="mx-auto w-full max-w-[1680px] px-6 md:px-10 lg:px-14 2xl:px-16">
+            {/* Top Row: Two Leaks — shares the exact 3-column grid with Brewing & Dispatch below */}
+            <div className="grid grid-cols-1 items-start gap-8 md:gap-10 lg:grid-cols-3 lg:items-center">
+              <div>
+                <h2 className="text-[32px] leading-[1.08] font-medium tracking-[-0.025em] text-[#1C140E] sm:text-[38px] md:text-[42px] xl:text-[48px]">
                   Two leaks ruin most Indian hardware product pages before
                   checkout.
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-7">
-                <div>
-                  <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
-                    Hardware leak: thin ~0.5 mm walls
-                  </h3>
-                  <p className="mt-2.5 text-[14px] leading-[1.6] text-[#4F4236]">
-                    Thin ~0.5 mm filters dent easily, shed brass taste, and
-                    wobble on kitchen counters.
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-[19px] leading-[1.25] font-semibold text-[#1C140E] md:text-[21px]">
+                  Hardware leak: thin ~0.5 mm walls
+                </h3>
+                <p className="mt-3 text-[16px] leading-[1.58] text-[#4F4236] md:text-[17px]">
+                  Thin ~0.5 mm filters dent easily, shed brass taste, and wobble
+                  on kitchen counters.
+                </p>
+              </div>
 
-                <div>
-                  <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
-                    Checkout leak: hidden fees & COD loss
-                  </h3>
-                  <p className="mt-2.5 text-[14px] leading-[1.6] text-[#4F4236]">
-                    Unclear delivery dates and buried UPI options drive failed
-                    doorstep delivery attempts.
-                  </p>
-                </div>
+              <div>
+                <h3 className="text-[19px] leading-[1.25] font-semibold text-[#1C140E] md:text-[21px]">
+                  Checkout leak: hidden fees & COD loss
+                </h3>
+                <p className="mt-3 text-[16px] leading-[1.58] text-[#4F4236] md:text-[17px]">
+                  Unclear delivery dates and buried UPI options drive failed
+                  doorstep delivery attempts.
+                </p>
               </div>
             </div>
 
-            {/* Brewing steps — circular macro studio photos on open grid */}
-            <div className="mt-14 md:mt-16">
-              <h3 className="text-[18px] font-medium tracking-[-0.01em] text-[#1C140E]">
+            {/* Brewing steps — circular macro studio photos on open 3-column grid */}
+            <div className="mt-12 md:mt-14">
+              <h3 className="text-[22px] font-medium tracking-[-0.015em] text-[#1C140E] md:text-[26px]">
                 Brewing on your counter
               </h3>
 
-              <div className="mt-7 grid grid-cols-1 gap-10 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-3">
                 {BREW_STEPS.map((step) => (
-                  <div key={step.title} className="flex items-start gap-5">
-                    <div className="h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border border-[#1C140E]/12 bg-[#EDE6D8] sm:h-[96px] sm:w-[96px]">
+                  <div key={step.title} className="flex items-start gap-5 xl:gap-6">
+                    <div className="h-[104px] w-[104px] shrink-0 overflow-hidden rounded-full border border-[#1C140E]/12 bg-[#EDE6D8] sm:h-[116px] sm:w-[116px] xl:h-[132px] xl:w-[132px]">
                       <img
                         src={assetUrl(step.image)}
                         alt={step.alt}
@@ -154,10 +152,10 @@ export function HomePage({
                       />
                     </div>
                     <div className="min-w-0 flex-1 pt-0.5">
-                      <h4 className="text-[15px] leading-[1.3] font-semibold text-[#1C140E]">
+                      <h4 className="text-[18px] leading-[1.25] font-semibold text-[#1C140E] md:text-[19.5px]">
                         {step.title}
                       </h4>
-                      <p className="mt-2 text-[13.5px] leading-[1.58] text-[#4F4236]">
+                      <p className="mt-2.5 text-[15.5px] leading-[1.55] text-[#4F4236] md:text-[16.5px]">
                         {step.body}
                       </p>
                     </div>
@@ -166,19 +164,19 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Order & dispatch steps — clean open typography with zero divider lines */}
-            <div className="mt-14 md:mt-16">
-              <h3 className="text-[18px] font-medium tracking-[-0.01em] text-[#1C140E]">
+            {/* Order & dispatch steps — clean open 3-column typography aligned flush above */}
+            <div className="mt-12 md:mt-14">
+              <h3 className="text-[22px] font-medium tracking-[-0.015em] text-[#1C140E] md:text-[26px]">
                 Order and dispatch
               </h3>
 
-              <div className="mt-7 grid grid-cols-1 gap-10 lg:grid-cols-3">
+              <div className="mt-6 grid grid-cols-1 gap-8 md:gap-10 lg:grid-cols-3">
                 {DISPATCH_STEPS.map((step) => (
                   <div key={step.title}>
-                    <h4 className="text-[15px] leading-[1.3] font-semibold text-[#1C140E]">
+                    <h4 className="text-[18px] leading-[1.25] font-semibold text-[#1C140E] md:text-[19.5px]">
                       {step.title}
                     </h4>
-                    <p className="mt-2 text-[13.5px] leading-[1.58] text-[#4F4236]">
+                    <p className="mt-2.5 text-[15.5px] leading-[1.55] text-[#4F4236] md:text-[16.5px]">
                       {step.body}
                     </p>
                   </div>
