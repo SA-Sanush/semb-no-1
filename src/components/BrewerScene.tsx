@@ -712,7 +712,7 @@ function BrewerRig({
       const pitchSweep = Math.sin(t1 * Math.PI) * -0.26;
       brewerGroupRef.current.rotation.x = THREE.MathUtils.lerp(
         THREE.MathUtils.lerp(0.04, -0.06, t1) + pitchSweep,
-        0.04,
+        0.0,
         brewGlide,
       );
 
@@ -737,7 +737,7 @@ function BrewerRig({
         THREE.MathUtils.lerp(-0.125, -0.088, cupEnter),
         0.0,
       );
-      pourCupGroupRef.current.rotation.set(0.04, 0.0, 0);
+      pourCupGroupRef.current.rotation.set(0.0, 0.0, 0);
       pourCupGroupRef.current.scale.setScalar(0.59 * (0.94 + 0.06 * cupEnter));
     }
 
@@ -757,10 +757,10 @@ function BrewerRig({
 
     // Track exact rising crema top surface inside Tumbler rim (centered plumb with spout)
     const cupFloorWorldY = -0.088 + 0.010 * 0.59;
-    const cupFullTopWorldY = -0.088 + 0.068 * 0.59;
+    const cupFullTopWorldY = -0.088 + 0.064 * 0.59;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupFloorWorldY, cupFullTopWorldY, fillT);
 
-    // Tapered glossy espresso stream anchored from spout dead-center into rising crema surface
+    // Tapered glossy espresso stream falling clearly OVER the back rim into dead center of crema
     if (pourStreamMeshRef.current) {
       const shootIn = smoothstep(0.40, 0.455, brewP);
       const cutOut = smoothstep(0.82, 0.87, brewP);
@@ -769,13 +769,14 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        const topY = -0.004;
-        const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY - 0.002;
+        const topY = -0.008;
+        const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, targetBottomY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
 
-        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.002);
+        // z = +0.018 keeps the stream in front of the back rim and landing dead-center on the crema
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.018);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
         pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
@@ -788,9 +789,9 @@ function BrewerRig({
       const rippleActive = smoothstep(0.455, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.002);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.018);
         pourRippleMaterial.uniforms.uTime.value = tSec;
-        pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.72;
+        pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }
     }
 
@@ -878,8 +879,8 @@ function BrewerRig({
       <mesh
         ref={pourStreamMeshRef}
         visible={false}
-        position={[0.064, -0.052, 0.0]}
-        renderOrder={2}
+        position={[0.064, -0.052, 0.018]}
+        renderOrder={4}
         material={pourStreamMaterial}
       >
         <cylinderGeometry args={[0.0030, 0.0017, 1, 28, 12, false]} />
@@ -889,9 +890,9 @@ function BrewerRig({
       <mesh
         ref={pourRippleMeshRef}
         visible={false}
-        position={[0.064, -0.072, 0.0]}
+        position={[0.064, -0.072, 0.018]}
         rotation={[-Math.PI / 2, 0, 0]}
-        renderOrder={3}
+        renderOrder={5}
         material={pourRippleMaterial}
       >
         <planeGeometry args={[0.026, 0.026]} />

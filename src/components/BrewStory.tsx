@@ -27,7 +27,7 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
       aria-label="Brewing Story: Morning Decoction"
       className="relative z-10 h-[100svh] w-full overflow-x-clip pb-0"
       style={{
-        background: 'linear-gradient(180deg, #EFE8DA 0%, #E8DEC9 100%)',
+        background: 'linear-gradient(180deg, #EDE8DF 0%, #EFE8DA 28%, #E8DEC9 100%)',
         color: '#1C140E',
         fontFamily: '"Nippo", "IBM Plex Sans", system-ui, sans-serif',
       }}
