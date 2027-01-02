@@ -858,13 +858,14 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Exits cleanly beneath base ring center and lands visibly in front of the back rim
+        // Exits cleanly from brewer base ring center down into the exact center of the swirling milk vortex
         const topY = -0.011;
-        const curBottomY = THREE.MathUtils.lerp(topY - 0.003, liquidTopWorldY, shootIn);
+        const splashTargetY = liquidTopWorldY - 0.018;
+        const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
 
-        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.011);
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.022);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
         pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
@@ -877,7 +878,7 @@ function BrewerRig({
       const rippleActive = smoothstep(0.45, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.011);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY - 0.017, 0.022);
         pourRippleMaterial.uniforms.uTime.value = tSec;
         pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }
