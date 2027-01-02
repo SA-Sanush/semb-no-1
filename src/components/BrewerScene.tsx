@@ -858,8 +858,8 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Start cleanly at the exact bottom lip of the black base ring (zero overlap on front wall)
-        const topY = -0.008;
+        // Tuck stream slightly higher right beneath the center underside of the base ring
+        const topY = -0.0045;
         const splashTargetY = liquidTopWorldY - 0.018;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
