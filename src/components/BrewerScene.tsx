@@ -224,7 +224,62 @@ function BrewerRig({
   const pourCremaFullYRef = useRef<number>(0.070);
   const pourCremaMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
-  const pourStreamMatRef = useRef<THREE.MeshPhysicalMaterial | null>(null);
+
+  const pourStreamMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uOpacity: { value: 0 },
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormalView = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          void main() {
+            // Subtle vertical flow ripples falling downward
+            float flow = 0.5 + 0.5 * sin(vUv.y * 22.0 + uTime * 9.5);
+            float streak = 0.5 + 0.5 * sin(vUv.x * 18.84955 + vUv.y * 6.0);
+            float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.7);
+
+            // Espresso core → warm amber vertical specular highlight
+            vec3 espressoCore = vec3(0.11, 0.048, 0.022);
+            vec3 warmRoast = vec3(0.32, 0.16, 0.068);
+            vec3 amberHighlight = vec3(0.76, 0.50, 0.24);
+
+            // Subtle upper-to-lower amber sheen catching overhead light
+            float verticalGlow = smoothstep(0.0, 0.85, vUv.y) * 0.45 + 0.12;
+            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.6)), 6.0) * (0.55 + 0.45 * flow);
+
+            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.72 + streak * 0.22);
+            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.22);
+
+            // Soften very top and bottom ends slightly so stream merges seamlessly
+            float edgeFade = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
+            gl_FragColor = vec4(col, uOpacity * edgeFade * 0.96);
+          }
+        `,
+      }),
+    [],
+  );
+
+  useEffect(() => () => pourStreamMaterial.dispose(), [pourStreamMaterial]);
 
   // Frame-rate independent damped state refs
   const travelRef = useRef(0);
@@ -617,7 +672,7 @@ function BrewerRig({
 
     // Continuous 3D glossy espresso stream in exact shared world space (x=0.064, z=0.0)
     // Guarantees zero drift whether #brew-story is pinned or still scrolling into view.
-    if (pourStreamMeshRef.current && pourStreamMatRef.current) {
+    if (pourStreamMeshRef.current) {
       const shootIn = smoothstep(0.40, 0.46, brewP);
       const taperOut = 1 - smoothstep(0.81, 0.87, brewP);
       const active = shootIn * taperOut;
@@ -630,12 +685,14 @@ function BrewerRig({
         const targetBottomY = -0.088;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.004, targetBottomY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
-        const pulse = 1 + Math.sin(performance.now() * 0.018) * 0.08;
+        const tSec = performance.now() * 0.001;
+        const pulse = 1 + Math.sin(tSec * 16.0) * 0.06;
         const radiusScale = Math.max(0.05, taperOut) * pulse;
 
         pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.0);
         pourStreamMeshRef.current.scale.set(radiusScale, h, radiusScale);
-        pourStreamMatRef.current.opacity = clamp01(active * 1.15);
+        pourStreamMaterial.uniforms.uTime.value = tSec;
+        pourStreamMaterial.uniforms.uOpacity.value = clamp01(active * 1.15);
       }
     }
 
@@ -716,25 +773,15 @@ function BrewerRig({
         <primitive object={pourCupScene} />
       </group>
 
-      {/* Glossy 3D espresso decoction stream bridging Lower_Chamber lip straight into Tumbler rim */}
+      {/* Silky narrower 3D espresso stream with warm vertical amber highlight gradient */}
       <mesh
         ref={pourStreamMeshRef}
         visible={false}
         position={[0.064, -0.052, 0.0]}
         renderOrder={2}
+        material={pourStreamMaterial}
       >
-        <cylinderGeometry args={[0.0036, 0.0028, 1, 20, 1, false]} />
-        <meshPhysicalMaterial
-          ref={pourStreamMatRef}
-          color="#241108"
-          roughness={0.07}
-          metalness={0.06}
-          clearcoat={1}
-          clearcoatRoughness={0.05}
-          envMapIntensity={0.85}
-          transparent
-          opacity={0}
-        />
+        <cylinderGeometry args={[0.0024, 0.0017, 1, 24, 1, false]} />
       </mesh>
     </>
   );

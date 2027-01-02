@@ -43,6 +43,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
   const location = useLocation();
   const [activeSection, setActiveSection] = useState<string>('');
   const [overHero, setOverHero] = useState<boolean>(location.pathname === '/');
+  const [pastAnatomy, setPastAnatomy] = useState<boolean>(false);
 
   const isHome = location.pathname === '/';
 
@@ -50,6 +51,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     if (!isHome) {
       setActiveSection('');
       setOverHero(false);
+      setPastAnatomy(false);
       return;
     }
 
@@ -57,6 +59,9 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
     const updateActive = () => {
       const heroThreshold = Math.max(160, window.innerHeight * 0.45);
       setOverHero(window.scrollY < heroThreshold);
+
+      const brewEl = document.getElementById('brew-story');
+      setPastAnatomy(Boolean(brewEl && brewEl.getBoundingClientRect().top <= 84));
 
       const threshold = 56 + window.innerHeight * 0.25;
       let current = '';
@@ -136,13 +141,17 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
 
     const onAnatomyLight = transparent && !overHero && activeSection === 'anatomy';
     const useLightText = transparent && overHero;
-    const useDarkFixedText = onAnatomyLight;
+    const useDarkFixedText = onAnatomyLight || (transparent && pastAnatomy);
 
     return (
       <header
         className={
           transparent
-            ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full bg-transparent transition-colors duration-200 ${
+            ? `fixed top-0 right-0 left-0 z-40 h-[84px] w-full transition-colors duration-200 ${
+                pastAnatomy
+                  ? 'border-b border-[#1C140E]/10 bg-[#EFE8DA]/95 text-[#1C140E] backdrop-blur-sm'
+                  : 'bg-transparent'
+              } ${
                 useLightText
                   ? 'text-[#EDE1CE]'
                   : useDarkFixedText
@@ -178,7 +187,7 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
               ? `text-[22px] 2xl:text-[28px] ${
                   overHero
                     ? 'text-[#EDE1CE]'
-                    : onAnatomyLight
+                    : onAnatomyLight || pastAnatomy
                       ? 'text-[#1C140E]'
                       : 'text-ink-primary'
                 }`
