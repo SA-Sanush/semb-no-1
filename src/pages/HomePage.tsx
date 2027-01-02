@@ -74,16 +74,17 @@ export function HomePage({
       {/* 0. Persistent 3D Semb Kaapi Hero → Exploded Anatomy → Morning Decoction Stage */}
       <Experience />
 
-      {/* 1..3: Dark Espresso Buy-Box flowing directly into Warm Ivory editorial storefront */}
+      {/* 1. Dark Espresso Buy-Box (stacking context open so live z-20 3D brewer shows over bg and behind CTA) */}
+      <HeroBuyBox
+        selectedVariant={selectedVariant}
+        onSelectVariant={onSelectVariant}
+        onVerifiedPincode={onVerifiedPincode}
+        onBuyUpi={onBuyUpi}
+        onBuyCod={onBuyCod}
+      />
+
+      {/* 2..3: Solid z-30 Warm Ivory editorial storefront slides cleanly over the z-20 <Canvas> */}
       <div className="relative z-30 bg-[#F5F1E8] text-[#1C140E]">
-        {/* 1. Dark Espresso Buy-Box Band (locked untouched) */}
-        <HeroBuyBox
-          selectedVariant={selectedVariant}
-          onSelectVariant={onSelectVariant}
-          onVerifiedPincode={onVerifiedPincode}
-          onBuyUpi={onBuyUpi}
-          onBuyCod={onBuyCod}
-        />
 
         {/* 2. Row 1 — Problem Statement + How It Works (2-column warm ivory band) */}
         <section

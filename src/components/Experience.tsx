@@ -53,10 +53,15 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        // Keep settled brewer + full tumbler crisp (opacity: 1) while #brew-story is still visible;
-        // the solid z-30 #buy-box slides cleanly over the z-20 <Canvas> as the user scrolls down.
-        const brewStillVisible = brewRect ? brewRect.bottom > 0 : rect.bottom > 0;
-        const inStage = brewStillVisible && rect.top < vh;
+        // Keep settled brewer + full scene crisp (opacity: 1) through #buy-box as well;
+        // the solid z-30 #specs warm ivory band slides cleanly over the z-20 <Canvas>.
+        const buyEl = document.getElementById('buy-box');
+        const buyStillVisible = buyEl
+          ? buyEl.getBoundingClientRect().bottom > 0
+          : brewRect
+            ? brewRect.bottom > 0
+            : rect.bottom > 0;
+        const inStage = buyStillVisible && rect.top < vh;
         setCanvasActive(inStage);
         setCanvasVisible(inStage);
         setCanvasOpacity(1);

@@ -458,11 +458,12 @@ function BrewerRig({
 
   useEffect(() => () => pourStreamMaterial.dispose(), [pourStreamMaterial]);
 
-  // Frame-rate independent damped state refs (shared feel across Hero → Anatomy → BrewStory)
+  // Frame-rate independent damped state refs (shared feel across Hero → Anatomy → BrewStory → BuyBox)
   const travelRef = useRef(0);
   const brewGlideRef = useRef(0);
   const reassembleRef = useRef(0);
   const pourRunRef = useRef(0);
+  const buyGlideRef = useRef(0);
   const partRefs = useRef({
     lid: 0,
     upper: 0,
@@ -830,22 +831,36 @@ function BrewerRig({
       );
     }
 
-    // Measure #brew-story once per frame:
-    //  - Entering (top > 0): cup/shadow ride UP 1:1 from bottom edge with the travertine plinth.
-    //  - Pinned (top <= 0 && bottom >= vh): everything sits rock-solid while pouring 0 → 100%.
-    //  - Unpinning (bottom < vh): brewer, cup, shadow, and steam ride UP 1:1 into #buy-box!
+    // Measure #brew-story AND #buy-box once per frame for one unbroken Keyframe A → B → C → D timeline:
+    //  - Entering #brew-story (top > 0): cup/shadow ride UP 1:1 from bottom edge with the travertine plinth.
+    //  - Pinned #brew-story (top <= 0 && bottom >= vh): everything sits rock-solid while pouring 0 → 100%.
+    //  - Entering #buy-box (buyGlide: 0 → 1): Davara/stream exit cleanly while the SAME brewer glides rightward
+    //    and seats flat onto the #buy-box travertine plinth with its own AO contact shadow!
     const vh = Math.max(1, window.innerHeight);
     const brewSection = document.getElementById('brew-story');
+    const buySection = document.getElementById('buy-box');
     const brewRect = brewSection ? brewSection.getBoundingClientRect() : null;
+    const buyRect = buySection ? buySection.getBoundingClientRect() : null;
     const brewRectTop = brewRect ? brewRect.top : vh;
     const brewRectBottom = brewRect ? brewRect.bottom : vh * 2;
+    const buyRectTop = buyRect ? buyRect.top : vh * 2;
+
+    const targetBuyGlide = buyRect ? clamp01(1 - buyRectTop / vh) : 0;
+    buyGlideRef.current = THREE.MathUtils.damp(buyGlideRef.current, targetBuyGlide, 1.05, dt);
+    if (targetBuyGlide === 0 && buyGlideRef.current < 0.0005) buyGlideRef.current = 0;
+    const buyGlide = buyGlideRef.current;
+
     const enterShiftY =
       brewRectTop > 0 ? -(brewRectTop / vh) * viewport.height : 0;
     const exitLiftY =
-      brewRectBottom < vh ? ((vh - brewRectBottom) / vh) * viewport.height : 0;
+      brewRectBottom < vh && targetBuyGlide < 0.02
+        ? ((vh - brewRectBottom) / vh) * viewport.height
+        : 0;
+    const buyExitLiftY =
+      buyRectTop < 0 ? -(buyRectTop / vh) * viewport.height : 0;
     const cupScrollOffsetY = brewRectTop > 0 ? enterShiftY : exitLiftY;
-    const cupInView = brewRectTop < vh * 1.15;
-    const cupSeated = smoothstep(24, -4, brewRectTop);
+    const cupInView = brewRectTop < vh * 1.15 && buyGlide < 0.42;
+    const cupSeated = smoothstep(24, -4, brewRectTop) * (1 - smoothstep(0.0, 0.25, buyGlide));
 
     // Subtle wheel-responsive camera micro-drift during the pinned pour so the frame always feels alive
     const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
@@ -869,7 +884,11 @@ function BrewerRig({
     const baseAnatomyScale =
       THREE.MathUtils.lerp(0.85, 0.86, t1) *
       (1 - 0.19 * explodePresence);
-    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.56, brewGlide);
+    const scale = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(baseAnatomyScale, 0.56, brewGlide),
+      0.78,
+      buyGlide,
+    );
 
     if (brewerGroupRef.current) {
       // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
@@ -881,12 +900,20 @@ function BrewerRig({
       const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
-      // Locked plumb at x = 0.088 (~65% viewport X) centered directly above the seated Davara & Tumbler
-      // Subtle vertical micro-settle during the pour keeps the brewer feeling physically responsive
+      // Keyframe C: x=0.088, y=-0.016 above seated Davara → Keyframe D: x=0.112 (~69% X), y=-0.110 flush on plinth
       const brewerMicroY = Math.sin(rawPourScroll * Math.PI) * -0.0025 * cupSeated;
-      brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
-      brewerGroupRef.current.position.y =
-        THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY + exitLiftY;
+      const targetBrewerX = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(arcX, 0.088, brewGlide),
+        0.112,
+        buyGlide,
+      );
+      const targetBrewerY = THREE.MathUtils.lerp(
+        THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + brewerMicroY + exitLiftY,
+        -0.110 + buyExitLiftY,
+        buyGlide,
+      );
+      brewerGroupRef.current.position.x = targetBrewerX;
+      brewerGroupRef.current.position.y = targetBrewerY;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -898,11 +925,11 @@ function BrewerRig({
         brewGlide,
       );
 
-      // Smooth ~205° continuous spin so spun-brass light rolls around the barrel
+      // Smooth ~205° continuous spin + gentle showcase turn settling onto the #buy-box plinth
       brewerGroupRef.current.rotation.y =
-        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn * splitMult + 0.35 * brewGlide;
+        -0.18 + Math.PI * 1.15 * t1 + 0.10 * pr.lowerTurn * splitMult + 0.35 * brewGlide + 0.55 * buyGlide;
 
-      // Organic banking sway: leans left while curving left, rights itself smoothly at Anatomy & BrewStory
+      // Organic banking sway: leans left while curving left, rights itself smoothly at Anatomy, BrewStory & BuyBox
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45) * splitMult;
 
@@ -910,23 +937,35 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Seat brass Davara flat onto the travertine top face (x: 0.088 ≈ 65% X, y: -0.110 ≈ 83.3% Y)
+    // Seat brass Davara flat onto the travertine top face during #brew-story,
+    // fading cleanly out as the brewer descends onto the #buy-box plinth.
+    const cupFade = 1 - smoothstep(0.04, 0.34, buyGlide);
     if (pourCupGroupRef.current) {
-      pourCupGroupRef.current.visible = cupInView;
+      pourCupGroupRef.current.visible = cupInView && cupFade > 0.02;
       pourCupGroupRef.current.position.set(
         0.088,
-        -0.110 + cupScrollOffsetY,
+        -0.110 + cupScrollOffsetY - buyGlide * 0.025,
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0.0);
-      pourCupGroupRef.current.scale.setScalar(0.66);
+      pourCupGroupRef.current.scale.setScalar(0.66 * (0.9 + 0.1 * cupFade));
     }
 
-    // Grounded AO contact crease + lower-left directional shadow riding 1:1 with the Davara on stone
+    // Grounded AO contact crease + lower-left directional shadow:
+    // tracks the Davara foot during #brew-story and glides smoothly under the seated brewer foot at #buy-box!
     if (pourShadowMeshRef.current) {
-      pourShadowMeshRef.current.visible = cupInView;
-      pourShadowMeshRef.current.position.set(0.072, -0.1101 + cupScrollOffsetY, 0.005);
-      pourShadowMaterial.uniforms.uOpacity.value = cupInView ? 1 : 0;
+      const showShadow = brewRectTop < vh * 1.15 || buyGlide > 0.01;
+      const shadowX = THREE.MathUtils.lerp(0.072, 0.096, buyGlide);
+      const shadowY = THREE.MathUtils.lerp(
+        -0.1101 + cupScrollOffsetY,
+        -0.1101 + buyExitLiftY,
+        buyGlide,
+      );
+      const shadowScale = THREE.MathUtils.lerp(1.0, 1.08, buyGlide);
+      pourShadowMeshRef.current.visible = showShadow;
+      pourShadowMeshRef.current.position.set(shadowX, shadowY, 0.005);
+      pourShadowMeshRef.current.scale.set(shadowScale, shadowScale, 1);
+      pourShadowMaterial.uniforms.uOpacity.value = showShadow ? 1 : 0;
     }
 
     // Lock the pour strictly to Keyframe C: BOTH the Davara/Tumbler must be seated on the plinth

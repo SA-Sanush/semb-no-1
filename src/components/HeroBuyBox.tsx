@@ -103,32 +103,33 @@ export function HeroBuyBox({
       className="relative w-full overflow-x-clip bg-[#1D1510] text-[#F5EFE4]"
       style={{ fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif' }}
     >
-      {/* Full-bleed dark espresso limewash plaster & travertine plinth stage */}
-      <div className="relative min-h-[640px] w-full overflow-hidden md:min-h-[680px] 2xl:min-h-[760px]">
+      {/* Clean empty dark espresso limewash plaster & travertine plinth stage for the live 3D brewer */}
+      <div className="relative min-h-[100svh] w-full overflow-hidden">
         <img
-          src={assetUrl('assets/buy-box-stage.webp')}
-          alt="Assembled Semb No. 1 spun brass filter coffee brewer alongside the exploded lid, perforated disc, and upper chamber on a travertine plinth"
+          src={assetUrl('assets/buy-box-bg.webp')}
+          alt=""
           width={1344}
           height={756}
           loading="lazy"
           decoding="async"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
         />
 
         {/* Soft left-edge scrim keeping parchment typography razor-sharp over the limewash wall */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 z-[1]"
           style={{
             background:
-              'linear-gradient(90deg, rgba(22, 16, 12, 0.86) 0%, rgba(22, 16, 12, 0.62) 42%, rgba(22, 16, 12, 0.14) 68%, rgba(22, 16, 12, 0.05) 100%)',
+              'linear-gradient(90deg, rgba(22, 16, 12, 0.86) 0%, rgba(22, 16, 12, 0.56) 44%, rgba(22, 16, 12, 0.12) 68%, rgba(22, 16, 12, 0.02) 100%)',
           }}
         />
 
-        {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[640px] w-full max-w-[1440px] flex-col justify-between px-6 pt-20 pb-10 md:min-h-[680px] md:px-12 md:pt-24 md:pb-12 2xl:min-h-[760px] 2xl:px-[88px]">
+        {/* Foreground content (z-30 sits cleanly above the z-20 persistent 3D <Canvas>) */}
+        <div className="relative z-30 mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col justify-center px-6 pt-24 pb-16 md:px-12 2xl:px-[88px]">
           {/* Left editorial buy column */}
-          <div className="my-auto max-w-[660px]">
+          <div className="max-w-[600px] lg:w-[46vw] lg:max-w-[640px]">
             <p className="num-code text-[12px] tracking-[0.16em] text-[#C8B598] uppercase">
               SMB-01 — Morning Decoction
             </p>
@@ -296,15 +297,12 @@ export function HeroBuyBox({
                 </button>
               </div>
             </div>
-          </div>
-
-          {/* Quiet micro-caption anchored beneath the right-side travertine ledge */}
-          <div className="mt-12 flex justify-end">
-            <p className="font-mono text-[11.5px] tracking-[0.04em] text-[#D8CEC0]/80">
+            {/* Quiet micro-caption placed cleanly beneath the left CTA block (zero overlap with the 3D brewer) */}
+            <p className="mt-8 font-mono text-[11.5px] tracking-[0.04em] text-[#D8CEC0]/75">
               <span>1.4 mm Spun Brass</span>
-              <span className="mx-3 text-[#C8B598]/60" aria-hidden="true">|</span>
+              <span className="mx-2.5 text-[#C8B598]/55" aria-hidden="true">|</span>
               <span>0.8 mm Perforation Grid</span>
-              <span className="mx-3 text-[#C8B598]/60" aria-hidden="true">|</span>
+              <span className="mx-2.5 text-[#C8B598]/55" aria-hidden="true">|</span>
               <span>Turned Solid Brass Finial</span>
             </p>
           </div>
