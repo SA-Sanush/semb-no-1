@@ -252,15 +252,15 @@ function BrewerRig({
           void main() {
             // Tighter, darker contact crease directly beneath the Davara foot ring,
             // tapering softly toward the lower-left (window light from upper right).
-            vec2 cAO = (vUv - vec2(0.62, 0.51)) * vec2(2.85, 3.35);
+            vec2 cAO = (vUv - vec2(0.62, 0.51)) * vec2(2.9, 3.4);
             float dAO = length(cAO);
-            float aoCrease = smoothstep(0.76, 0.0, dAO) * 0.94;
+            float aoCrease = smoothstep(0.72, 0.0, dAO) * 0.98;
 
             vec2 cCast = (vUv - vec2(0.45, 0.49)) * vec2(2.15, 2.65);
             float dCast = length(cCast);
-            float castShadow = smoothstep(1.0, 0.12, dCast) * 0.54;
+            float castShadow = smoothstep(1.0, 0.12, dCast) * 0.58;
 
-            float alpha = clamp(aoCrease + castShadow * 0.72, 0.0, 0.95);
+            float alpha = clamp(aoCrease + castShadow * 0.75, 0.0, 0.98);
             gl_FragColor = vec4(vec3(0.03, 0.018, 0.012), alpha * uOpacity);
           }
         `,
