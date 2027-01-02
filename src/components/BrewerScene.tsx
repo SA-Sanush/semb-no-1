@@ -458,8 +458,10 @@ function BrewerRig({
 
   useEffect(() => () => pourStreamMaterial.dispose(), [pourStreamMaterial]);
 
-  // Frame-rate independent damped state refs
+  // Frame-rate independent damped state refs (shared feel across Hero → Anatomy → BrewStory)
   const travelRef = useRef(0);
+  const brewGlideRef = useRef(0);
+  const reassembleRef = useRef(0);
   const partRefs = useRef({
     lid: 0,
     upper: 0,
@@ -731,10 +733,16 @@ function BrewerRig({
     const dt = Math.min(rawDelta, 0.05);
     const p = progressRef.current;
     const brewP = brewProgressRef.current;
-    // Smoothly re-assemble all 5 exploded parts into a closed brewer entering Let It Bloom
-    const reassemble = smoothstep(0.0, 0.34, brewP);
-    const splitMult = 1 - reassemble;
-    const brewGlide = easeInOutCubic(brewP / 0.38);
+    // Match exact Page 1 → Page 2 silky physical damping so Anatomy → BrewStory is one continuous rig
+    const targetReassemble = smoothstep(0.0, 0.38, brewP);
+    const targetBrewGlide = easeInOutCubic(brewP / 0.42);
+    reassembleRef.current = THREE.MathUtils.damp(reassembleRef.current, targetReassemble, 1.55, dt);
+    brewGlideRef.current = THREE.MathUtils.damp(brewGlideRef.current, targetBrewGlide, 1.05, dt);
+    if (brewP === 0 && brewGlideRef.current < 0.0005) brewGlideRef.current = 0;
+    if (brewP === 0 && reassembleRef.current < 0.0005) reassembleRef.current = 0;
+
+    const splitMult = 1 - reassembleRef.current;
+    const brewGlide = brewGlideRef.current;
 
     // ------------------------------------------------------------------
     // 1. heroOnlyGroup: Exact 1:1 viewport world-unit scroll sync
