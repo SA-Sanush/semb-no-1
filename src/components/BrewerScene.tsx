@@ -858,14 +858,14 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Tuck stream slightly higher right beneath the center underside of the base ring
-        const topY = -0.0045;
-        const splashTargetY = liquidTopWorldY - 0.018;
+        // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
+        const topY = -0.002;
+        const splashTargetY = liquidTopWorldY - 0.014;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
 
-        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.022);
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.0);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
         pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
@@ -878,7 +878,7 @@ function BrewerRig({
       const rippleActive = smoothstep(0.45, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY - 0.017, 0.022);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY - 0.013, 0.0);
         pourRippleMaterial.uniforms.uTime.value = tSec;
         pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }
@@ -968,8 +968,8 @@ function BrewerRig({
       <mesh
         ref={pourStreamMeshRef}
         visible={false}
-        position={[0.064, -0.052, 0.018]}
-        renderOrder={4}
+        position={[0.064, -0.052, 0.0]}
+        renderOrder={0}
         material={pourStreamMaterial}
       >
         <cylinderGeometry args={[0.0030, 0.0017, 1, 28, 12, false]} />
