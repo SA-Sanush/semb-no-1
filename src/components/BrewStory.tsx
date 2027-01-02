@@ -47,8 +47,8 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
         <img
           src={assetUrl('assets/how-it-works-bg.webp')}
           alt=""
-          width={1024}
-          height={576}
+          width={1344}
+          height={756}
           loading="eager"
           decoding="async"
           className="h-full w-full object-cover object-center"

@@ -228,9 +228,9 @@ function BrewerRig({
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
-  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.088, -0.052, 0.0), []);
+  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.088, -0.055, 0.0), []);
 
-  // Soft elliptical contact shadow beneath the seated Davara foot on the travertine plinth
+  // Crisp AO contact crease + soft directional tail cast lower-left beneath the seated Davara foot
   const pourShadowMaterial = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -250,12 +250,18 @@ function BrewerRig({
           uniform float uOpacity;
           varying vec2 vUv;
           void main() {
-            vec2 d = (vUv - 0.5) * 2.0;
-            // Slightly tighter crisp umber core under the foot, soft tail toward lower-left
-            float dist = length(vec2(d.x * 0.92, d.y * 1.15));
-            float core = smoothstep(0.62, 0.05, dist) * 0.68;
-            float penumbra = smoothstep(1.0, 0.22, dist) * 0.38;
-            gl_FragColor = vec4(vec3(0.05, 0.03, 0.02), (core + penumbra) * uOpacity);
+            // Offset UV center right so the tight dark AO crease sits directly under the Davara foot
+            // while the soft directional shadow stretches toward the lower-left (window light from upper right).
+            vec2 cAO = (vUv - vec2(0.62, 0.52)) * vec2(2.6, 3.0);
+            float dAO = length(cAO);
+            float aoCrease = smoothstep(0.85, 0.0, dAO) * 0.88;
+
+            vec2 cCast = (vUv - vec2(0.46, 0.50)) * vec2(2.05, 2.55);
+            float dCast = length(cCast);
+            float castShadow = smoothstep(1.0, 0.14, dCast) * 0.52;
+
+            float alpha = clamp(aoCrease + castShadow * 0.72, 0.0, 0.92);
+            gl_FragColor = vec4(vec3(0.035, 0.022, 0.014), alpha * uOpacity);
           }
         `,
       }),
@@ -839,7 +845,7 @@ function BrewerRig({
 
       // Locked plumb at x = 0.088 (~65% viewport X) centered directly above the seated Davara & Tumbler
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.010, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.014, brewGlide);
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -863,23 +869,23 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Seat brass Davara flat onto the top face of the travertine plinth (x: 0.088 ≈ 65% X, y: -0.105 ≈ 81.7% Y)
+    // Seat brass Davara flat onto the middle of the flat travertine top face (x: 0.088 ≈ 65% X, y: -0.108 ≈ 82.7% Y)
     const cupEnter = easeInOutCubic((brewP - 0.14) / 0.24);
     if (pourCupGroupRef.current) {
       pourCupGroupRef.current.visible = cupEnter > 0.01;
       pourCupGroupRef.current.position.set(
         0.088,
-        -0.105,
+        -0.108,
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0.0);
       pourCupGroupRef.current.scale.setScalar(0.66 * (0.94 + 0.06 * cupEnter));
     }
 
-    // Soft elliptical contact shadow beneath the Davara foot, offset softly lower-left (window light from upper right)
+    // Grounded AO contact crease + lower-left directional shadow on the travertine stone
     if (pourShadowMeshRef.current) {
       pourShadowMeshRef.current.visible = cupEnter > 0.01;
-      pourShadowMeshRef.current.position.set(0.077, -0.1052, 0.005);
+      pourShadowMeshRef.current.position.set(0.072, -0.1081, 0.005);
       pourShadowMaterial.uniforms.uOpacity.value = cupEnter;
     }
 
@@ -902,8 +908,8 @@ function BrewerRig({
     }
 
     // Track exact rising milk/kaapi top surface inside Tumbler rim (GLB local 0.0475 → 0.0715)
-    const cupMilkWorldY = -0.105 + 0.0475 * 0.66;
-    const cupFullTopWorldY = -0.105 + 0.0715 * 0.66;
+    const cupMilkWorldY = -0.108 + 0.0475 * 0.66;
+    const cupFullTopWorldY = -0.108 + 0.0715 * 0.66;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
     // Tapered glossy espresso stream falling strictly plumb from Base_Ring into swirling milk center
@@ -916,7 +922,7 @@ function BrewerRig({
 
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
-        const topY = -0.004;
+        const topY = -0.008;
         const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -1013,7 +1019,7 @@ function BrewerRig({
       {/* Centered Tumbler & Davara anchored flat onto the travertine plinth beneath the brewer spout */}
       <group
         ref={pourCupGroupRef}
-        position={[0.088, -0.105, 0.0]}
+        position={[0.088, -0.108, 0.0]}
         rotation={[0.0, 0.0, 0]}
         scale={0.66}
         visible={false}
@@ -1021,16 +1027,16 @@ function BrewerRig({
         <primitive object={pourCupScene} />
       </group>
 
-      {/* Soft elliptical contact shadow seated right under the Davara foot, cast gently lower-left */}
+      {/* Crisp AO contact crease + soft lower-left directional shadow under the Davara foot */}
       <mesh
         ref={pourShadowMeshRef}
         visible={false}
-        position={[0.077, -0.1052, 0.005]}
-        rotation={[-Math.PI / 2, 0, -0.16]}
+        position={[0.072, -0.1081, 0.005]}
+        rotation={[-Math.PI / 2, 0, -0.14]}
         renderOrder={-1}
         material={pourShadowMaterial}
       >
-        <planeGeometry args={[0.115, 0.078]} />
+        <planeGeometry args={[0.148, 0.086]} />
       </mesh>
 
       {/* Tapered silky espresso stream anchored strictly from Lower_Chamber spout to rising crema top */}
