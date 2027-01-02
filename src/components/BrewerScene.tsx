@@ -464,6 +464,7 @@ function BrewerRig({
   const reassembleRef = useRef(0);
   const pourRunRef = useRef(0);
   const buyGlideRef = useRef(0);
+  const buyClearRef = useRef(0);
   const partRefs = useRef({
     lid: 0,
     upper: 0,
@@ -846,9 +847,13 @@ function BrewerRig({
     const buyRectTop = buyRect ? buyRect.top : vh * 2;
 
     const targetBuyGlide = buyRect ? clamp01(1 - buyRectTop / vh) : 0;
-    buyGlideRef.current = THREE.MathUtils.damp(buyGlideRef.current, targetBuyGlide, 1.05, dt);
+    buyGlideRef.current = THREE.MathUtils.damp(buyGlideRef.current, targetBuyGlide, 1.85, dt);
     if (targetBuyGlide === 0 && buyGlideRef.current < 0.0005) buyGlideRef.current = 0;
     const buyGlide = buyGlideRef.current;
+    // Fast-response lateral clearance ref so the brewer ALWAYS swings right AHEAD of the rising Tumbler
+    buyClearRef.current = THREE.MathUtils.damp(buyClearRef.current, targetBuyGlide, 6.0, dt);
+    if (targetBuyGlide === 0 && buyClearRef.current < 0.0005) buyClearRef.current = 0;
+    const buyClear = buyClearRef.current;
 
     const enterShiftY =
       brewRectTop > 0 ? -(brewRectTop / vh) * viewport.height : 0;
@@ -899,23 +904,27 @@ function BrewerRig({
       const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
-      // Keyframe C (0.088, -0.016) → lift & sweep far right FIRST (clearing Davara outer edge at x=0.120)
-      // → only THEN descend gently onto Keyframe D (0.132, -0.106) dead-center inside the flat plinth top.
+      // Keyframe C (0.088, -0.016) → fast lateral sweep right (buyClear @ damp 6.0) BEFORE the rising Tumbler
+      // can reach it → only descends once the cup is safely clear and off-screen → lands at (0.132, -0.106).
       const brewerMicroY = Math.sin(rawPourScroll * Math.PI) * -0.0025 * cupSeated;
-      const sweepRightT = smoothstep(0.0, 0.56, buyGlide);
-      const settleLeftT = smoothstep(0.58, 1.0, buyGlide);
-      const dropT = smoothstep(0.40, 1.0, buyGlide);
-      const liftT = Math.sin(clamp01(buyGlide / 0.54) * Math.PI) * 0.028;
-      const depthZ = Math.sin(buyGlide * Math.PI) * -0.028;
+      const sweepRightT = smoothstep(0.0, 0.28, buyClear);
+      const settleLeftT = smoothstep(0.55, 1.0, buyGlide);
+      const dropT = smoothstep(0.45, 1.0, buyGlide);
+      const liftT = Math.sin(clamp01(buyClear / 0.45) * Math.PI) * 0.042;
+      const depthZ = Math.sin(buyGlide * Math.PI) * -0.032;
 
       const buyPathX = THREE.MathUtils.lerp(
-        THREE.MathUtils.lerp(0.088, 0.175, sweepRightT),
+        THREE.MathUtils.lerp(0.088, 0.195, sweepRightT),
         0.132,
         settleLeftT,
       );
       const targetBrewerX =
-        buyGlide > 0.001
-          ? THREE.MathUtils.lerp(THREE.MathUtils.lerp(arcX, 0.088, brewGlide), buyPathX, smoothstep(0.0, 0.08, buyGlide))
+        buyClear > 0.001
+          ? THREE.MathUtils.lerp(
+              THREE.MathUtils.lerp(arcX, 0.088, brewGlide),
+              buyPathX,
+              smoothstep(0.0, 0.05, buyClear),
+            )
           : THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
       const targetBrewerY =
         THREE.MathUtils.lerp(
@@ -946,8 +955,8 @@ function BrewerRig({
 
       // Organic banking sway: banks right sweeping outward, eases gently back as it brakes onto landing
       const buyBankRoll =
-        Math.sin(clamp01(buyGlide / 0.56) * Math.PI) * -0.11 +
-        Math.sin(clamp01((buyGlide - 0.56) / 0.44) * Math.PI) * 0.035;
+        Math.sin(clamp01(buyClear / 0.38) * Math.PI) * -0.115 +
+        Math.sin(clamp01((buyGlide - 0.55) / 0.45) * Math.PI) * 0.035;
       brewerGroupRef.current.rotation.z =
         Math.sin(t1 * Math.PI * 2) * 0.10 * (1 - t1 * 0.45) * splitMult + buyBankRoll;
 
