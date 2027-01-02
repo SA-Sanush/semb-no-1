@@ -65,13 +65,18 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
             opacity: decoctionOpacity,
           }}
         >
-          <div className="max-w-[520px]">
-            <h2 className="max-w-[14ch] text-balance text-[34px] leading-[1.08] font-medium tracking-[-0.02em] text-[#F5EFE4] md:text-[44px] 2xl:text-[52px]">
-              Gravity pulls thick decoction straight down
+          <div className="max-w-[540px]">
+            <h2 className="max-w-[18ch] text-balance text-[34px] leading-[1.08] font-medium tracking-[-0.02em] text-[#F5EFE4] md:text-[44px] 2xl:text-[52px]">
+              Gravity pulls thick, slow decoction straight down into the cup
             </h2>
-            <p className="mt-5 max-w-[36ch] text-[16px] leading-[1.6] text-[#EAE2D5]">
-              The calibrated 0.8 mm grid filters sediment while keeping
-              body, oil, and crema intact from the final drip into hot milk.
+            <p className="mt-5 max-w-[48ch] text-[15px] leading-[1.62] text-[#EAE2D5]">
+              The calibrated 0.8 mm perforation grid slows the gravity drip
+              naturally, filtering out fine sediment while keeping the rich
+              coffee oils, heavy body, and velvety crema intact. As boiling
+              water settles through the dark-roasted grounds and chicory blend,
+              thick aromatic decoction collects drop by drop inside the
+              hand-tinned lower chamber—ready to be poured straight into hot
+              frothy milk with zero paper filters or plastic seals.
             </p>
 
             {/* Compact brew spec box matching the dark espresso limewash palette */}
