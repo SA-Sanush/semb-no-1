@@ -4,47 +4,46 @@ import { useProgress } from '@react-three/drei';
 import { assetUrl } from '../lib/assetUrl';
 
 const MIN_READY_MS = 1750;
-const SAFETY_TIMEOUT_MS = 6500;
+const SAFETY_TIMEOUT_MS = 4200;
+const FONT_RACE_MS = 900;
 const CURTAIN_HEX = '#1F170F';
 
 type Phase = 'load' | 'crack' | 'split' | 'done';
 
 /**
- * Bold organic wavy vertical torn-paper seam (viewBox 0 0 80 1000, center around x = 40).
- * Matches the dramatic hand-torn paper edge from the reference video.
+ * Smooth organic wavy hand-torn paper path (viewBox 0 0 90 1000, center x = 45).
+ * Uses cubic Bézier curves so the rip reads like authentic torn cotton paper
+ * (never an angular zig-zag sawtooth).
  */
-const TEAR_POINTS: Array<[number, number]> = [
-  [40, 0], [52, 42], [28, 92], [58, 148], [24, 212], [54, 276],
-  [30, 336], [62, 398], [26, 462], [50, 524], [22, 588], [58, 652],
-  [32, 718], [60, 782], [25, 846], [52, 912], [30, 962], [42, 1000],
-];
+const TEAR_CURVE_D = [
+  'M 45 0',
+  'C 58 38, 30 72, 46 112',
+  'C 62 152, 26 190, 42 232',
+  'C 59 274, 29 312, 48 354',
+  'C 66 396, 24 438, 43 482',
+  'C 60 524, 28 566, 47 610',
+  'C 64 652, 25 696, 44 740',
+  'C 62 782, 30 824, 47 866',
+  'C 61 906, 32 952, 45 1000',
+].join(' ');
 
-const TEAR_LINE_D = TEAR_POINTS.map(
-  ([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`,
-).join(' ');
+const LEFT_TEAR_FILL_D = `${TEAR_CURVE_D} L 0 1000 L 0 0 Z`;
+const RIGHT_TEAR_FILL_D = `${TEAR_CURVE_D} L 90 1000 L 90 0 Z`;
 
-const LEFT_TEAR_FILL_D = `M 0 0 L 40 0 ${TEAR_POINTS.slice(1)
-  .map(([x, y]) => `L ${x} ${y}`)
-  .join(' ')} L 0 1000 Z`;
-
-const RIGHT_TEAR_FILL_D = `M 80 0 L 40 0 ${TEAR_POINTS.slice(1)
-  .map(([x, y]) => `L ${x} ${y}`)
-  .join(' ')} L 80 1000 Z`;
-
-// Tiny roasted coffee crumbs that scatter outward on the exact frame the bean cracks open
+// Tiny roasted coffee crumbs that scatter outward on split
 const CRUMBS = [
-  { x: -118, y: -62, r: -48, s: 5.5 },
-  { x: -148, y: 18, r: 32, s: 4 },
-  { x: -96, y: 84, r: -25, s: 6.5 },
-  { x: -162, y: -18, r: 64, s: 3.5 },
-  { x: 122, y: -56, r: 42, s: 6 },
-  { x: 152, y: 26, r: -38, s: 4.5 },
-  { x: 102, y: 90, r: 28, s: 5.5 },
-  { x: 168, y: -10, r: -60, s: 3.5 },
+  { x: -124, y: -66, r: -48, s: 5.5 },
+  { x: -156, y: 20, r: 32, s: 4 },
+  { x: -98, y: 88, r: -25, s: 6.5 },
+  { x: -168, y: -20, r: 64, s: 3.5 },
+  { x: 126, y: -60, r: 42, s: 6 },
+  { x: 158, y: 28, r: -38, s: 4.5 },
+  { x: 106, y: 92, r: 28, s: 5.5 },
+  { x: 174, y: -12, r: -60, s: 3.5 },
 ];
 
 export function Preloader() {
-  // Shows on every full page load / refresh; does not replay on internal route navigation
+  // Always plays on full page load / refresh; never replays on internal route clicks
   const [mounted, setMounted] = useState(true);
   const [phase, setPhase] = useState<Phase>('load');
   const [assetsReady, setAssetsReady] = useState(false);
@@ -63,7 +62,7 @@ export function Preloader() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Lock page scrolling while preloader is active
+  // Lock page scrolling while preloader covers viewport
   useEffect(() => {
     if (!mounted || phase === 'done') return;
     const prev = document.body.style.overflow;
@@ -73,7 +72,7 @@ export function Preloader() {
     };
   }, [mounted, phase]);
 
-  // Preload fonts + studio images + both vertical 3D bean halves
+  // Preload bean halves + backgrounds + race fonts with snappy timeout (never stalls on unreachable CDN)
   useEffect(() => {
     let cancelled = false;
 
@@ -85,8 +84,15 @@ export function Preloader() {
         img.src = assetUrl(src);
       });
 
+    const delay = (ms: number) =>
+      new Promise<void>((resolve) => {
+        window.setTimeout(resolve, ms);
+      });
+
     const fontsPromise =
-      'fonts' in document ? document.fonts.ready.then(() => undefined) : Promise.resolve();
+      'fonts' in document
+        ? Promise.race([document.fonts.ready.then(() => undefined), delay(FONT_RACE_MS)])
+        : Promise.resolve();
 
     const imgsPromise = Promise.all([
       preloadImg('assets/preloader-bean-left.webp'),
@@ -112,18 +118,18 @@ export function Preloader() {
     };
   }, []);
 
-  // Phase timings: slow load line (0→1.25s), vertical crack (1.25→1.75s)
+  // Phase timings: smooth load line (0 → 1.25s), vertical crack beat (1.25 → 1.7s)
   useEffect(() => {
     if (reducedMotion) return;
     const tCrack = window.setTimeout(() => setPhase('crack'), 1250);
-    const tReady = window.setTimeout(() => setLoadBeatDone(true), 1750);
+    const tReady = window.setTimeout(() => setLoadBeatDone(true), 1700);
     return () => {
       window.clearTimeout(tCrack);
       window.clearTimeout(tReady);
     };
   }, [reducedMotion]);
 
-  // Trigger synchronized vertical torn-paper split once ready
+  // Trigger synchronized wavy vertical torn-paper split once ready
   useEffect(() => {
     if (splitStartedRef.current) return;
     const threeDone = !threeActive && (threeTotal === 0 || threeLoaded >= threeTotal);
@@ -143,7 +149,7 @@ export function Preloader() {
     }
 
     if (!loadBeatDone || !assetsReady) return;
-    if (!threeDone && elapsed < SAFETY_TIMEOUT_MS - 800) return;
+    if (!threeDone && elapsed < SAFETY_TIMEOUT_MS - 600) return;
 
     splitStartedRef.current = true;
     const waitMore = Math.max(0, MIN_READY_MS - elapsed);
@@ -188,52 +194,42 @@ export function Preloader() {
         isSplitting ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      {/* ─── LEFT CURTAIN PANEL (bold vertical torn-paper edge rips LEFT) ─── */}
+      {/* ─── LEFT CURTAIN PANEL (smooth organic vertical torn-paper edge rips LEFT) ─── */}
       <motion.div
         initial={{ x: '0%' }}
         animate={{ x: isSplitting ? '-114%' : '0%' }}
         transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
-        className="absolute inset-y-0 left-0 w-[50%] will-change-transform"
+        className="absolute inset-y-0 left-0 w-1/2 will-change-transform"
       >
         <div className="h-full w-full" style={{ backgroundColor: CURTAIN_HEX }} />
 
-        {/* Organic wavy vertical torn-paper flap extending right across centerline */}
+        {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
         <svg
-          viewBox="0 0 80 1000"
+          viewBox="0 0 90 1000"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -right-[40px] h-full w-[80px] overflow-visible"
+          className="pointer-events-none absolute inset-y-0 -right-[45px] z-[1] h-full w-[90px] overflow-visible"
         >
-          {/* Wide fibrous warm-parchment torn edge */}
           <path
-            d={TEAR_LINE_D}
+            d={TEAR_CURVE_D}
             fill="none"
             stroke="#EFE7D8"
-            strokeOpacity={isSplitting ? 0.92 : isCrack ? 0.5 : 0}
-            strokeWidth="12"
+            strokeOpacity={isSplitting ? 0.94 : 0}
+            strokeWidth="14"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 220ms ease' }}
+            style={{ transition: 'stroke-opacity 180ms ease' }}
           />
           <path d={LEFT_TEAR_FILL_D} fill={CURTAIN_HEX} />
-          <path
-            d={TEAR_LINE_D}
-            fill="none"
-            stroke="#C8B598"
-            strokeOpacity={isSplitting || isCrack ? 0.55 : 0}
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 220ms ease' }}
-          />
         </svg>
 
-        {/* Left half of vertical 3D roasted coffee bean */}
+        {/* Left half of vertical 3D roasted coffee bean (layered above rim for crisp clean face) */}
         <motion.div
-          initial={{ scale: 0.94, opacity: 0, rotate: 0 }}
+          initial={{ scale: 0.96, opacity: 0, rotate: 0 }}
           animate={
             isSplitting
-              ? { scale: 1, opacity: 1, rotate: -9, x: -16 }
+              ? { scale: 1, opacity: 1, rotate: -9, x: -18 }
               : isCrack
-                ? { scale: [1, 1.06, 1], opacity: 1, rotate: 0, x: 0 }
+                ? { scale: [1, 1.055, 1], opacity: 1, rotate: 0, x: 0 }
                 : { scale: 1, opacity: 1, rotate: 0, x: 0 }
           }
           transition={
@@ -241,9 +237,9 @@ export function Preloader() {
               ? { duration: 1.4, ease: [0.76, 0, 0.24, 1] }
               : isCrack
                 ? { duration: 0.42, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
           }
-          className="pointer-events-none absolute top-1/2 -right-[132px] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-right-[148px] sm:h-[296px] sm:w-[296px]"
+          className="pointer-events-none absolute top-1/2 -right-[132px] z-[10] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-right-[148px] sm:h-[296px] sm:w-[296px]"
         >
           <img
             src={assetUrl('assets/preloader-bean-left.webp')}
@@ -260,47 +256,37 @@ export function Preloader() {
         initial={{ x: '0%' }}
         animate={{ x: isSplitting ? '114%' : '0%' }}
         transition={{ duration: 1.4, ease: [0.76, 0, 0.24, 1] }}
-        className="absolute inset-y-0 right-0 w-[50%] will-change-transform"
+        className="absolute inset-y-0 right-0 w-1/2 will-change-transform"
       >
         <div className="h-full w-full" style={{ backgroundColor: CURTAIN_HEX }} />
 
-        {/* Organic wavy vertical torn-paper flap extending left across centerline */}
+        {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
         <svg
-          viewBox="0 0 80 1000"
+          viewBox="0 0 90 1000"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -left-[40px] h-full w-[80px] overflow-visible"
+          className="pointer-events-none absolute inset-y-0 -left-[45px] z-[1] h-full w-[90px] overflow-visible"
         >
-          {/* Wide fibrous warm-parchment torn edge */}
           <path
-            d={TEAR_LINE_D}
+            d={TEAR_CURVE_D}
             fill="none"
             stroke="#EFE7D8"
-            strokeOpacity={isSplitting ? 0.92 : isCrack ? 0.5 : 0}
-            strokeWidth="12"
+            strokeOpacity={isSplitting ? 0.94 : 0}
+            strokeWidth="14"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 220ms ease' }}
+            style={{ transition: 'stroke-opacity 180ms ease' }}
           />
           <path d={RIGHT_TEAR_FILL_D} fill={CURTAIN_HEX} />
-          <path
-            d={TEAR_LINE_D}
-            fill="none"
-            stroke="#C8B598"
-            strokeOpacity={isSplitting || isCrack ? 0.55 : 0}
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: 'stroke-opacity 220ms ease' }}
-          />
         </svg>
 
-        {/* Right half of vertical 3D roasted coffee bean */}
+        {/* Right half of vertical 3D roasted coffee bean (layered above rim for crisp clean face) */}
         <motion.div
-          initial={{ scale: 0.94, opacity: 0, rotate: 0 }}
+          initial={{ scale: 0.96, opacity: 0, rotate: 0 }}
           animate={
             isSplitting
-              ? { scale: 1, opacity: 1, rotate: 9, x: 16 }
+              ? { scale: 1, opacity: 1, rotate: 9, x: 18 }
               : isCrack
-                ? { scale: [1, 1.06, 1], opacity: 1, rotate: 0, x: 0 }
+                ? { scale: [1, 1.055, 1], opacity: 1, rotate: 0, x: 0 }
                 : { scale: 1, opacity: 1, rotate: 0, x: 0 }
           }
           transition={
@@ -308,9 +294,9 @@ export function Preloader() {
               ? { duration: 1.4, ease: [0.76, 0, 0.24, 1] }
               : isCrack
                 ? { duration: 0.42, times: [0, 0.45, 1], ease: 'easeOut' }
-                : { duration: 0.65, ease: [0.22, 1, 0.36, 1] }
+                : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
           }
-          className="pointer-events-none absolute top-1/2 -left-[132px] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-left-[148px] sm:h-[296px] sm:w-[296px]"
+          className="pointer-events-none absolute top-1/2 -left-[132px] z-[10] h-[264px] w-[264px] -translate-y-1/2 will-change-transform sm:-left-[148px] sm:h-[296px] sm:w-[296px]"
         >
           <img
             src={assetUrl('assets/preloader-bean-right.webp')}
@@ -331,16 +317,16 @@ export function Preloader() {
             animate={{ x: c.x, y: c.y, opacity: 0, rotate: c.r, scale: 1.1 }}
             transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
             style={{ width: c.s, height: c.s * 0.72 }}
-            className="pointer-events-none absolute top-1/2 left-1/2 rounded-[2px] bg-[#6E4427]"
+            className="pointer-events-none absolute top-1/2 left-1/2 z-[15] rounded-[2px] bg-[#6E4427]"
           />
         ))}
 
-      {/* Subtle warm amber progress line right beneath the 3D bean (matches reference) */}
+      {/* Subtle warm amber progress line right beneath the 3D bean (z-20 so seam never crosses it) */}
       <motion.div
         initial={{ opacity: 1 }}
         animate={{ opacity: isSplitting || isCrack ? 0 : 1 }}
-        transition={{ duration: 0.25 }}
-        className="pointer-events-none absolute top-[calc(50%+158px)] left-1/2 h-[2px] w-[150px] -translate-x-1/2 overflow-hidden rounded-full bg-[#C8B598]/18"
+        transition={{ duration: 0.22 }}
+        className="pointer-events-none absolute top-[calc(50%+158px)] left-1/2 z-[20] h-[2px] w-[150px] -translate-x-1/2 overflow-hidden rounded-full bg-[#C8B598]/18"
       >
         <motion.div
           initial={{ scaleX: 0 }}
@@ -350,25 +336,23 @@ export function Preloader() {
         />
       </motion.div>
 
-      {/* Vertical bright parchment tear line flashing briefly down the center right before rip */}
+      {/* Single clean vertical wavy crack drawing down center only during crack beat */}
       <motion.div
         initial={{ scaleY: 0, opacity: 0 }}
         animate={
           isCrack
-            ? { scaleY: 1, opacity: [0, 0.95, 0.45] }
-            : isSplitting
-              ? { scaleY: 1, opacity: 0 }
-              : { scaleY: 0, opacity: 0 }
+            ? { scaleY: 1, opacity: [0, 0.85, 0.35] }
+            : { scaleY: 0, opacity: 0 }
         }
-        transition={{ duration: isCrack ? 0.48 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute inset-y-0 left-1/2 w-[80px] origin-center -translate-x-1/2 will-change-transform"
+        transition={{ duration: isCrack ? 0.42 : 0.14, ease: [0.22, 1, 0.36, 1] }}
+        className="pointer-events-none absolute inset-y-0 left-1/2 z-[12] w-[90px] origin-center -translate-x-1/2 will-change-transform"
       >
-        <svg viewBox="0 0 80 1000" preserveAspectRatio="none" className="h-full w-full">
+        <svg viewBox="0 0 90 1000" preserveAspectRatio="none" className="h-full w-full">
           <path
-            d={TEAR_LINE_D}
+            d={TEAR_CURVE_D}
             fill="none"
             stroke="#EFE7D8"
-            strokeWidth="3.5"
+            strokeWidth="2.5"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
