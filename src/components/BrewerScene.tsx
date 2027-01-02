@@ -227,7 +227,7 @@ function BrewerRig({
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
-  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.070, 0.0), []);
+  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.052, 0.0), []);
 
   const pourRippleMaterial = useMemo(
     () =>
@@ -238,6 +238,7 @@ function BrewerRig({
         uniforms: {
           uTime: { value: 0 },
           uOpacity: { value: 0 },
+          uCutTop: { value: 1.0 },
         },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
@@ -275,6 +276,7 @@ function BrewerRig({
         uniforms: {
           uTime: { value: 0 },
           uOpacity: { value: 0 },
+          uCutTop: { value: 1.0 },
         },
         vertexShader: /* glsl */ `
           uniform float uTime;
@@ -295,27 +297,30 @@ function BrewerRig({
         fragmentShader: /* glsl */ `
           uniform float uTime;
           uniform float uOpacity;
+          uniform float uCutTop;
           varying vec2 vUv;
           varying vec3 vNormalView;
           varying vec3 vViewDir;
           void main() {
-            float flow = 0.5 + 0.5 * sin(vUv.y * 26.0 + uTime * 10.5);
+            float flow = 0.5 + 0.5 * sin(vUv.y * 24.0 + uTime * 10.5);
             float streak = 0.5 + 0.5 * sin(vUv.x * 18.84955 + vUv.y * 5.0);
-            float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.6);
+            float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.55);
 
-            // Deep #241006 espresso core with crisp warm amber edge streak
-            vec3 espressoCore = vec3(0.088, 0.036, 0.015);
-            vec3 warmRoast = vec3(0.36, 0.18, 0.072);
-            vec3 amberHighlight = vec3(0.94, 0.66, 0.33);
+            // Deep glossy #200E05 espresso core with warm amber highlight edge
+            vec3 espressoCore = vec3(0.075, 0.028, 0.011);
+            vec3 warmRoast = vec3(0.38, 0.19, 0.075);
+            vec3 amberHighlight = vec3(0.95, 0.68, 0.34);
 
             float verticalGlow = smoothstep(0.0, 0.90, vUv.y) * 0.45 + 0.25;
-            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.55)), 5.0) * (0.65 + 0.35 * flow);
+            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.55)), 4.5) * (0.65 + 0.35 * flow);
 
-            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.60 + streak * 0.22);
-            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.38);
+            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.58 + streak * 0.24);
+            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.36);
 
+            // Disconnect cleanly from top spout → bottom (no shrinking into a thin grey needle)
+            float topDetach = smoothstep(uCutTop, uCutTop - 0.18, vUv.y);
             float edgeFade = smoothstep(0.0, 0.05, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
-            gl_FragColor = vec4(col, uOpacity * edgeFade * 0.92);
+            gl_FragColor = vec4(col, uOpacity * topDetach * edgeFade * 0.94);
           }
         `,
       }),
@@ -683,7 +688,7 @@ function BrewerRig({
 
       // Stay well below the navbar (top finial clears Specs/FAQ by ~100px) aligned with headline
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.064, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.022, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide);
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -713,7 +718,7 @@ function BrewerRig({
       pourCupGroupRef.current.visible = cupEnter > 0.01;
       pourCupGroupRef.current.position.set(
         0.064,
-        THREE.MathUtils.lerp(-0.155, -0.118, cupEnter),
+        THREE.MathUtils.lerp(-0.135, -0.098, cupEnter),
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.04, 0.0, 0);
@@ -735,30 +740,29 @@ function BrewerRig({
     }
 
     // Track exact rising crema top surface in world space for stream landing & ripple ring
-    const cupFloorWorldY = -0.118 + 0.009 * 0.62;
-    const cupFullTopWorldY = -0.118 + 0.072 * 0.62;
+    const cupFloorWorldY = -0.098 + 0.009 * 0.62;
+    const cupFullTopWorldY = -0.098 + 0.072 * 0.62;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupFloorWorldY, cupFullTopWorldY, fillT);
 
-    // Tapered silky espresso stream anchored strictly from Lower_Chamber spout to rising crema top
+    // Wider organic espresso stream anchored from spout to rising crema top; detaches cleanly top-to-bottom
     if (pourStreamMeshRef.current) {
       const shootIn = smoothstep(0.40, 0.455, brewP);
-      const taperOut = 1 - smoothstep(0.81, 0.87, brewP);
-      const active = shootIn * taperOut;
-      const visibleStream = active > 0.01;
+      const cutOut = smoothstep(0.81, 0.87, brewP);
+      const visibleStream = shootIn > 0.01 && cutOut < 0.99;
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        const topY = -0.016;
+        const topY = -0.010;
         const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, targetBottomY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
-        const pulse = 1 + Math.sin(tSec * 15.0) * 0.05;
-        const radiusScale = Math.max(0.08, taperOut) * pulse;
+        const pulse = 1 + Math.sin(tSec * 14.0) * 0.06;
 
         pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.0);
-        pourStreamMeshRef.current.scale.set(radiusScale, h, radiusScale);
+        pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
-        pourStreamMaterial.uniforms.uOpacity.value = clamp01(active * 1.15);
+        pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * 1.15);
+        pourStreamMaterial.uniforms.uCutTop.value = 1.18 - cutOut * 1.25;
       }
     }
 
@@ -861,7 +865,7 @@ function BrewerRig({
         renderOrder={2}
         material={pourStreamMaterial}
       >
-        <cylinderGeometry args={[0.0029, 0.0015, 1, 28, 12, false]} />
+        <cylinderGeometry args={[0.0036, 0.0022, 1, 28, 12, false]} />
       </mesh>
 
       {/* Subtle animated concentric ripple ring right on top of the rising crema surface */}

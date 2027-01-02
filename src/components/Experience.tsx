@@ -49,13 +49,13 @@ export function Experience() {
         setAnatomyProgress(aP);
         setBrewProgress(bP);
 
-        // Hide persistent 3D brewer cleanly BEFORE #buy-box enters the viewport so Foundry Monograph starts clean
+        // Keep brewer + full tumbler crisp (opacity: 1), then hide cleanly right as #buy-box enters
         const buyEl = document.getElementById('buy-box') ?? el.nextElementSibling;
         let fadeOut = 1;
         if (buyEl) {
           const buyTop = buyEl.getBoundingClientRect().top;
-          const fadeStart = window.innerHeight * 1.05;
-          const fadeEnd = window.innerHeight * 0.94;
+          const fadeStart = window.innerHeight * 0.99;
+          const fadeEnd = window.innerHeight * 0.96;
           fadeOut = clamp01((buyTop - fadeEnd) / Math.max(1, fadeStart - fadeEnd));
         }
         const inStage = rect.bottom > 0 && rect.top < window.innerHeight && fadeOut > 0.01;

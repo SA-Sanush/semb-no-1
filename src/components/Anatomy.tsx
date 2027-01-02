@@ -99,7 +99,7 @@ export function Anatomy({ progress }: AnatomyProps) {
         />
 
         {/* Left column: bolder editorial serif headline, larger summary, and grounded bottom specs */}
-        <div className="relative z-10 flex w-full flex-col justify-between pt-[108px] pb-[48px] lg:w-[37%] 2xl:pt-[124px]">
+        <div className="relative z-10 flex w-full flex-col justify-between pt-[108px] pb-[72px] lg:w-[37%] 2xl:pt-[124px] 2xl:pb-[84px]">
           <div className="max-w-[540px]">
             <h2 className="text-[40px] leading-[1.06] font-medium tracking-[-0.02em] text-[#1C140E] md:text-[50px] 2xl:text-[62px]">
               Five solid parts built for slow morning decoction
