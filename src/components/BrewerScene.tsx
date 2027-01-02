@@ -223,11 +223,99 @@ function BrewerRig({
   const pourCremaMeshRef = useRef<THREE.Mesh | null>(null);
   const pourCremaMeshesRef = useRef<Array<{ mesh: THREE.Mesh; fullY: number }>>([]);
   const pourCremaFullYRef = useRef<number>(0.070);
-  const pourCremaMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const pourCremaMatRef = useRef<THREE.ShaderMaterial | null>(null);
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
   const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.044, 0.0), []);
+
+  // Live Hot Milk → Dark Decoction Swirl → Frothy Golden Filter Kaapi shader
+  const pourMixMaterial = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uMix: { value: 0 },
+          uOpacity: { value: 0 },
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uTime;
+          uniform float uMix;
+          uniform float uOpacity;
+          varying vec2 vUv;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 4; i++) {
+              v += a * noise(p);
+              p = p * 2.1 + vec2(3.1, 1.7);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 centered = vUv - 0.5;
+            float r = length(centered) * 2.0;
+            float angle = atan(centered.y, centered.x);
+
+            // Gentle swirling spiral vortex matching falling espresso center
+            float swirl = angle + r * 3.8 - uTime * 1.1;
+            vec2 swirlUv = vec2(cos(swirl), sin(swirl)) * r * 2.2;
+            float cloud = fbm(swirlUv * 1.6 + vec2(uMix * 2.0, -uTime * 0.25));
+            float bubbles = fbm(vUv * 28.0);
+
+            vec3 hotMilk = vec3(0.95, 0.90, 0.82);       // creamy steaming milk
+            vec3 darkDecoction = vec3(0.11, 0.045, 0.018); // dark espresso bloom
+            vec3 kaapiMid = vec3(0.58, 0.36, 0.17);      // frothy golden kaapi
+            vec3 cremaRim = vec3(0.36, 0.19, 0.08);      // toasted rim foam
+
+            // Radial bloom spreading outward as uMix goes 0 → 1
+            float spread = smoothstep(uMix * 1.45 - 0.15, uMix * 1.45 - 0.55, r + (cloud - 0.5) * 0.55);
+            // Marbled swirls between milk and dark decoction during mid-mix
+            float marble = smoothstep(0.28, 0.72, cloud + (1.0 - r) * 0.25);
+            vec3 swirling = mix(hotMilk, darkDecoction, clamp(spread * (0.45 + 0.55 * marble), 0.0, 1.0));
+
+            // Settle into rich homogeneous frothy golden-brown South Indian filter kaapi
+            vec3 settled = mix(kaapiMid, cremaRim, smoothstep(0.55, 1.0, r));
+            settled = mix(settled, vec3(0.76, 0.54, 0.30), smoothstep(0.58, 0.82, bubbles) * 0.35);
+
+            float settleT = smoothstep(0.52, 0.98, uMix);
+            vec3 col = mix(swirling, settled, settleT);
+
+            // Subtle dark rim contact shadow against inner brass wall
+            col *= 1.0 - smoothstep(0.84, 1.0, r) * 0.28;
+
+            gl_FragColor = vec4(col, uOpacity);
+          }
+        `,
+      }),
+    [],
+  );
+
+  useEffect(() => () => pourMixMaterial.dispose(), [pourMixMaterial]);
 
   const pourRippleMaterial = useMemo(
     () =>
@@ -418,15 +506,7 @@ function BrewerRig({
     const heroGroup = new THREE.Group();
     const brewerGrp = new THREE.Group();
     const pourCupGrp = new THREE.Group();
-    const pourCremaMat = cremaMat.clone();
-    // Rich golden-hazel South Indian filter coffee decoction with glossy specular sheen (Hero untouched)
-    pourCremaMat.color = new THREE.Color('#C48A52');
-    pourCremaMat.roughness = 0.22;
-    pourCremaMat.metalness = 0.04;
-    pourCremaMat.envMapIntensity = 0.55;
-    pourCremaMat.transparent = true;
-    pourCremaMat.opacity = 0;
-    pourCremaMatRef.current = pourCremaMat;
+    pourCremaMatRef.current = pourMixMaterial;
     let foundPourCrema: THREE.Mesh | null = null;
     let foundPourCremaFullY = 0.070;
     const foundPourCremaMeshes: Array<{ mesh: THREE.Mesh; fullY: number }> = [];
@@ -558,9 +638,9 @@ function BrewerRig({
               mesh.position.y + minLocalY,
               mesh.position.z + 0.036 + cz,
             );
-            pourClone.scale.set(0.91, 1.0, 0.91);
+            pourClone.scale.set(0.88, 1.0, 0.88);
             pourClone.visible = false;
-            pourClone.material = pourCremaMat;
+            pourClone.material = pourMixMaterial;
             foundPourCrema = pourClone;
             foundPourCremaFullY = pourClone.position.y;
             foundPourCremaMeshes.push({ mesh: pourClone, fullY: pourClone.position.y });
@@ -746,44 +826,45 @@ function BrewerRig({
       pourCupGroupRef.current.scale.setScalar(0.59 * (0.94 + 0.06 * cupEnter));
     }
 
-    // Rise the top concave meniscus cap smoothly from inner floor → full rim inside the opaque brass wall
+    // Start with steaming hot MILK already halfway up the tumbler (brewP: 0.16+),
+    // then swirl dark decoction into it (0.45 → 0.85) until it becomes frothy golden filter kaapi!
     const tSec = performance.now() * 0.001;
-    const fillT = easeInOutCubic((brewP - 0.455) / 0.385);
-    const cremaOpacity = smoothstep(0.455, 0.50, brewP);
+    const cupReveal = smoothstep(0.16, 0.28, brewP);
+    const fillT = easeInOutCubic((brewP - 0.45) / 0.39);
     if (pourCremaMeshesRef.current.length > 0 && pourCremaMatRef.current) {
       for (const entry of pourCremaMeshesRef.current) {
-        const innerFloorLocalY = entry.fullY - 0.056;
-        entry.mesh.position.y = THREE.MathUtils.lerp(innerFloorLocalY, entry.fullY, fillT);
-        // Slightly narrower at the bottom taper (0.78) expanding smoothly to full rim (0.94)
-        const rScale = THREE.MathUtils.lerp(0.78, 0.94, fillT);
+        const milkStartLocalY = entry.fullY - 0.024; // starts halfway full with creamy hot milk
+        entry.mesh.position.y = THREE.MathUtils.lerp(milkStartLocalY, entry.fullY, fillT);
+        const rScale = THREE.MathUtils.lerp(0.88, 0.94, fillT);
         entry.mesh.scale.set(rScale, 1.0, rScale);
-        entry.mesh.visible = brewP >= 0.455 && cremaOpacity > 0.01;
+        entry.mesh.visible = cupReveal > 0.01;
       }
-      pourCremaMatRef.current.opacity = cremaOpacity;
+      pourMixMaterial.uniforms.uTime.value = tSec;
+      pourMixMaterial.uniforms.uMix.value = fillT;
+      pourMixMaterial.uniforms.uOpacity.value = cupReveal;
     }
 
-    // Track exact rising crema top surface inside Tumbler rim (centered plumb with spout)
-    const cupFloorWorldY = -0.088 + 0.014 * 0.59;
-    const cupFullTopWorldY = -0.088 + 0.064 * 0.59;
-    const liquidTopWorldY = THREE.MathUtils.lerp(cupFloorWorldY, cupFullTopWorldY, fillT);
+    // Track exact rising milk/kaapi top surface inside Tumbler rim
+    const cupMilkWorldY = -0.088 + 0.048 * 0.59;
+    const cupFullTopWorldY = -0.088 + 0.068 * 0.59;
+    const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
-    // Tapered glossy espresso stream falling clearly OVER the back rim into dead center of crema
+    // Tapered glossy espresso stream falling clearly OVER back rim straight into swirling milk center
     if (pourStreamMeshRef.current) {
-      const shootIn = smoothstep(0.40, 0.455, brewP);
+      const shootIn = smoothstep(0.40, 0.45, brewP);
       const cutOut = smoothstep(0.82, 0.87, brewP);
       const endFade = 1 - smoothstep(0.84, 0.87, brewP);
       const visibleStream = shootIn > 0.01 && cutOut < 0.99 && endFade > 0.01;
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Start just inside the lower center of the silicone ring so it never overlaps the front lip
+        // Exits cleanly beneath base ring center and lands visibly in front of the back rim
         const topY = -0.011;
-        const targetBottomY = brewP < 0.455 ? cupFloorWorldY : liquidTopWorldY;
-        const curBottomY = THREE.MathUtils.lerp(topY - 0.003, targetBottomY, shootIn);
+        const curBottomY = THREE.MathUtils.lerp(topY - 0.003, liquidTopWorldY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
         const pulse = 1 + Math.sin(tSec * 14.0) * 0.05;
 
-        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.002);
+        pourStreamMeshRef.current.position.set(0.064, topY - h * 0.5, 0.011);
         pourStreamMeshRef.current.scale.set(pulse, h, pulse);
         pourStreamMaterial.uniforms.uTime.value = tSec;
         pourStreamMaterial.uniforms.uOpacity.value = clamp01(shootIn * endFade * 1.15);
@@ -791,12 +872,12 @@ function BrewerRig({
       }
     }
 
-    // Subtle concentric ripple/splash ring strictly on the rising top surface of the crema
+    // Subtle concentric ripple/splash ring strictly on the rising top surface
     if (pourRippleMeshRef.current) {
-      const rippleActive = smoothstep(0.455, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
+      const rippleActive = smoothstep(0.45, 0.49, brewP) * (1 - smoothstep(0.81, 0.87, brewP));
       pourRippleMeshRef.current.visible = rippleActive > 0.01;
       if (rippleActive > 0.01) {
-        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.002);
+        pourRippleMeshRef.current.position.set(0.064, liquidTopWorldY + 0.001, 0.011);
         pourRippleMaterial.uniforms.uTime.value = tSec;
         pourRippleMaterial.uniforms.uOpacity.value = rippleActive * 0.80;
       }

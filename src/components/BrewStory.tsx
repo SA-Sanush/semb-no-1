@@ -25,7 +25,7 @@ export function BrewStory({ progress, overlayOpacity = 1 }: BrewStoryProps) {
     <section
       id="brew-story"
       aria-label="Brewing Story: Morning Decoction"
-      className="relative z-10 h-[100svh] w-full overflow-x-clip pb-0"
+      className="relative z-10 -mt-px h-[100svh] w-full overflow-x-clip pb-0"
       style={{
         background: 'linear-gradient(180deg, #EDE8DF 0%, #EFE8DA 28%, #E8DEC9 100%)',
         color: '#1C140E',
