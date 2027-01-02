@@ -394,21 +394,21 @@ function BrewerRig({
             float streak = 0.5 + 0.5 * sin(vUv.x * 18.84955 + vUv.y * 5.0);
             float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.55);
 
-            // Deep glossy #200E05 espresso core with soft vertical amber highlight streak
-            vec3 espressoCore = vec3(0.075, 0.028, 0.011);
-            vec3 warmRoast = vec3(0.42, 0.21, 0.085);
-            vec3 amberHighlight = vec3(0.96, 0.72, 0.36);
+            // Deep glossy espresso core with warm translucent amber ribbon matching studio key light
+            vec3 espressoCore = vec3(0.095, 0.036, 0.014);
+            vec3 warmRoast = vec3(0.48, 0.24, 0.095);
+            vec3 amberHighlight = vec3(0.98, 0.78, 0.44);
 
-            float verticalGlow = smoothstep(0.0, 0.90, vUv.y) * 0.50 + 0.28;
-            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.52)), 3.2) * (0.65 + 0.35 * flow);
+            float verticalGlow = smoothstep(0.0, 0.92, vUv.y) * 0.48 + 0.30;
+            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.65)), 3.0) * (0.62 + 0.38 * flow);
 
-            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.62 + streak * 0.26);
-            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.38);
+            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.68 + streak * 0.28 + 0.08);
+            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.34);
 
-            // Disconnect cleanly from top spout → bottom; keep top solidly tucked inside base ring
+            // Disconnect cleanly from top spout → bottom
             float topDetach = smoothstep(uCutTop, uCutTop - 0.18, vUv.y);
-            float edgeFade = smoothstep(0.0, 0.03, vUv.y);
-            gl_FragColor = vec4(col, uOpacity * topDetach * edgeFade * 0.96);
+            float edgeFade = smoothstep(0.0, 0.04, vUv.y);
+            gl_FragColor = vec4(col, uOpacity * topDetach * edgeFade * 0.95);
           }
         `,
       }),
@@ -858,8 +858,8 @@ function BrewerRig({
       pourStreamMeshRef.current.visible = visibleStream;
 
       if (visibleStream) {
-        // Align top ray at z=+0.022 with exact center underside of brewer base ring (y=-0.008, z=0)
-        const topY = 0.0015;
+        // Start cleanly at the exact bottom lip of the black base ring (zero overlap on front wall)
+        const topY = -0.008;
         const splashTargetY = liquidTopWorldY - 0.018;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
