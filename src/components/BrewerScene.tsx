@@ -227,7 +227,7 @@ function BrewerRig({
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
-  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.044, 0.0), []);
+  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.064, -0.050, 0.0), []);
 
   // Live Hot Milk → Dark Decoction Swirl → Frothy Golden Filter Kaapi shader
   const pourMixMaterial = useMemo(
@@ -775,7 +775,7 @@ function BrewerRig({
     const baseAnatomyScale =
       THREE.MathUtils.lerp(0.85, 0.86, t1) *
       (1 - 0.19 * explodePresence);
-    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.54, brewGlide);
+    const scale = THREE.MathUtils.lerp(baseAnatomyScale, 0.63, brewGlide);
 
     if (brewerGroupRef.current) {
       // 1. Real physical lift + left-first S-curve + forward Z depth arc into dead-center Anatomy spot
@@ -787,9 +787,9 @@ function BrewerRig({
       const anatomyY =
         THREE.MathUtils.lerp(-0.065, -0.056, t1) + liftArcY - 0.036 * explodePresence;
 
-      // Stay well below the navbar (top finial clears Specs/FAQ by ~100px) aligned with headline
+      // Stay well below the navbar (top finial clears Specs/FAQ) aligned with headline
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.064, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.008, brewGlide);
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, 0.001, brewGlide);
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -819,11 +819,11 @@ function BrewerRig({
       pourCupGroupRef.current.visible = cupEnter > 0.01;
       pourCupGroupRef.current.position.set(
         0.064,
-        THREE.MathUtils.lerp(-0.125, -0.088, cupEnter),
+        THREE.MathUtils.lerp(-0.142, -0.102, cupEnter),
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0);
-      pourCupGroupRef.current.scale.setScalar(0.59 * (0.94 + 0.06 * cupEnter));
+      pourCupGroupRef.current.scale.setScalar(0.69 * (0.94 + 0.06 * cupEnter));
     }
 
     // Start with steaming hot MILK already halfway up the tumbler (brewP: 0.16+),
@@ -845,8 +845,8 @@ function BrewerRig({
     }
 
     // Track exact rising milk/kaapi top surface inside Tumbler rim
-    const cupMilkWorldY = -0.088 + 0.048 * 0.59;
-    const cupFullTopWorldY = -0.088 + 0.068 * 0.59;
+    const cupMilkWorldY = -0.102 + 0.048 * 0.69;
+    const cupFullTopWorldY = -0.102 + 0.068 * 0.69;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
     // Tapered glossy espresso stream falling clearly OVER back rim straight into swirling milk center
@@ -859,7 +859,7 @@ function BrewerRig({
 
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
-        const topY = -0.002;
+        const topY = 0.007;
         const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -972,7 +972,7 @@ function BrewerRig({
         renderOrder={0}
         material={pourStreamMaterial}
       >
-        <cylinderGeometry args={[0.0030, 0.0017, 1, 28, 12, false]} />
+        <cylinderGeometry args={[0.0035, 0.0020, 1, 28, 12, false]} />
       </mesh>
 
       {/* Subtle animated concentric ripple ring right on top of the rising crema surface */}
@@ -984,7 +984,7 @@ function BrewerRig({
         renderOrder={5}
         material={pourRippleMaterial}
       >
-        <planeGeometry args={[0.026, 0.026]} />
+        <planeGeometry args={[0.030, 0.030]} />
       </mesh>
 
       {/* Soft slow-drifting steam wisps rising once the tumbler fills past ~50% */}
