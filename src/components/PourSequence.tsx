@@ -2,8 +2,6 @@ import { useEffect, useRef } from 'react';
 import { assetUrl } from '../lib/assetUrl';
 
 const FRAME_COUNT = 72;
-const SCROLL_START = 0.45;
-const SCROLL_END = 0.85;
 
 // Spring physics constants matching spec
 const STIFFNESS = 120;
@@ -92,8 +90,9 @@ export function PourSequence({ progressRef, className = '' }: PourSequenceProps)
       lastTime = now;
 
       const p = progressRef.current;
-      const norm = clamp01((p - SCROLL_START) / (SCROLL_END - SCROLL_START));
-      const targetFrame = norm * (FRAME_COUNT - 1);
+      // Scrub active falling-stream Mantaflow frames (10 → 40) across the full fill window (0.44 → 0.84)
+      const norm = clamp01((p - 0.44) / 0.40);
+      const targetFrame = 10 + norm * 30;
 
       // Semi-implicit Euler spring (stiffness: 120, damping: 24, mass: 0.6)
       const force = -STIFFNESS * (currentFrame - targetFrame) - DAMPING * velocity;
@@ -102,9 +101,9 @@ export function PourSequence({ progressRef, className = '' }: PourSequenceProps)
       currentFrame += velocity * dt;
       currentFrame = Math.max(0, Math.min(FRAME_COUNT - 1, currentFrame));
 
-      // Smooth fade in (0.42 → 0.46) and fade out (0.84 → 0.88)
-      const fadeIn = smoothstep(0.42, 0.46, p);
-      const fadeOut = 1 - smoothstep(0.84, 0.88, p);
+      // Visible at full opacity (1) throughout the empty → full pour, fading out cleanly once full
+      const fadeIn = smoothstep(0.41, 0.45, p);
+      const fadeOut = 1 - smoothstep(0.82, 0.88, p);
       const alpha = clamp01(fadeIn * fadeOut);
       canvas.style.opacity = alpha.toFixed(3);
 
@@ -116,13 +115,12 @@ export function PourSequence({ progressRef, className = '' }: PourSequenceProps)
           const ch = canvas.height;
           ctx.clearRect(0, 0, cw, ch);
 
-          // Stretch stream vertically to span continuously from Lower_Chamber lip straight into Tumbler rim
-          const scale = (ch * 1.48) / img.naturalHeight;
-          const drawW = img.naturalWidth * scale;
-          const drawH = img.naturalHeight * scale;
-          const dx = (cw - drawW) * 0.5;
-          const dy = (ch - drawH) * 0.24;
-          ctx.drawImage(img, dx, dy, drawW, drawH);
+          // Crop tightly to the sleek glossy falling espresso column (excludes blocky lower collision puck)
+          const srcX = img.naturalWidth * 0.36;
+          const srcY = img.naturalHeight * 0.22;
+          const srcW = img.naturalWidth * 0.28;
+          const srcH = img.naturalHeight * 0.40;
+          ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, cw, ch);
           lastDrawnIndexRef.current = frameIdx;
         }
       }

@@ -727,7 +727,7 @@ export function BrewerScene({
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-20 transition-opacity duration-200"
+      className="pointer-events-none fixed inset-0 z-20"
       style={{
         opacity: wrapperOpacity,
         visibility: visible ? 'visible' : 'hidden',

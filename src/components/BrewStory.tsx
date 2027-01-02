@@ -104,16 +104,15 @@ export function BrewStory({ progress, progressRef }: BrewStoryProps) {
           <div className="relative hidden h-[78vh] lg:col-span-7 lg:block" />
         </div>
 
-        {/* Stream-only PourSequence centered dynamically on exact brewer/tumbler X axis, bridging full gap */}
+        {/* Stream-only PourSequence aligned plumb from Lower_Chamber lip (58%) straight into Tumbler rim (72.3%) */}
         <div
-          className="pointer-events-none absolute top-[38%] z-10 hidden h-[36vh] w-[156px] -translate-x-1/2 overflow-hidden lg:block"
+          className="pointer-events-none absolute top-[56.5%] z-10 hidden h-[17.5%] w-[88px] -translate-x-1/2 overflow-hidden lg:block"
           style={{
             left: `${streamLeftPct.toFixed(2)}%`,
-            // Soft bottom clip right inside the tumbler's front rim hides the blocky splash shape
             maskImage:
-              'linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 94%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
             WebkitMaskImage:
-              'linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 94%)',
+              'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
           }}
         >
           <PourSequence progressRef={progressRef} className="h-full w-full" />
