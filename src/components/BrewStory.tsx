@@ -19,16 +19,16 @@ interface BrewStoryProps {
  * fills the tumbler smoothly before clearing cleanly ahead of #buy-box.
  */
 export function BrewStory({ progress }: BrewStoryProps) {
-  // Sync MORNING DECOCTION copy immediately with brewer re-assembly (visible well before pour at 0.40)
-  const bloomOpacity = 1 - smoothstep(0.14, 0.24, progress);
-  const decoctionOpacity = smoothstep(0.18, 0.30, progress);
+  // Bring MORNING DECOCTION in immediately as brewer finishes closing (100% readable before pour at 0.40)
+  const bloomOpacity = 1 - smoothstep(0.0, 0.08, progress);
+  const decoctionOpacity = smoothstep(0.02, 0.14, progress);
   const pourBar = clamp01((progress - 0.35) / 0.52);
 
   return (
     <section
       id="brew-story"
       aria-label="Brewing Story: Let It Bloom to Morning Decoction"
-      className="relative z-10 min-h-[104vh] w-full overflow-x-clip overflow-y-clip pb-0"
+      className="relative z-10 min-h-[100svh] w-full overflow-x-clip overflow-y-clip pb-0"
       style={{
         background: 'linear-gradient(180deg, #EFE8DA 0%, #E8DEC9 100%)',
         color: '#1C140E',

@@ -306,16 +306,16 @@ function BrewerRig({
             float streak = 0.5 + 0.5 * sin(vUv.x * 18.84955 + vUv.y * 5.0);
             float fresnel = pow(1.0 - max(0.0, dot(normalize(vNormalView), normalize(vViewDir))), 1.55);
 
-            // Deep glossy #200E05 espresso core with warm amber highlight edge
+            // Deep glossy #200E05 espresso core with soft vertical amber highlight streak
             vec3 espressoCore = vec3(0.075, 0.028, 0.011);
-            vec3 warmRoast = vec3(0.38, 0.19, 0.075);
-            vec3 amberHighlight = vec3(0.95, 0.68, 0.34);
+            vec3 warmRoast = vec3(0.42, 0.21, 0.085);
+            vec3 amberHighlight = vec3(0.96, 0.72, 0.36);
 
-            float verticalGlow = smoothstep(0.0, 0.90, vUv.y) * 0.45 + 0.25;
-            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.55)), 4.5) * (0.65 + 0.35 * flow);
+            float verticalGlow = smoothstep(0.0, 0.90, vUv.y) * 0.50 + 0.28;
+            float specLine = pow(max(0.0, sin(vUv.x * 6.28318 - 0.52)), 3.2) * (0.65 + 0.35 * flow);
 
-            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.58 + streak * 0.24);
-            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.36);
+            vec3 col = mix(espressoCore, warmRoast, fresnel * 0.62 + streak * 0.26);
+            col = mix(col, amberHighlight, specLine * verticalGlow + fresnel * 0.38);
 
             // Disconnect cleanly from top spout → bottom (no shrinking into a thin grey needle)
             float topDetach = smoothstep(uCutTop, uCutTop - 0.18, vUv.y);
@@ -865,7 +865,7 @@ function BrewerRig({
         renderOrder={2}
         material={pourStreamMaterial}
       >
-        <cylinderGeometry args={[0.0036, 0.0022, 1, 28, 12, false]} />
+        <cylinderGeometry args={[0.0044, 0.0023, 1, 28, 12, false]} />
       </mesh>
 
       {/* Subtle animated concentric ripple ring right on top of the rising crema surface */}
