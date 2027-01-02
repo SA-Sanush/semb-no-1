@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CreditCard, MapPin, Package } from 'lucide-react';
 import { Experience } from '../components/Experience';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import sembData from '../data/sembData.json';
@@ -19,31 +19,46 @@ interface HomePageProps {
 
 const BREW_STEPS = [
   {
+    code: '01',
     title: 'Add medium-fine coffee',
-    body: 'Fill the upper chamber with 18 to 24 g of South Indian filter grind and level gently without tamping hard.',
+    image: 'assets/step-01-grounds.webp',
+    alt: 'Freshly ground dark South Indian filter coffee inside the spun-brass upper chamber',
+    body: 'Fill upper chamber with 18 to 24 g of South Indian filter blend. Tap level without tamping hard.',
   },
   {
+    code: '02',
     title: 'Pour 92°C water and press',
-    body: 'Rest the plunger disc on top of the coffee bed, pour hot water evenly, and place the turned lid back on.',
+    image: 'assets/step-02-plunger.webp',
+    alt: 'Brass plunger disc and central rod lowered gently onto the coffee bed',
+    body: 'Rest the plunger disc on top of the coffee bed, pour hot water evenly, and place the turned lid on.',
   },
   {
+    code: '03',
     title: 'Steep 12 to 15 minutes',
-    body: 'Collect thick decoction inside the tin-lined lower vessel, then pour into hot milk or warm water.',
+    image: 'assets/step-03-decoction.webp',
+    alt: 'Thick dark coffee decoction collecting inside the hand-tinned lower vessel',
+    body: 'Collect thick decoction inside the tinned lower vessel, then pour into hot milk or warm water.',
   },
 ] as const;
 
 const DISPATCH_STEPS = [
   {
+    code: '04',
     title: 'Check pincode ETA',
+    icon: MapPin,
     body: 'Enter any 6-digit Indian pincode in the buy box to verify estimated delivery days before adding to cart.',
   },
   {
+    code: '05',
     title: 'Choose UPI or verified COD',
+    icon: CreditCard,
     body: 'Save ₹100 automatically with UPI, or keep Cash on Delivery with the upfront ₹49 fee and WhatsApp confirmation.',
   },
   {
+    code: '06',
     title: 'Ships within 24 hours',
-    body: 'Orders pack in plastic-free sleeves and dispatch with tracking updates across serviceable Indian zones.',
+    icon: Package,
+    body: 'Orders packed in plastic-free sleeves and dispatch with tracking updates across serviceable Indian zones.',
   },
 ] as const;
 
@@ -86,84 +101,142 @@ export function HomePage({
       {/* 2..3: Solid z-30 Warm Ivory editorial storefront slides cleanly over the z-20 <Canvas> */}
       <div className="relative z-30 bg-[#F5F1E8] text-[#1C140E]">
 
-        {/* 2. Row 1 — Problem Statement + How It Works (2-column warm ivory band) */}
+        {/* 2. Problem Header + Visual Two-Track Narrative Timeline (Warm Unbleached Ivory) */}
         <section
           id="specs"
-          aria-label="Engineering problem and brew workflow"
-          className="border-b border-[#1C140E]/15 bg-[#F5F1E8] py-14 md:py-20"
+          aria-label="Engineering problem and visual brewing & dispatch timeline"
+          className="border-b border-[#1C140E]/15 bg-[#F5F1E8] py-16 md:py-24"
           style={{
             fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
           }}
         >
-          <div className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-12 px-6 md:px-12 lg:grid-cols-12 lg:gap-14 2xl:px-[88px]">
-            {/* Left: Two leaks */}
-            <div className="lg:col-span-5">
-              <h2
-                className="max-w-[18ch] text-[28px] leading-[1.12] font-normal tracking-[-0.02em] text-[#1C140E] md:text-[34px]"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-              >
-                Two leaks ruin most Indian hardware product pages before checkout.
-              </h2>
+          <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 2xl:px-[88px]">
+            {/* Top Row: Two Leaks (45% Headline | 55% Split Hairline Columns) */}
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-5">
+                <h2
+                  className="text-[30px] leading-[1.14] font-semibold tracking-[-0.02em] text-[#1C140E] sm:text-[34px] md:text-[38px]"
+                  style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+                >
+                  Two leaks ruin most Indian hardware product pages before
+                  checkout.
+                </h2>
+              </div>
 
-              <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-[8px] border border-[#1C140E]/14 bg-[#EFE9DC]/65 p-5">
-                  <h3 className="text-[14.5px] font-semibold text-[#1C140E]">
-                    The hardware leak
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-0 lg:col-span-7">
+                <div className="sm:border-r sm:border-[#1C140E]/15 sm:pr-8">
+                  <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
+                    Hardware leak: thin ~0.5 mm walls
                   </h3>
-                  <p className="mt-2 text-[13px] leading-[1.58] text-[#4F4236]">
-                    Thin ~0.5 mm steel or brass filters dent easily, shed brew
-                    heat inside minutes, and wobble on wet counters—producing
-                    thin, inconsistent decoction.
+                  <p className="mt-2.5 text-[14px] leading-[1.6] text-[#4F4236]">
+                    Thin ~0.5 mm filters dent easily, shed brass taste, and
+                    wobble on kitchen counters.
                   </p>
                 </div>
 
-                <div className="rounded-[8px] border border-[#1C140E]/14 bg-[#EFE9DC]/65 p-5">
-                  <h3 className="text-[14.5px] font-semibold text-[#1C140E]">
-                    The checkout leak
+                <div className="sm:pl-8">
+                  <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
+                    Checkout leak: hidden fees & COD loss
                   </h3>
-                  <p className="mt-2 text-[13px] leading-[1.58] text-[#4F4236]">
-                    Unclear shipping dates, surprise payment fees, and buried
-                    UPI options push buyers toward COD, driving failed doorstep
-                    attempts and return-to-origin freight losses.
+                  <p className="mt-2.5 text-[14px] leading-[1.6] text-[#4F4236]">
+                    Unclear delivery dates and buried UPI options drive failed
+                    doorstep delivery attempts.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Right: How it works 3+3 steps */}
-            <div className="lg:col-span-7">
-              <h2
-                className="text-[24px] leading-[1.18] font-normal tracking-[-0.015em] text-[#1C140E] md:text-[28px]"
-                style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-              >
-                How it works: from pantry counter to doorstep dispatch.
-              </h2>
+            {/* Full-Width Horizontal Hairline Divider */}
+            <div className="my-12 h-px w-full bg-[#1C140E]/15 md:my-14" aria-hidden="true" />
 
-              <ol className="mt-7 grid grid-cols-1 gap-x-6 gap-y-6 border-t border-[#1C140E]/15 pt-6 sm:grid-cols-3">
-                {BREW_STEPS.map((step) => (
-                  <li key={step.title}>
-                    <p className="text-[13.5px] font-semibold text-[#1C140E]">
-                      {step.title}
-                    </p>
-                    <p className="mt-1.5 text-[12.5px] leading-[1.56] text-[#4F4236]">
-                      {step.body}
-                    </p>
-                  </li>
-                ))}
-              </ol>
+            {/* Track A: Brewing (01 — 03) with circular macro studio photos & directional arrows */}
+            <div>
+              <p className="num-code text-[11.5px] font-medium tracking-[0.18em] text-[#8C6F47] uppercase">
+                Track A / Brewing
+              </p>
 
-              <ol className="mt-7 grid grid-cols-1 gap-x-6 gap-y-6 border-t border-[#1C140E]/15 pt-6 sm:grid-cols-3">
-                {DISPATCH_STEPS.map((step) => (
-                  <li key={step.title}>
-                    <p className="text-[13.5px] font-semibold text-[#1C140E]">
-                      {step.title}
-                    </p>
-                    <p className="mt-1.5 text-[12.5px] leading-[1.56] text-[#4F4236]">
-                      {step.body}
-                    </p>
-                  </li>
+              <div className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-5">
+                {BREW_STEPS.map((step, idx) => (
+                  <div key={step.code} className="contents">
+                    <div className="flex items-start gap-5">
+                      <div className="h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border border-[#1C140E]/14 bg-[#EDE6D8] sm:h-[96px] sm:w-[96px]">
+                        <img
+                          src={assetUrl(step.image)}
+                          alt={step.alt}
+                          width={512}
+                          height={512}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 pt-0.5">
+                        <h3 className="text-[15px] leading-[1.3] font-semibold text-[#1C140E]">
+                          <span className="num-code mr-1.5 text-[#8C6F47]">{step.code} —</span>
+                          {step.title}
+                        </h3>
+                        <p className="mt-2 text-[13.5px] leading-[1.58] text-[#4F4236]">
+                          {step.body}
+                        </p>
+                      </div>
+                    </div>
+
+                    {idx < BREW_STEPS.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="hidden items-center justify-center pt-9 text-[#8C6F47]/70 lg:flex"
+                      >
+                        <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                      </div>
+                    )}
+                  </div>
                 ))}
-              </ol>
+              </div>
+            </div>
+
+            {/* Subtle Dashed Horizontal Divider */}
+            <div
+              className="my-12 w-full border-t border-dashed border-[#1C140E]/20 md:my-14"
+              aria-hidden="true"
+            />
+
+            {/* Track B: Dispatch (04 — 06) with crisp minimalist icons & directional arrows */}
+            <div>
+              <p className="num-code text-[11.5px] font-medium tracking-[0.18em] text-[#8C6F47] uppercase">
+                Track B / Dispatch
+              </p>
+
+              <div className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:gap-5">
+                {DISPATCH_STEPS.map((step, idx) => {
+                  const Icon = step.icon;
+                  return (
+                    <div key={step.code} className="contents">
+                      <div className="flex items-start gap-4">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#8C6F47]/35 bg-[#EFE9DC]/65 text-[#7A5B2B]">
+                          <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0 flex-1 pt-0.5">
+                          <h3 className="text-[15px] leading-[1.3] font-semibold text-[#1C140E]">
+                            <span className="num-code mr-1.5 text-[#8C6F47]">{step.code} —</span>
+                            {step.title}
+                          </h3>
+                          <p className="mt-2 text-[13.5px] leading-[1.58] text-[#4F4236]">
+                            {step.body}
+                          </p>
+                        </div>
+                      </div>
+
+                      {idx < DISPATCH_STEPS.length - 1 && (
+                        <div
+                          aria-hidden="true"
+                          className="hidden items-center justify-center pt-3.5 text-[#8C6F47]/70 lg:flex"
+                        >
+                          <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
