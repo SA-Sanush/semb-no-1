@@ -99,8 +99,8 @@ export function Experience() {
       {/* Sticky Anatomy stage — ZERO premature fade so brewer stays visible into Let It Bloom */}
       <Anatomy progress={anatomyProgress} />
 
-      {/* Pinned Chapter 02 → 03: Let It Bloom → Morning Decoction anchored beneath re-assembled brewer */}
-      <BrewStory progress={brewProgress} progressRef={brewProgressRef} />
+      {/* Pinned Chapter 02 → 03: Morning Decoction copy synced identically with persistent 3D brewer */}
+      <BrewStory progress={brewProgress} overlayOpacity={canvasOpacity} />
     </div>
   );
 }
