@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Experience } from '../components/Experience';
 import { HeroBuyBox } from '../components/HeroBuyBox';
 import sembData from '../data/sembData.json';
@@ -186,7 +186,7 @@ export function HomePage({
           </div>
         </section>
 
-        {/* 3. Specification sheets — 3C Travertine Framed Blueprint */}
+        {/* 3. Specification sheets — open editorial 3-column grid (zero cards, zero eyebrows, zero badge clutter) */}
         <section
           aria-label="Specification sheets"
           className="bg-[#F5F1E8] pt-8 pb-16 md:pt-12 md:pb-24"
@@ -195,85 +195,57 @@ export function HomePage({
           }}
         >
           <div className="mx-auto w-full max-w-[1680px] px-6 md:px-10 lg:px-14 2xl:px-16">
-            {/* Section Header */}
             <div>
               <h2 className="text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[36px] md:text-[42px]">
                 Specification sheets
               </h2>
-              <p className="mt-2.5 text-[12px] tracking-[0.06em] text-[#5E5348] uppercase">
-                01 / SPECIFICATION SHEETS — Every dimension, alloy wall thickness,
-                and shipping fee disclosed before checkout.
+              <p className="mt-2.5 max-w-[56ch] text-[15.5px] leading-[1.55] text-[#4F4236]">
+                Every dimension, alloy wall thickness, and shipping fee disclosed
+                before checkout.
               </p>
             </div>
 
-            {/* Three-Column Travertine Framed Specification Grid */}
-            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              {/* Card 1 — 0.8 mm Precision Gravity Grid */}
-              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
-                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
-                  0.8 mm Precision Gravity Grid
+            <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-3 lg:gap-12">
+              {/* Column 1 — Clean macro photo */}
+              <div>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+                  0.8 mm precision gravity grid
                 </h3>
 
-                <figure className="relative mt-4 flex flex-1 flex-col m-0">
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] border border-[#1C140E]/12 bg-[#E3DBCC]">
+                <figure className="m-0 mt-4">
+                  <div className="aspect-[4/3] w-full overflow-hidden rounded-[6px] bg-[#E3DBCC]">
                     <img
                       src={assetUrl('frames/thumb-filter-base.webp')}
-                      alt="Close-up overhead macro of the 0.8 mm calibrated gravity perforation grid"
+                      alt="Close-up overhead macro of the 0.8 mm calibrated gravity perforation grid inside the 1.4 mm spun brass wall"
                       width={1200}
                       height={1200}
                       loading="lazy"
                       className="h-full w-full object-cover mix-blend-multiply"
                     />
-
-                    {/* Subtle hairline blueprint pointer callouts */}
-                    <svg
-                      viewBox="0 0 400 300"
-                      className="pointer-events-none absolute inset-0 h-full w-full"
-                      aria-hidden="true"
-                    >
-                      <line x1="210" y1="145" x2="295" y2="62" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
-                      <circle cx="210" cy="145" r="2.5" fill="#8C6F47" />
-                      <line x1="126" y1="196" x2="72" y2="238" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
-                      <circle cx="126" cy="196" r="2.5" fill="#8C6F47" />
-                      <line x1="252" y1="196" x2="298" y2="244" stroke="#1C140E" strokeOpacity="0.65" strokeWidth="1" />
-                      <circle cx="252" cy="196" r="2.5" fill="#8C6F47" />
-                    </svg>
-
-                    <span className="pointer-events-none absolute top-[12%] right-3 rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
-                      Ø 0.8 mm perforations
-                    </span>
-                    <span className="pointer-events-none absolute bottom-[14%] left-3 rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
-                      1.4 mm spun brass wall
-                    </span>
-                    <span className="pointer-events-none absolute right-3 bottom-[10%] rounded-[2px] bg-[#ECE6DA]/92 px-2 py-0.5 text-[10.5px] font-medium text-[#1C140E]">
-                      Concentric grid pattern
-                    </span>
                   </div>
-
-                  <figcaption className="mt-3 text-[12px] leading-[1.5] text-[#5E5348]">
-                    Close-up: 0.8 mm calibrated gravity perforation grid
+                  <figcaption className="mt-3 text-[13.5px] leading-[1.5] text-[#5E5348]">
+                    Close-up: 0.8 mm calibrated concentric perforations inside a
+                    1.4 mm spun brass wall.
                   </figcaption>
                 </figure>
               </div>
 
-              {/* Card 2 — Capacity and pricing */}
-              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
-                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+              {/* Column 2 — Capacity and pricing */}
+              <div>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[#1C140E]">
                   Capacity and pricing
                 </h3>
 
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-[13px]">
+                  <table className="w-full border-collapse text-left text-[14px]">
                     <thead>
-                      <tr className="text-[#5E5348]">
-                        <th className="border-b border-[#1C140E]/15 py-2 pr-3 font-medium">
-                          Measure
-                        </th>
+                      <tr className="border-b border-[#1C140E]/15 text-[#5E5348]">
+                        <th className="py-2 pr-3 font-medium">Measure</th>
                         <th
                           className={`px-3 py-2 text-right font-semibold ${
                             selectedVariant === '200ml'
-                              ? 'border-x border-t border-[#8C6F47] bg-[#F5F1E8]/60 text-[#1C140E]'
-                              : 'border-b border-[#1C140E]/15 text-[#5E5348]'
+                              ? 'text-[#1C140E] underline decoration-[#8C6F47] decoration-2 underline-offset-8'
+                              : 'text-[#5E5348]'
                           }`}
                         >
                           <button
@@ -281,14 +253,14 @@ export function HomePage({
                             onClick={() => onSelectVariant('200ml')}
                             className="w-full text-right"
                           >
-                            200 ml <span className="font-normal opacity-80">(540 g)</span>
+                            200 ml
                           </button>
                         </th>
                         <th
-                          className={`px-3 py-2 text-right font-semibold ${
+                          className={`py-2 pl-3 text-right font-semibold ${
                             selectedVariant === '350ml'
-                              ? 'border-x border-t border-[#8C6F47] bg-[#F5F1E8]/60 text-[#1C140E]'
-                              : 'border-b border-[#1C140E]/15 text-[#5E5348]'
+                              ? 'text-[#1C140E] underline decoration-[#8C6F47] decoration-2 underline-offset-8'
+                              : 'text-[#5E5348]'
                           }`}
                         >
                           <button
@@ -296,7 +268,7 @@ export function HomePage({
                             onClick={() => onSelectVariant('350ml')}
                             className="w-full text-right"
                           >
-                            350 ml <span className="font-normal opacity-80">(720 g)</span>
+                            350 ml
                           </button>
                         </th>
                       </tr>
@@ -304,57 +276,44 @@ export function HomePage({
                     <tbody className="text-[#4F4236]">
                       {(
                         [
-                          { label: 'Measure', a: '200 ml', b: '350 ml', num: false, accent: false },
                           { label: 'Weight', a: '540 g', b: '720 g', num: true, accent: false },
                           { label: 'Serves', a: '2–3 cups', b: '4–5 cups', num: false, accent: false },
                           { label: 'MRP', a: formatINR(2490), b: formatINR(3190), num: true, accent: false },
-                          { label: 'UPI Price', a: formatINR(2390), b: formatINR(3090), num: true, accent: true },
+                          { label: 'UPI price', a: formatINR(2390), b: formatINR(3090), num: true, accent: true },
                         ] as const
-                      ).map((row, idx, arr) => {
-                        const isLast = idx === arr.length - 1;
-                        return (
-                          <tr key={row.label} className="border-t border-[#1C140E]/10">
-                            <td className="py-2.5 pr-3 text-[#4F4236]">{row.label}</td>
-                            <td
-                              className={`px-3 py-2.5 text-right ${row.num ? 'num-price' : ''} ${
-                                row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
-                              } ${
-                                selectedVariant === '200ml'
-                                  ? `border-x border-[#8C6F47] bg-[#F5F1E8]/60 ${isLast ? 'border-b border-b-[#8C6F47]' : ''}`
-                                  : ''
-                              }`}
-                            >
-                              {row.a}
-                            </td>
-                            <td
-                              className={`px-3 py-2.5 text-right ${row.num ? 'num-price' : ''} ${
-                                row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
-                              } ${
-                                selectedVariant === '350ml'
-                                  ? `border-x border-[#8C6F47] bg-[#F5F1E8]/60 ${isLast ? 'border-b border-b-[#8C6F47]' : ''}`
-                                  : ''
-                              }`}
-                            >
-                              {row.b}
-                            </td>
-                          </tr>
-                        );
-                      })}
+                      ).map((row) => (
+                        <tr key={row.label} className="border-b border-[#1C140E]/10">
+                          <td className="py-2.5 pr-3 text-[#4F4236]">{row.label}</td>
+                          <td
+                            className={`px-3 py-2.5 text-right ${row.num ? 'num-price' : ''} ${
+                              row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
+                            } ${selectedVariant === '200ml' ? 'font-semibold' : ''}`}
+                          >
+                            {row.a}
+                          </td>
+                          <td
+                            className={`py-2.5 pl-3 text-right ${row.num ? 'num-price' : ''} ${
+                              row.accent ? 'font-semibold text-[#7A5B2B]' : 'text-[#1C140E]'
+                            } ${selectedVariant === '350ml' ? 'font-semibold' : ''}`}
+                          >
+                            {row.b}
+                          </td>
+                        </tr>
+                      ))}
                     </tbody>
                   </table>
                 </div>
 
-                {/* Sub-block: Shipping & Returns */}
-                <div className="mt-5 border-t border-[#1C140E]/15 pt-4">
-                  <h4 className="text-[13.5px] font-semibold text-[#1C140E]">
-                    Shipping & Returns
+                <div className="mt-6">
+                  <h4 className="text-[14.5px] font-semibold text-[#1C140E]">
+                    Shipping and returns
                   </h4>
-                  <dl className="mt-2.5 divide-y divide-[#1C140E]/10 text-[12.5px] text-[#4F4236]">
-                    <div className="flex items-center justify-between gap-3 py-1.5">
+                  <dl className="mt-2.5 divide-y divide-[#1C140E]/10 text-[13.5px] text-[#4F4236]">
+                    <div className="flex items-center justify-between gap-3 py-2">
                       <dt>Prepaid shipping</dt>
                       <dd className="font-medium text-[#7A5B2B]">Free across India</dd>
                     </div>
-                    <div className="flex items-center justify-between gap-3 py-1.5">
+                    <div className="flex items-center justify-between gap-3 py-2">
                       <dt>COD handling fee</dt>
                       <dd className="num-price font-medium text-[#1C140E]">
                         {formatINR(variant.codFee)} flat upfront
@@ -364,14 +323,14 @@ export function HomePage({
                 </div>
               </div>
 
-              {/* Card 3 — Thin-gauge filter vs Semb No. 1 */}
-              <div className="flex flex-col rounded-[2px] border border-[#1C140E]/15 bg-[#ECE6DA] p-5">
-                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-[#1C140E]">
+              {/* Column 3 — Thin-gauge filter vs Semb No. 1 */}
+              <div>
+                <h3 className="text-[17px] font-semibold tracking-[-0.01em] text-[#1C140E]">
                   Thin-gauge filter vs Semb No. 1
                 </h3>
 
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-[12.5px]">
+                  <table className="w-full border-collapse text-left text-[13.5px]">
                     <thead>
                       <tr className="border-b border-[#1C140E]/15 text-[#5E5348]">
                         <th className="py-2 pr-2 font-medium">Spec</th>
@@ -415,14 +374,7 @@ export function HomePage({
                           <td className="py-2.5 pr-2 text-[#5E5348]">{row.label}</td>
                           <td className="py-2.5 pr-2 text-[#5E5348]">{row.std}</td>
                           <td className="py-2.5 text-right font-medium text-[#1C140E]">
-                            <span className="inline-flex items-center justify-end gap-1.5">
-                              <span>{row.semb}</span>
-                              <Check
-                                className="h-3.5 w-3.5 shrink-0 text-[#8C6F47]"
-                                strokeWidth={2.2}
-                                aria-hidden="true"
-                              />
-                            </span>
+                            {row.semb}
                           </td>
                         </tr>
                       ))}
@@ -434,7 +386,7 @@ export function HomePage({
           </div>
         </section>
 
-        {/* 4. Owner's Manual and Orders — 3-Column Borderless Editorial FAQ */}
+        {/* 4. Owner's Manual and Orders — Open 3-Column FAQ */}
         <section
           id="faq"
           aria-label="Owner's manual and orders"
@@ -444,28 +396,28 @@ export function HomePage({
           }}
         >
           <div className="mx-auto w-full max-w-[1680px] px-6 md:px-10 lg:px-14 2xl:px-16">
-            <div className="border-b border-[#1C140E]/15 pb-5">
+            <div>
               <h2 className="text-[32px] leading-[1.1] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[36px] md:text-[42px]">
                 Owner’s manual and orders
               </h2>
-              <p className="mt-2.5 text-[12px] tracking-[0.06em] text-[#5E5348] uppercase">
-                02 / SIX PLAIN ANSWERS, OPEN ON THE PAGE
+              <p className="mt-2.5 text-[15.5px] leading-[1.55] text-[#4F4236]">
+                Six plain answers, open on the page.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-0">
-              {/* Column 1: CARE & PATINA */}
-              <div className="lg:pr-10">
-                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
-                  Care &amp; Patina
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+              {/* Column 1: Care and patina */}
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#7A5B2B]">
+                  Care and patina
                 </h3>
                 <div className="mt-5 space-y-8">
                   {[FAQS[0], FAQS[1]].map((item) => (
                     <article key={item.question}>
-                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                      <h2 className="text-[17.5px] leading-[1.3] font-semibold text-[#1C140E]">
                         {item.question}
                       </h2>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                      <p className="mt-2.5 text-[15px] leading-[1.6] text-[#4F4236]">
                         {item.answer}
                       </p>
                     </article>
@@ -473,18 +425,18 @@ export function HomePage({
                 </div>
               </div>
 
-              {/* Column 2: BREWING & GRIND */}
-              <div className="lg:border-l lg:border-[#1C140E]/15 lg:px-10">
-                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
-                  Brewing &amp; Grind
+              {/* Column 2: Brewing and grind */}
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#7A5B2B]">
+                  Brewing and grind
                 </h3>
                 <div className="mt-5 space-y-8">
                   {[FAQS[2], FAQS[4]].map((item) => (
                     <article key={item.question}>
-                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                      <h2 className="text-[17.5px] leading-[1.3] font-semibold text-[#1C140E]">
                         {item.question}
                       </h2>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                      <p className="mt-2.5 text-[15px] leading-[1.6] text-[#4F4236]">
                         {item.answer}
                       </p>
                     </article>
@@ -492,18 +444,18 @@ export function HomePage({
                 </div>
               </div>
 
-              {/* Column 3: ORDERS & RETURNS */}
-              <div className="lg:border-l lg:border-[#1C140E]/15 lg:pl-10">
-                <h3 className="text-[11.5px] font-semibold tracking-[0.1em] text-[#8C6F47] uppercase">
-                  Orders &amp; Returns
+              {/* Column 3: Orders and returns */}
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#7A5B2B]">
+                  Orders and returns
                 </h3>
                 <div className="mt-5 space-y-8">
                   {[FAQS[3], FAQS[5]].map((item) => (
                     <article key={item.question}>
-                      <h2 className="text-[17px] leading-[1.3] font-semibold text-[#1C140E]">
+                      <h2 className="text-[17.5px] leading-[1.3] font-semibold text-[#1C140E]">
                         {item.question}
                       </h2>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.62] text-[#4F4236]">
+                      <p className="mt-2.5 text-[15px] leading-[1.6] text-[#4F4236]">
                         {item.answer}
                       </p>
                     </article>
@@ -542,7 +494,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onBuyUpi(selectedVariant)}
-                className="num-price h-12 rounded-[2px] bg-[#8C6F47] px-7 text-[15px] font-medium text-[#F5EFE4] whitespace-nowrap transition-colors hover:bg-[#A38457]"
+                className="num-price h-12 rounded-[4px] bg-[#8C6F47] px-7 text-[15px] font-medium text-[#F5EFE4] whitespace-nowrap transition-colors hover:bg-[#A38457]"
               >
                 Buy with UPI — {formatINR(upiPrice)}
               </button>
@@ -557,31 +509,24 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Minimalist footer strip */}
-        <footer className="border-t border-[#1C140E]/15 bg-[#F5F1E8] px-6 py-5 text-[12px] text-[#5E5348] md:px-10 lg:px-14 2xl:px-16">
+        {/* Minimalist footer strip (zero interpuncts) */}
+        <footer className="bg-[#F5F1E8] px-6 py-6 text-[13px] text-[#5E5348] md:px-10 lg:px-14 2xl:px-16">
           <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-x-6 gap-y-2">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-semibold tracking-[0.1em] text-[#1C140E]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="font-semibold tracking-[0.08em] text-[#1C140E]">
                 SEMB
               </span>
-              <span aria-hidden="true">·</span>
-              <span>Build Notes by S A Sanush [SA][SK]</span>
+              <span>Build Notes by S A Sanush</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
               <Link to="/about" className="hover:text-[#1C140E]">About</Link>
-              <span aria-hidden="true">·</span>
               <Link to="/pricing" className="hover:text-[#1C140E]">Pricing</Link>
-              <span aria-hidden="true">·</span>
               <Link to="/privacy" className="hover:text-[#1C140E]">Privacy</Link>
-              <span aria-hidden="true">·</span>
               <Link to="/terms" className="hover:text-[#1C140E]">Terms</Link>
-              <span aria-hidden="true">·</span>
               <Link to="/refund" className="hover:text-[#1C140E]">Refunds</Link>
-              <span aria-hidden="true">·</span>
               <Link to="/contact" className="hover:text-[#1C140E]">Contact</Link>
-              <span aria-hidden="true">·</span>
-              <span className="num-code text-[#5E5348]/80">2027 CONCEPT</span>
+              <span className="num-code text-[#5E5348]/80">2027 concept</span>
             </div>
           </div>
         </footer>
