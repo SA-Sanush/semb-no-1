@@ -3,33 +3,28 @@ import gsap from 'gsap';
 import { assetUrl } from '../lib/assetUrl';
 
 /**
- * 44 uneven points forming an organic hand-torn vertical paper edge:
- * gentle S-bend near top, broad natural drift through middle, S-bend near bottom,
- * plus subtle irregular fiber roughness. Zero repeating sawtooth!
+ * Exact 42-point tear edge provided as [xOffsetFromCenterVw, yPct].
+ * Joined with straight lines — zero random noise, zero mirroring.
  */
-const OUTER_EDGE: Array<[number, number]> = [
-  [50.0, 0.0], [49.1, 2.1], [48.6, 4.4], [49.0, 6.7], [50.4, 9.2], [51.9, 11.6],
-  [52.6, 13.8], [52.1, 16.2], [51.4, 18.5], [52.3, 21.0], [50.8, 23.6], [49.5, 25.9],
-  [48.9, 28.4], [48.2, 30.8], [49.1, 33.1], [48.4, 35.6], [47.7, 38.0], [48.3, 40.5],
-  [49.6, 42.9], [50.2, 45.2], [49.7, 47.6], [50.5, 50.0], [51.2, 52.4], [50.4, 54.9],
-  [49.8, 57.3], [51.0, 59.8], [52.1, 62.2], [52.7, 64.6], [51.9, 67.1], [51.1, 69.5],
-  [50.0, 72.0], [48.8, 74.4], [47.9, 76.9], [48.5, 79.3], [47.6, 81.8], [48.4, 84.2],
-  [49.3, 86.7], [50.7, 89.2], [52.0, 91.6], [52.4, 93.9], [51.3, 96.2], [50.6, 98.1],
-  [50.1, 99.3], [50.0, 100.0],
+const TEAR_OFFSETS: Array<[number, number]> = [
+  [-0.5, 0], [0.1, 2], [0.9, 4], [1.8, 6], [2.1, 9], [1.5, 11],
+  [0.4, 13], [0.1, 15], [0.3, 18], [-1, 21], [-2.2, 23], [-1.9, 25],
+  [-1.6, 28], [-1.7, 30], [-1.2, 32], [-1.3, 35], [-0.8, 37], [-0.5, 40],
+  [-0.7, 43], [0, 45], [0.5, 47], [1.2, 50], [1, 53], [1.3, 55],
+  [0.7, 58], [0.6, 61], [0.8, 63], [0.1, 66], [-0.2, 69], [-1.4, 72],
+  [-1.2, 74], [-2, 77], [-2.3, 80], [-2.1, 83], [-1.6, 85], [-0.4, 87],
+  [0.8, 89], [1.9, 92], [2.4, 94], [2, 96], [1.1, 98], [0.5, 100],
 ];
 
-// Uneven 3–6vw cream (#F1E5D1) torn-paper strip widths per vertex (varies organically)
-const LEFT_CREAM_WIDTHS = [
-  4.1, 3.6, 4.8, 5.2, 3.9, 3.2, 4.5, 5.6, 4.9, 3.5, 4.2, 5.4, 4.0, 3.3, 4.7, 5.8,
-  4.4, 3.7, 5.1, 4.3, 3.1, 4.6, 5.5, 4.0, 3.8, 5.0, 4.2, 3.4, 4.9, 5.7, 4.1, 3.6,
-  4.8, 5.3, 3.9, 3.3, 4.5, 5.2, 4.0, 3.7, 4.9, 5.4, 4.2, 4.1,
-];
+const OUTER_EDGE: Array<[number, number]> = TEAR_OFFSETS.map(([dx, y]) => [50 + dx, y]);
 
-const RIGHT_CREAM_WIDTHS = [
-  3.8, 4.9, 5.4, 3.6, 4.2, 5.7, 4.5, 3.3, 4.8, 5.2, 3.9, 4.1, 5.6, 4.3, 3.5, 4.9,
-  5.3, 3.8, 4.4, 5.8, 4.1, 3.4, 4.7, 5.1, 3.9, 4.6, 5.5, 4.0, 3.2, 4.8, 5.4, 3.7,
-  4.3, 5.6, 4.5, 3.6, 4.9, 5.1, 3.8, 4.2, 5.3, 4.0, 3.5, 3.8,
-];
+// Gentle 2.5–4vw cream strip widths per vertex (widening & narrowing smoothly)
+const LEFT_CREAM_W: number[] = TEAR_OFFSETS.map(
+  ([, y]) => 3.25 + 0.72 * Math.sin((y / 100) * Math.PI * 3.1 + 0.4),
+);
+const RIGHT_CREAM_W: number[] = TEAR_OFFSETS.map(
+  ([, y]) => 3.25 + 0.72 * Math.cos((y / 100) * Math.PI * 2.7 + 0.9),
+);
 
 const LEFT_OUTER_CLIP = `polygon(0% 0%, ${OUTER_EDGE.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 0% 100%)`;
 const RIGHT_OUTER_CLIP = `polygon(100% 0%, ${OUTER_EDGE.map(([x, y]) => `${x}% ${y}%`).join(', ')}, 100% 100%)`;
@@ -38,24 +33,42 @@ const LEFT_CREAM_STRIP_CLIP = `polygon(${OUTER_EDGE.map(([x, y]) => `${x}% ${y}%
   ...OUTER_EDGE,
 ]
   .reverse()
-  .map(([x, y], i) => `${(x - LEFT_CREAM_WIDTHS[LEFT_CREAM_WIDTHS.length - 1 - i]).toFixed(2)}% ${y}%`)
+  .map(([x, y], i) => `${(x - LEFT_CREAM_W[LEFT_CREAM_W.length - 1 - i]).toFixed(2)}% ${y}%`)
   .join(', ')})`;
 
 const RIGHT_CREAM_STRIP_CLIP = `polygon(${OUTER_EDGE.map(([x, y]) => `${x}% ${y}%`).join(', ')}, ${[
   ...OUTER_EDGE,
 ]
   .reverse()
-  .map(([x, y], i) => `${(x + RIGHT_CREAM_WIDTHS[RIGHT_CREAM_WIDTHS.length - 1 - i]).toFixed(2)}% ${y}%`)
+  .map(([x, y], i) => `${(x + RIGHT_CREAM_W[RIGHT_CREAM_W.length - 1 - i]).toFixed(2)}% ${y}%`)
   .join(', ')})`;
 
-// 6 small roasted coffee bean fragments bursting outward from the crack
+// 6 irregular roasted bean pieces (14–28px), bursting 8–18vw left/right of the crack
 const CRUMBS = [
-  { x: -120, y: -70, dx: -195, dy: -118, rot: -58, size: 7.5 },
-  { x: -152, y: 18, dx: -240, dy: 34, rot: 46, size: 6 },
-  { x: -96, y: 92, dx: -165, dy: 152, rot: -36, size: 8 },
-  { x: 124, y: -62, dx: 202, dy: -108, rot: 52, size: 7 },
-  { x: 156, y: 26, dx: 248, dy: 44, rot: -42, size: 6 },
-  { x: 102, y: 96, dx: 172, dy: 156, rot: 38, size: 8 },
+  {
+    x: '-9.5vw', y: '-9vh', dx: '-14.5vw', dy: '-14vh', rot: -68, size: 22,
+    poly: 'polygon(14% 8%, 78% 0%, 100% 42%, 82% 94%, 26% 100%, 0% 58%)',
+  },
+  {
+    x: '-12.5vw', y: '3vh', dx: '-17.5vw', dy: '6vh', rot: 54, size: 16,
+    poly: 'polygon(22% 0%, 92% 18%, 100% 72%, 58% 100%, 6% 80%, 0% 34%)',
+  },
+  {
+    x: '-8.2vw', y: '12vh', dx: '-12.8vw', dy: '18vh', rot: -42, size: 26,
+    poly: 'polygon(8% 16%, 64% 0%, 100% 36%, 90% 88%, 34% 100%, 0% 64%)',
+  },
+  {
+    x: '9.8vw', y: '-8vh', dx: '15.2vw', dy: '-13vh', rot: 62, size: 20,
+    poly: 'polygon(18% 0%, 86% 14%, 100% 56%, 72% 100%, 12% 88%, 0% 38%)',
+  },
+  {
+    x: '13.2vw', y: '4vh', dx: '18vw', dy: '7vh', rot: -52, size: 14,
+    poly: 'polygon(10% 24%, 72% 0%, 100% 44%, 84% 96%, 24% 100%, 0% 66%)',
+  },
+  {
+    x: '8.6vw', y: '13vh', dx: '13.6vw', dy: '19vh', rot: 46, size: 28,
+    poly: 'polygon(20% 4%, 84% 12%, 100% 58%, 68% 100%, 8% 82%, 0% 36%)',
+  },
 ];
 
 function BrandMark() {
@@ -90,8 +103,8 @@ function BrandMark() {
 
 /**
  * Full-screen copy of the loader scene inside each clipped panel.
- * Cream paper strip sits at z-[10]; the bean half sits ABOVE it at z-[20]
- * so the bean half stays crisp and visible beside the torn cream edge.
+ * Cream strip starts at opacity: 0 right in inline CSS (zero flash at start).
+ * Half bean is clipped directly on the <img> element and sits at z-[20] ABOVE the cream strip.
  */
 function LoaderPanel({
   side,
@@ -100,16 +113,18 @@ function LoaderPanel({
   side: 'left' | 'right';
   panelClass: string;
 }) {
-  const outerClip = side === 'left' ? LEFT_OUTER_CLIP : RIGHT_OUTER_CLIP;
-  const creamClip = side === 'left' ? LEFT_CREAM_STRIP_CLIP : RIGHT_CREAM_STRIP_CLIP;
+  const isLeft = side === 'left';
+  const outerClip = isLeft ? LEFT_OUTER_CLIP : RIGHT_OUTER_CLIP;
+  const creamClip = isLeft ? LEFT_CREAM_STRIP_CLIP : RIGHT_CREAM_STRIP_CLIP;
+  const beanClip = isLeft ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)';
 
   return (
     <div
       className={`${panelClass} absolute inset-0 will-change-transform`}
       style={{ clipPath: outerClip }}
     >
-      {/* Solid deep coffee brown background + soft blurred diagonal shadows */}
       <div className="relative h-full w-full overflow-hidden bg-[#4A1900]">
+        {/* Soft blurred diagonal shadows (#3A1300) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-[20%] -left-[15%] h-[140%] w-[38%] rotate-[22deg] bg-[#3A1300]/75 blur-[48px]"
@@ -128,18 +143,18 @@ function LoaderPanel({
           <BrandMark />
         </div>
 
-        {/* Uneven 3–6vw cream (#F1E5D1) torn-paper edge strip moving with panel */}
+        {/* Cream (#F1E5D1) torn-paper strip — strictly opacity:0 in initial CSS to prevent start flash */}
         <div
           aria-hidden="true"
           className="pl-cream-edge pointer-events-none absolute inset-0 z-[10] bg-[#F1E5D1] will-change-[opacity]"
-          style={{ clipPath: creamClip }}
+          style={{ clipPath: creamClip, opacity: 0 }}
         />
 
-        {/* Half of vertical 3D roasted coffee bean (z-20 above cream edge, clipped by outer panel) */}
+        {/* Bean half — clip-path applied DIRECTLY on <img>, layered above cream strip at z-[20] */}
         <div className="pointer-events-none absolute top-1/2 left-1/2 z-[20] -translate-x-1/2 -translate-y-1/2">
           <div
             aria-hidden="true"
-            className="absolute inset-0 scale-125 rounded-full bg-[#D9622B]/22 blur-[34px]"
+            className="absolute inset-0 scale-125 rounded-full bg-[#D9622B]/20 blur-[32px]"
           />
           <img
             src={assetUrl('assets/bean.png')}
@@ -147,7 +162,10 @@ function LoaderPanel({
             width={393}
             height={442}
             className="pl-bean relative block h-[23vh] min-h-[150px] max-h-[280px] w-auto select-none object-contain will-change-transform"
-            style={{ filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))' }}
+            style={{
+              clipPath: beanClip,
+              filter: 'drop-shadow(0 18px 28px rgba(24, 6, 0, 0.55))',
+            }}
           />
         </div>
       </div>
@@ -206,9 +224,8 @@ export function Preloader() {
       const progressTrack = root.querySelector('.pl-progress-track');
       const crumbEls = root.querySelectorAll('.pl-crumb');
 
-      // Initial states — GPU transform + opacity only
+      // Initial GPU-only states
       gsap.set([leftPanel, rightPanel], { x: '0vw', rotation: 0, transformOrigin: '50% 50%' });
-      // Cream strips hidden when closed, fade in to form the thin torn crack as halves open
       gsap.set(creamEdges, { opacity: 0 });
       gsap.set(beans, { scale: 1, transformOrigin: '50% 50%' });
       gsap.set(progressFill, { scaleX: 0, transformOrigin: '0% 50%' });
@@ -217,18 +234,18 @@ export function Preloader() {
 
       tl = gsap.timeline({ onComplete: finish });
 
-      // 1. 0.0–0.4s: loading line completes left -> right, then fades out
+      // 1. 0.0–0.4s: loading line completes left -> right, fades out
       tl.to(progressFill, { scaleX: 1, duration: 0.38, ease: 'power2.out' }, 0.0)
         .to(progressTrack, { opacity: 0, duration: 0.16, ease: 'power1.out' }, 0.34);
 
-      // 2. 0.4–0.8s: brief hold on the upright bean
+      // 2. 0.4–0.8s: hold on the bean
 
-      // 3. 0.8–1.1s: cream torn strips emerge as a tight crack between both halves
+      // 3. 0.8–1.1s: cream torn strips fade in only when the crack starts
       tl.to(creamEdges, { opacity: 1, duration: 0.25, ease: 'power2.out' }, 0.8)
         .to(leftPanel, { x: '-0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8)
         .to(rightPanel, { x: '0.45vw', duration: 0.3, ease: 'power2.out' }, 0.8);
 
-      // 4. 1.1–1.4s: open into ~12% gap; 6 bean crumbs burst outward
+      // 4. 1.1–1.4s: open to ~12% gap; 6 irregular bean fragments burst 8–18vw outward
       tl.to(leftPanel, { x: '-6vw', rotation: -0.7, duration: 0.3, ease: 'power2.out' }, 1.1)
         .to(rightPanel, { x: '6vw', rotation: 0.7, duration: 0.3, ease: 'power2.out' }, 1.1);
 
@@ -241,7 +258,7 @@ export function Preloader() {
             y: c.y,
             opacity: 1,
             scale: 1,
-            rotation: c.rot * 0.55,
+            rotation: c.rot * 0.5,
             duration: 0.3,
             ease: 'power2.out',
           },
@@ -249,7 +266,7 @@ export function Preloader() {
         );
       });
 
-      // 5. 1.4–2.3s (0.9s max): slow-motion drift; crumbs float & rotate; bean halves 1 -> 1.15
+      // 5. 1.4–2.3s (0.9s): slow-motion drift; crumbs float & rotate; bean halves 1 -> 1.15
       tl.to(leftPanel, { x: '-10vw', rotation: -1.2, duration: 0.9, ease: 'none' }, 1.4)
         .to(rightPanel, { x: '10vw', rotation: 1.2, duration: 0.9, ease: 'none' }, 1.4)
         .to(beans, { scale: 1.15, duration: 0.9, ease: 'power1.inOut' }, 1.4);
@@ -262,7 +279,7 @@ export function Preloader() {
             x: c.dx,
             y: c.dy,
             rotation: c.rot,
-            scale: 1.15,
+            scale: 1.12,
             duration: 0.9,
             ease: 'none',
           },
@@ -270,7 +287,7 @@ export function Preloader() {
         );
       });
 
-      // 6. 2.3–3.1s (0.8s, power3.in): fast burst — panels fly off, bean halves push to 2.5x
+      // 6. 2.3–3.1s (0.8s, power3.in): fast burst — panels leave & bean halves scale to 2.5x
       tl.to(leftPanel, { x: '-108vw', rotation: -2.2, duration: 0.8, ease: 'power3.in' }, 2.3)
         .to(rightPanel, { x: '108vw', rotation: 2.2, duration: 0.8, ease: 'power3.in' }, 2.3)
         .to(beans, { scale: 2.5, duration: 0.8, ease: 'power3.in' }, 2.3)
@@ -314,15 +331,18 @@ export function Preloader() {
         <div className="pl-progress-fill h-full w-full bg-[#D9622B] will-change-transform" />
       </div>
 
-      {/* 6 small roasted coffee bean fragments bursting outward from the crack */}
+      {/* 6 irregular polygonal roasted bean pieces (14–28px) with warm highlight */}
       {CRUMBS.map((c, idx) => (
         <span
           key={idx}
-          className="pl-crumb pointer-events-none absolute top-1/2 left-1/2 z-[30] -translate-x-1/2 -translate-y-1/2 rounded-[2px] bg-[#2C1205] will-change-transform"
+          className="pl-crumb pointer-events-none absolute top-1/2 left-1/2 z-[30] -translate-x-1/2 -translate-y-1/2 will-change-transform"
           style={{
             width: c.size,
-            height: c.size * 0.72,
-            boxShadow: 'inset 0 0 0 1px rgba(217, 98, 43, 0.35)',
+            height: Math.round(c.size * 0.78),
+            clipPath: c.poly,
+            opacity: 0,
+            background:
+              'linear-gradient(135deg, #9A6136 0%, #522810 42%, #291105 100%)',
           }}
         />
       ))}
