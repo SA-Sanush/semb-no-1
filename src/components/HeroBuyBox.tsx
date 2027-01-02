@@ -163,11 +163,11 @@ export function HeroBuyBox({
                   </span>
                 </div>
 
-                {/* Size toggles */}
+                {/* Size toggles — Option C open dot-indicator radios with gliding spring dot */}
                 <div
                   role="radiogroup"
                   aria-label="Select brewer capacity"
-                  className="flex items-start gap-2.5"
+                  className="flex h-[44px] items-center gap-5"
                 >
                   {sembData.variants.map((item) => {
                     const active = item.id === selectedVariant;
@@ -178,22 +178,40 @@ export function HeroBuyBox({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onSelectVariant(item.id as VariantId)}
-                        className={`flex h-[44px] items-center justify-center rounded-[2px] border px-4 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8B598] ${
+                        className={`group inline-flex items-center gap-2.5 text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C8B598] ${
                           active
-                            ? 'border-[#C8B598]/70 bg-[#8C6F47]/35 text-[#F5EFE4]'
-                            : 'border-[#C8B598]/30 bg-transparent text-[#D8CEC0] hover:border-[#C8B598]/60 hover:text-[#F5EFE4]'
+                            ? 'font-medium text-[#F5EFE4]'
+                            : 'font-normal text-[#C8B598]/75 hover:text-[#F5EFE4]'
                         }`}
                       >
-                        {item.label}
-                        <span className="num-price ml-1.5 text-[11.5px] font-normal opacity-80">
-                          ({item.weightGrams} g)
+                        <span
+                          aria-hidden="true"
+                          className={`relative flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                            active
+                              ? 'border-[#C8B598]'
+                              : 'border-[#C8B598]/45 group-hover:border-[#C8B598]/85'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="buy-box-size-dot"
+                              transition={{ type: 'spring', stiffness: 460, damping: 32 }}
+                              className="h-1.5 w-1.5 rounded-full bg-[#C8B598]"
+                            />
+                          )}
+                        </span>
+                        <span>
+                          {item.label}
+                          <span className="num-price ml-1.5 text-[12px] font-normal opacity-75">
+                            ({item.weightGrams} g)
+                          </span>
                         </span>
                       </button>
                     );
                   })}
                 </div>
 
-                {/* Transparent pincode input + ETA directly beneath on matching sub-baseline */}
+                {/* Rounded translucent pincode pill + ETA directly beneath */}
                 <form
                   onSubmit={handlePincodeSubmit}
                   noValidate
@@ -223,8 +241,8 @@ export function HeroBuyBox({
                         setPincode(digits);
                         if (pinError) setPinError(null);
                       }}
-                      className={`num-code h-[44px] w-[144px] rounded-[2px] border bg-transparent pr-8 pl-3.5 text-[13.5px] text-[#F5EFE4] placeholder:text-[#C8B598]/60 focus-visible:outline-2 focus-visible:outline-[#C8B598] ${
-                        pinError ? 'border-[#D97A6C]' : 'border-[#C8B598]/30'
+                      className={`num-code h-[44px] w-[144px] rounded-full border bg-transparent pr-9 pl-4.5 text-[13.5px] text-[#F5EFE4] placeholder:text-[#C8B598]/60 transition-colors focus-visible:border-[#C8B598] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8B598]/25 ${
+                        pinError ? 'border-[#D97A6C]' : 'border-[#C8B598]/38 hover:border-[#C8B598]/65'
                       }`}
                     />
                     <AnimatePresence>
@@ -237,7 +255,7 @@ export function HeroBuyBox({
                           animate={{ opacity: 1, scale: 1 }}
                           exit={{ opacity: 0, scale: 0.8 }}
                           transition={{ duration: 0.14 }}
-                          className="absolute top-1/2 right-1 inline-flex h-8 w-7 -translate-y-1/2 items-center justify-center rounded-[2px] text-[#C8B598] hover:text-[#F5EFE4]"
+                          className="absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#C8B598] transition-colors hover:bg-[#C8B598]/15 hover:text-[#F5EFE4]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </motion.button>
@@ -245,7 +263,7 @@ export function HeroBuyBox({
                     </AnimatePresence>
                   </motion.div>
 
-                  <div className="mt-1.5 min-h-[14px] leading-none" aria-live="polite">
+                  <div className="mt-1.5 min-h-[14px] pl-2 leading-none" aria-live="polite">
                     {pinLoading && (
                       <span className="text-[12px] text-[#C8B598]">Checking…</span>
                     )}
@@ -264,7 +282,7 @@ export function HeroBuyBox({
                     {!pinLoading && !pinError && !pinResult && (
                       <button
                         type="submit"
-                        className="text-left text-[12px] text-[#C8B598]/85 hover:text-[#F5EFE4]"
+                        className="text-left text-[12px] text-[#C8B598]/85 transition-colors hover:text-[#F5EFE4]"
                       >
                         Delivers in 3–5 days
                       </button>
@@ -273,20 +291,30 @@ export function HeroBuyBox({
                 </form>
               </div>
 
-              {/* Row 2: Flush-left Primary CTA + calm COD note beside it */}
-              <div className="flex flex-wrap items-center gap-5">
-                <button
+              {/* Row 2: Premium rounded ghost pill with liquid parchment fill sweep + tactile press */}
+              <div className="flex flex-wrap items-center gap-6">
+                <motion.button
                   ref={primaryCtaRef}
                   type="button"
+                  whileHover={{ y: -1 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                   onClick={() => onBuyUpi(selectedVariant)}
-                  className="num-price h-[44px] rounded-[2px] bg-[#8C6F47] px-6 py-3 text-[14px] leading-none font-medium text-[#F5EFE4] whitespace-nowrap transition-colors hover:bg-[#A38457] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFE4]"
+                  className="group num-price relative h-[48px] overflow-hidden rounded-full border border-[#C8B598] bg-transparent px-8 text-[14px] leading-none font-medium text-[#F5EFE4] whitespace-nowrap shadow-[inset_0_1px_0_rgba(245,239,228,0.14)] transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#C8B598]"
                 >
-                  Buy with UPI — {formatINR(upiPrice)}
-                </button>
+                  {/* GPU-accelerated warm parchment sweep fill on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 origin-left scale-x-0 rounded-full bg-[#F5EFE4] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                  />
+                  <span className="relative z-10 transition-colors duration-250 group-hover:text-[#1C140E]">
+                    Buy with UPI — {formatINR(upiPrice)}
+                  </span>
+                </motion.button>
                 <button
                   type="button"
                   onClick={() => onBuyCod(selectedVariant)}
-                  className="text-[12.5px] text-[#D8CEC0]/85 whitespace-nowrap transition-colors hover:text-[#F5EFE4]"
+                  className="relative pb-0.5 text-[12.5px] text-[#D8CEC0]/85 whitespace-nowrap transition-colors hover:text-[#F5EFE4] after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-[#C8B598]/70 after:transition-transform after:duration-250 hover:after:scale-x-100"
                 >
                   Or Cash on Delivery (+{formatINR(variant.codFee)} upfront)
                 </button>
