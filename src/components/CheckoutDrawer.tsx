@@ -3,11 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertCircle,
   Check,
-  ChevronDown,
-  Copy,
-  CreditCard,
-  Download,
-  MessageSquare,
   Minus,
   Plus,
   Trash2,
@@ -161,33 +156,33 @@ function SvgCheckmark() {
   return (
     <motion.svg
       viewBox="0 0 56 56"
-      className="h-14 w-14 text-action-upi"
-      initial={{ filter: 'blur(6px)', opacity: 0.4 }}
-      animate={{ filter: 'blur(0px)', opacity: 1 }}
-      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      className="h-12 w-12 text-[#8C6F47]"
+      initial={{ opacity: 0.4, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
       aria-hidden="true"
     >
       <motion.circle
         cx="28"
         cy="28"
-        r="24"
+        r="25"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3"
+        strokeWidth="2"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
       />
       <motion.path
-        d="M17 29l7 7 15-16"
+        d="M17.5 29l6.8 6.8 14.2-15.2"
         fill="none"
         stroke="currentColor"
-        strokeWidth="3.2"
+        strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
-        transition={{ duration: 0.32, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.3, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
       />
     </motion.svg>
   );
@@ -822,48 +817,51 @@ export function CheckoutDrawer({
                     </div>
                   )}
 
-                  {/* Step 2: Payment (UPI-first) */}
+                  {/* Step 2: Payment (Shipping Label Ledger — open bottom-hairline radio rows) */}
                   {step === 2 && (
-                    <div className="space-y-3">
+                    <div className="pb-4">
                       <button
                         type="button"
                         onClick={() => setStep(1)}
-                        className="text-xs font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary"
+                        className="mb-3 text-[12px] font-medium text-[#5E5348] underline decoration-[#1C140E]/25 underline-offset-4 transition-colors hover:text-[#1C140E]"
                       >
                         Edit delivery address
                       </button>
 
-                      {/* Option A: UPI pre-selected */}
-                      <div
-                        className={`rounded-[8px] border p-4 transition-colors ${
-                          paymentMethod === 'upi'
-                            ? 'border-action-upi bg-action-tint'
-                            : 'border-border bg-canvas'
-                        }`}
-                      >
+                      {/* Option A: UPI */}
+                      <div className="border-b border-[#1C140E]/14 py-4">
                         <button
                           type="button"
                           onClick={() => onChangePaymentMethod('upi')}
                           className="flex w-full items-start justify-between gap-3 text-left"
                         >
-                          <div>
-                            <p className="text-sm font-semibold text-ink-primary">
-                              Pay via UPI
-                            </p>
-                            <p className="mt-0.5 text-xs text-action-upi font-medium">
-                              Save {formatINR(summary.itemCount * 100)} instantly, 24h dispatch
-                            </p>
-                          </div>
-                          <span className="num-price text-sm font-semibold text-ink-primary">
-                            {formatINR(
-                              calculateOrderSummary(items, 'upi').totalPayable,
-                            )}
+                          <span className="flex items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                                paymentMethod === 'upi' ? 'border-[#8C6F47]' : 'border-[#1C140E]/35'
+                              }`}
+                            >
+                              {paymentMethod === 'upi' && (
+                                <span className="h-2 w-2 rounded-full bg-[#8C6F47]" />
+                              )}
+                            </span>
+                            <span>
+                              <span className="block text-[14.5px] font-semibold text-[#1C140E]">
+                                UPI
+                              </span>
+                              <span className="mt-0.5 block text-[12px] font-medium text-[#7A5B2B]">
+                                Save {formatINR(summary.itemCount * 100)} instantly, free shipping
+                              </span>
+                            </span>
+                          </span>
+                          <span className="num-price text-[14.5px] font-semibold text-[#1C140E]">
+                            {formatINR(calculateOrderSummary(items, 'upi').totalPayable)}
                           </span>
                         </button>
 
                         {paymentMethod === 'upi' && (
-                          <div className="mt-3 border-t border-border/70 pt-3">
-                            <div className="grid grid-cols-3 gap-1.5">
+                          <div className="mt-3.5 pl-[26px]">
+                            <div className="flex flex-wrap gap-2">
                               {(['GPay', 'PhonePe', 'Paytm'] as const).map((app) => (
                                 <button
                                   key={app}
@@ -873,33 +871,30 @@ export function CheckoutDrawer({
                                     setOtherDropdownOpen(false);
                                     setErrors((e) => ({ ...e, upiId: undefined }));
                                   }}
-                                  className={`h-9 rounded-[4px] border text-xs font-medium ${
+                                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
                                     upiApp === app
-                                      ? 'border-action-upi bg-canvas text-action-upi'
-                                      : 'border-border bg-canvas text-ink-secondary hover:text-ink-primary'
+                                      ? 'border-[#1C140E] bg-[#1C140E] text-[#F5EFE4]'
+                                      : 'border-[#1C140E]/18 bg-transparent text-[#4F4236] hover:border-[#1C140E]/45 hover:text-[#1C140E]'
                                   }`}
                                 >
                                   {app}
                                 </button>
                               ))}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setUpiApp('Other');
-                                setOtherDropdownOpen((v) => !v);
-                              }}
-                              className="mt-2 inline-flex h-9 w-full items-center justify-between rounded-[4px] border border-border-strong bg-canvas px-3 text-xs font-medium text-ink-primary"
-                            >
-                              <span>Other UPI ID</span>
-                              <ChevronDown
-                                className={`h-3.5 w-3.5 transition-transform ${
-                                  otherDropdownOpen || upiApp === 'Other' ? 'rotate-180' : ''
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setUpiApp('Other');
+                                  setOtherDropdownOpen((v) => !v);
+                                }}
+                                className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
+                                  upiApp === 'Other'
+                                    ? 'border-[#1C140E] bg-[#1C140E] text-[#F5EFE4]'
+                                    : 'border-[#1C140E]/18 bg-transparent text-[#4F4236] hover:border-[#1C140E]/45 hover:text-[#1C140E]'
                                 }`}
-                                aria-hidden="true"
-                              />
-                            </button>
+                              >
+                                UPI ID
+                              </button>
+                            </div>
 
                             <AnimatePresence>
                               {(otherDropdownOpen || upiApp === 'Other') && (
@@ -910,7 +905,7 @@ export function CheckoutDrawer({
                                   transition={{ duration: 0.18 }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="pt-2.5">
+                                  <div className="pt-3.5">
                                     <ClearableInput
                                       id="ck-upi-id"
                                       label="UPI handle"
@@ -933,71 +928,78 @@ export function CheckoutDrawer({
                       </div>
 
                       {/* Option B: Cash on Delivery */}
-                      <div
-                        className={`rounded-[8px] border p-4 transition-colors ${
-                          paymentMethod === 'cod'
-                            ? 'border-border-strong bg-surface'
-                            : 'border-border bg-canvas'
-                        }`}
-                      >
+                      <div className="border-b border-[#1C140E]/14 py-4">
                         <button
                           type="button"
                           onClick={() => onChangePaymentMethod('cod')}
                           className="flex w-full items-start justify-between gap-3 text-left"
                         >
-                          <div>
-                            <p className="text-sm font-semibold text-ink-primary">
-                              Cash on Delivery
-                            </p>
-                            <p className="mt-0.5 text-xs text-ink-secondary">
-                              Includes ₹49 handling fee shown upfront
-                            </p>
-                          </div>
-                          <span className="num-price text-sm font-semibold text-ink-primary">
-                            {formatINR(
-                              calculateOrderSummary(items, 'cod').totalPayable,
-                            )}
+                          <span className="flex items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                                paymentMethod === 'cod' ? 'border-[#8C6F47]' : 'border-[#1C140E]/35'
+                              }`}
+                            >
+                              {paymentMethod === 'cod' && (
+                                <span className="h-2 w-2 rounded-full bg-[#8C6F47]" />
+                              )}
+                            </span>
+                            <span>
+                              <span className="block text-[14.5px] font-semibold text-[#1C140E]">
+                                Cash on Delivery
+                              </span>
+                              <span className="mt-0.5 block text-[12px] text-[#5E5348]">
+                                ₹49 handling fee upfront, confirmed on WhatsApp
+                              </span>
+                            </span>
+                          </span>
+                          <span className="num-price text-[14.5px] font-semibold text-[#1C140E]">
+                            {formatINR(calculateOrderSummary(items, 'cod').totalPayable)}
                           </span>
                         </button>
-                        <p className="mt-2.5 flex items-start gap-1.5 rounded-[4px] bg-warn-tint px-2.5 py-2 text-xs font-medium text-semantic-warn">
-                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>Confirmed via 1-tap WhatsApp message before dispatch.</span>
-                        </p>
                       </div>
 
                       {/* Option C: Cards & Netbanking */}
-                      <div
-                        className={`rounded-[8px] border p-4 transition-colors ${
-                          paymentMethod === 'card'
-                            ? 'border-border-strong bg-surface'
-                            : 'border-border bg-canvas'
-                        }`}
-                      >
+                      <div className="border-b border-[#1C140E]/14 py-4">
                         <button
                           type="button"
                           onClick={() => onChangePaymentMethod('card')}
-                          className="flex w-full items-center justify-between gap-3 text-left"
+                          className="flex w-full items-start justify-between gap-3 text-left"
                         >
-                          <div className="flex items-center gap-2">
-                            <CreditCard className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                            <div>
-                              <p className="text-sm font-semibold text-ink-primary">
-                                Cards & Netbanking
-                              </p>
-                              <p className="text-xs text-ink-muted">Mock demo flow, zero hidden fees</p>
-                            </div>
-                          </div>
-                          <span className="num-price text-sm font-semibold text-ink-primary">
-                            {formatINR(
-                              calculateOrderSummary(items, 'card').totalPayable,
-                            )}
+                          <span className="flex items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                                paymentMethod === 'card' ? 'border-[#8C6F47]' : 'border-[#1C140E]/35'
+                              }`}
+                            >
+                              {paymentMethod === 'card' && (
+                                <span className="h-2 w-2 rounded-full bg-[#8C6F47]" />
+                              )}
+                            </span>
+                            <span>
+                              <span className="block text-[14.5px] font-semibold text-[#1C140E]">
+                                Cards &amp; Netbanking
+                              </span>
+                              <span className="mt-0.5 block text-[12px] text-[#5E5348]">
+                                Demo flow with zero hidden fees
+                              </span>
+                            </span>
+                          </span>
+                          <span className="num-price text-[14.5px] font-semibold text-[#1C140E]">
+                            {formatINR(calculateOrderSummary(items, 'card').totalPayable)}
                           </span>
                         </button>
                       </div>
 
-                      {/* Un-prechecked consent checkbox with SVG stroke draw */}
-                      <label className="mt-4 flex cursor-pointer items-start gap-2.5 pt-2 text-xs leading-relaxed text-ink-secondary">
-                        <span className="relative mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-canvas">
+                      {/* Un-prechecked consent checkbox */}
+                      <label className="mt-5 flex cursor-pointer items-start gap-2.5 text-[12px] leading-relaxed text-[#4F4236]">
+                        <span
+                          className={`relative mt-0.5 inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
+                            consent
+                              ? 'border-[#1C140E] bg-[#1C140E] text-[#F5EFE4]'
+                              : 'border-[#1C140E]/35 bg-transparent'
+                          }`}
+                        >
                           <input
                             type="checkbox"
                             checked={consent}
@@ -1010,7 +1012,7 @@ export function CheckoutDrawer({
                           {consent && (
                             <motion.svg
                               viewBox="0 0 16 16"
-                              className="h-3.5 w-3.5 text-action-upi"
+                              className="h-3 w-3"
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
                             >
@@ -1023,17 +1025,17 @@ export function CheckoutDrawer({
                                 strokeLinejoin="round"
                                 initial={{ pathLength: 0 }}
                                 animate={{ pathLength: 1 }}
-                                transition={{ duration: 0.22 }}
+                                transition={{ duration: 0.2 }}
                               />
                             </motion.svg>
                           )}
                         </span>
                         <span>
-                          I agree to order status updates on WhatsApp and SMS (demo only).
+                          Send order status updates on WhatsApp and SMS (demo).
                         </span>
                       </label>
                       {errors.consent && (
-                        <p className="flex items-center gap-1 text-xs font-medium text-semantic-err">
+                        <p className="mt-1.5 flex items-center gap-1 text-[11.5px] font-medium text-[#A84432]">
                           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>{errors.consent}</span>
                         </p>
@@ -1041,160 +1043,162 @@ export function CheckoutDrawer({
                     </div>
                   )}
 
-                  {/* Step 3: Confirmation / COD WhatsApp Gate */}
+                  {/* Step 3: Confirmation / COD WhatsApp Gate (Shipping Label Ledger) */}
                   {step === 3 && (
-                    <div className="py-2">
+                    <div className="flex h-full flex-col justify-between py-2">
                       {confirmedKind === 'verifying' && (
-                        <div className="flex flex-col items-center py-12 text-center">
-                          <div className="h-14 w-14 rounded-full bg-surface" />
-                          <p className="mt-4 text-base font-medium text-ink-primary">
-                            Verifying UPI demo confirmation...
+                        <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+                          <div className="h-10 w-10 animate-pulse rounded-full border-2 border-[#8C6F47]/40" />
+                          <p className="mt-4 text-[15px] font-medium text-[#1C140E]">
+                            Confirming UPI demo order...
                           </p>
-                          <p className="mt-1 text-xs text-ink-muted">
-                            Non-optimistic confirmation check (no funds charged).
+                          <p className="mt-1 text-[12px] text-[#5E5348]">
+                            No funds are charged in this demo.
                           </p>
                         </div>
                       )}
 
                       {confirmedKind === 'cod-gate' && (
-                        <div className="space-y-4">
-                          <div className="rounded-[8px] border border-border-strong bg-surface p-4">
-                            <div className="flex items-center gap-2 text-sm font-semibold text-ink-primary">
-                              <MessageSquare
-                                className="h-4 w-4 text-action-upi"
-                                aria-hidden="true"
-                              />
-                              <span>Simulated WhatsApp Verification</span>
-                            </div>
-                            <div className="mt-3 rounded-[8px] border border-border bg-canvas p-3 text-xs leading-relaxed text-ink-secondary">
-                              <p className="font-medium text-ink-primary">
-                                Confirm your Semb No. 1 COD order:
-                              </p>
-                              <p className="mt-1.5">Buyer: {fullName}</p>
-                              <p>
-                                Items:{' '}
-                                {items
-                                  .map((it) => `${getVariant(it.variantId).label} x ${it.qty}`)
-                                  .join(', ')}
-                              </p>
-                              <p className="break-words">
-                                Address: {address}
-                                {landmark ? `, ${landmark}` : ''}, {pincode}
-                              </p>
-                              <p className="num-price mt-1.5 font-semibold text-ink-primary">
-                                COD Total: {formatINR(calculateOrderSummary(items, 'cod').totalPayable)}
-                              </p>
-                            </div>
+                        <div className="flex flex-1 flex-col justify-between gap-6">
+                          <div>
+                            <h3 className="text-[18px] font-semibold text-[#1C140E]">
+                              Confirm Cash on Delivery
+                            </h3>
+                            <p className="mt-1 text-[13px] leading-relaxed text-[#5E5348]">
+                              Simulated WhatsApp check before dispatch.
+                            </p>
+
+                            <dl className="mt-5 divide-y divide-[#1C140E]/12 border-t border-b border-[#1C140E]/12 text-[13px]">
+                              <div className="flex justify-between gap-3 py-2.5">
+                                <dt className="text-[#5E5348]">Buyer</dt>
+                                <dd className="text-right font-medium text-[#1C140E]">{fullName}</dd>
+                              </div>
+                              <div className="flex justify-between gap-3 py-2.5">
+                                <dt className="text-[#5E5348]">Items</dt>
+                                <dd className="text-right font-medium text-[#1C140E]">
+                                  {items
+                                    .map((it) => `${getVariant(it.variantId).label} x ${it.qty}`)
+                                    .join(', ')}
+                                </dd>
+                              </div>
+                              <div className="flex justify-between gap-3 py-2.5">
+                                <dt className="text-[#5E5348]">Address</dt>
+                                <dd className="max-w-[210px] break-words text-right text-[#1C140E]">
+                                  {address}
+                                  {landmark ? `, ${landmark}` : ''}, {pincode}
+                                </dd>
+                              </div>
+                              <div className="flex justify-between gap-3 py-2.5">
+                                <dt className="text-[#5E5348]">COD total</dt>
+                                <dd className="num-price font-semibold text-[#1C140E]">
+                                  {formatINR(calculateOrderSummary(items, 'cod').totalPayable)}
+                                </dd>
+                              </div>
+                            </dl>
                           </div>
 
-                          <div>
+                          <div className="space-y-2.5 pb-2">
                             <button
                               type="button"
                               onClick={handleSwitchCodToUpi}
-                              className="cta-primary w-full px-4 text-sm font-medium whitespace-nowrap"
+                              className="h-12 w-full rounded-full bg-[#1C140E] px-5 text-[14px] font-medium text-[#F5EFE4] transition-colors hover:bg-[#2F231A]"
                             >
                               Switch to UPI — {formatINR(upiOrderSummary.totalPayable)}
                             </button>
-                            <p className="mt-1.5 text-center text-xs text-ink-secondary">
-                              Saves {formatINR(upiOrderSummary.discount)} off MRP and waives
-                              the ₹49 COD fee.
+                            <p className="text-center text-[11.5px] text-[#7A5B2B]">
+                              Saves {formatINR(upiOrderSummary.discount)} and waives the ₹49 COD fee.
                             </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOrderId('SMB-2604-COD');
+                                setConfirmedKind('cod-confirmed');
+                              }}
+                              className="h-11 w-full rounded-full border border-[#1C140E]/22 bg-transparent text-[13.5px] font-medium text-[#1C140E] transition-colors hover:bg-[#ECE6DA]"
+                            >
+                              Confirm COD order
+                            </button>
+                            <div className="flex items-center justify-center gap-5 pt-1 text-[12px] text-[#5E5348]">
+                              <button
+                                type="button"
+                                onClick={handleCopySummary}
+                                className="underline decoration-[#1C140E]/25 underline-offset-4 hover:text-[#1C140E]"
+                              >
+                                {copiedSummary ? 'Copied summary' : 'Copy summary'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setStep(1)}
+                                className="underline decoration-[#1C140E]/25 underline-offset-4 hover:text-[#1C140E]"
+                              >
+                                Edit address
+                              </button>
+                            </div>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOrderId('SMB-2604-COD');
-                              setConfirmedKind('cod-confirmed');
-                            }}
-                            className="h-11 w-full rounded-[8px] border border-border-strong bg-surface text-sm font-medium text-ink-primary hover:bg-surface-hover"
-                          >
-                            Confirm COD Order
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={handleCopySummary}
-                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
-                          >
-                            {copiedSummary ? (
-                              <Check className="h-4 w-4 text-action-upi" aria-hidden="true" />
-                            ) : (
-                              <Copy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                            )}
-                            <span>{copiedSummary ? 'Order summary copied' : 'Copy order summary'}</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setStep(1)}
-                            className="h-10 w-full text-sm font-medium text-ink-secondary underline decoration-border-strong underline-offset-4 hover:text-ink-primary"
-                          >
-                            Edit Address
-                          </button>
                         </div>
                       )}
 
                       {(confirmedKind === 'upi' ||
                         confirmedKind === 'cod-confirmed' ||
                         confirmedKind === 'card') && (
-                        <div className="flex flex-col items-center py-4 text-center">
-                          <SvgCheckmark />
-                          <h3 className="mt-4 text-xl font-semibold text-ink-primary">
-                            Order confirmed (DEMO)
-                          </h3>
-                          <p className="num-code mt-1 text-sm font-medium text-action-upi">
-                            {orderId}
-                          </p>
-                          <p className="mt-2 max-w-[300px] text-sm text-ink-secondary">
-                            Estimated dispatch within 24 hours. No payment was collected in this
-                            concept demo.
-                          </p>
+                        <div className="flex flex-1 flex-col justify-between">
+                          <div className="pt-8 text-center">
+                            <div className="flex justify-center">
+                              <SvgCheckmark />
+                            </div>
+                            <h3 className="mt-5 text-[24px] leading-tight font-semibold tracking-[-0.02em] text-[#1C140E]">
+                              Confirmed
+                            </h3>
+                            <p className="num-code mt-1 text-[13px] font-semibold text-[#7A5B2B]">
+                              {orderId}
+                            </p>
+                            <p className="mx-auto mt-3 max-w-[270px] text-[13px] leading-relaxed text-[#5E5348]">
+                              Dispatches within 24 hours. No charge was collected
+                              in this demo.
+                            </p>
 
-                          <div className="mt-6 w-full rounded-[8px] border border-border bg-surface p-4 text-left text-sm">
-                            <div className="flex justify-between">
-                              <span className="text-ink-secondary">Payment</span>
-                              <span className="font-medium text-ink-primary">
-                                {confirmedKind === 'upi'
-                                  ? `UPI (${upiApp})`
-                                  : confirmedKind === 'cod-confirmed'
-                                    ? 'Cash on Delivery'
-                                    : 'Cards & Netbanking'}
-                              </span>
-                            </div>
-                            <div className="mt-2 flex justify-between">
-                              <span className="text-ink-secondary">Total</span>
-                              <span className="num-price font-semibold text-ink-primary">
-                                {formatINR(summary.totalPayable)}
-                              </span>
-                            </div>
+                            <dl className="mt-8 divide-y divide-[#1C140E]/12 border-t border-b border-[#1C140E]/12 text-left text-[13.5px]">
+                              <div className="flex justify-between py-3">
+                                <dt className="text-[#5E5348]">Method</dt>
+                                <dd className="font-semibold text-[#1C140E]">
+                                  {confirmedKind === 'upi'
+                                    ? `UPI (${upiApp})`
+                                    : confirmedKind === 'cod-confirmed'
+                                      ? 'Cash on Delivery'
+                                      : 'Cards & Netbanking'}
+                                </dd>
+                              </div>
+                              <div className="flex justify-between py-3">
+                                <dt className="text-[#5E5348]">Total</dt>
+                                <dd className="num-price font-semibold text-[#1C140E]">
+                                  {formatINR(summary.totalPayable)}
+                                </dd>
+                              </div>
+                            </dl>
                           </div>
 
-                          <div className="mt-5 flex w-full flex-col gap-2.5">
-                            <button
-                              type="button"
-                              onClick={handleCopySummary}
-                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
-                            >
-                              {copiedSummary ? (
-                                <Check className="h-4 w-4 text-action-upi" aria-hidden="true" />
-                              ) : (
-                                <Copy className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
-                              )}
-                              <span>{copiedSummary ? 'Order summary copied' : 'Copy order summary'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleDownloadReceipt}
-                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-border-strong bg-canvas text-sm font-medium text-ink-primary hover:bg-surface-hover"
-                            >
-                              <Download className="h-4 w-4" aria-hidden="true" />
-                              <span>Download demo receipt (.txt)</span>
-                            </button>
+                          <div className="pt-6 pb-2">
+                            <div className="mb-4 flex items-center justify-center gap-6 text-[12.5px] text-[#4F4236]">
+                              <button
+                                type="button"
+                                onClick={handleCopySummary}
+                                className="inline-flex items-center gap-1 underline decoration-[#1C140E]/25 underline-offset-4 hover:text-[#1C140E]"
+                              >
+                                {copiedSummary && <Check className="h-3.5 w-3.5 text-[#7A5B2B]" aria-hidden="true" />}
+                                <span>{copiedSummary ? 'Copied' : 'Copy summary'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleDownloadReceipt}
+                                className="underline decoration-[#1C140E]/25 underline-offset-4 hover:text-[#1C140E]"
+                              >
+                                Download receipt
+                              </button>
+                            </div>
                             <button
                               type="button"
                               onClick={handleCloseDrawer}
-                              className="cta-primary w-full text-sm font-medium"
+                              className="h-12 w-full rounded-full bg-[#1C140E] px-6 text-[14px] font-medium text-[#F5EFE4] transition-colors hover:bg-[#2F231A]"
                             >
                               Back to store
                             </button>
