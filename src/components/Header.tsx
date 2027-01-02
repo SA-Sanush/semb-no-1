@@ -63,11 +63,11 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       setOverHero(window.scrollY < heroThreshold);
 
       const brewEl = document.getElementById('brew-story');
-      const buyEl = document.getElementById('buy-box');
+      const specsEl = document.getElementById('specs');
       const enteredBrew = Boolean(brewEl && brewEl.getBoundingClientRect().top <= 96);
-      const exitedBrew = Boolean(buyEl && buyEl.getBoundingClientRect().top <= 96);
+      const reachedIvorySpecs = Boolean(specsEl && specsEl.getBoundingClientRect().top <= 96);
       setPastAnatomy(enteredBrew);
-      setInBrewStory(enteredBrew && !exitedBrew);
+      setInBrewStory(enteredBrew && !reachedIvorySpecs);
 
       const threshold = 56 + window.innerHeight * 0.25;
       let current = '';
