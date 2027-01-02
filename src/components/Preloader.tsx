@@ -11,24 +11,22 @@ const CURTAIN_HEX = '#1F170F';
 type Phase = 'load' | 'crack' | 'split' | 'done';
 
 /**
- * Smooth organic wavy hand-torn paper path (viewBox 0 0 90 1000, center x = 45).
- * Uses cubic Bézier curves so the rip reads like authentic torn cotton paper
- * (never an angular zig-zag sawtooth).
+ * Asymmetric, organic hand-torn vertical paper edge (viewBox 0 0 120 1000, center x = 60).
+ * Irregular scallops + micro-tears replicate real heavy cotton cardstock ripping vertically.
  */
 const TEAR_CURVE_D = [
-  'M 45 0',
-  'C 58 38, 30 72, 46 112',
-  'C 62 152, 26 190, 42 232',
-  'C 59 274, 29 312, 48 354',
-  'C 66 396, 24 438, 43 482',
-  'C 60 524, 28 566, 47 610',
-  'C 64 652, 25 696, 44 740',
-  'C 62 782, 30 824, 47 866',
-  'C 61 906, 32 952, 45 1000',
+  'M 60 0',
+  'L 54 18 L 62 34 L 49 56 L 44 74 L 53 96 L 66 118',
+  'L 61 138 L 73 162 L 68 184 L 52 206 L 40 228 L 46 248',
+  'L 36 272 L 44 294 L 58 318 L 64 342 L 54 366 L 70 392',
+  'L 63 414 L 77 438 L 69 462 L 51 486 L 45 508 L 57 532',
+  'L 42 558 L 35 582 L 48 608 L 62 634 L 55 658 L 69 684',
+  'L 76 708 L 60 734 L 48 758 L 41 784 L 54 810 L 67 836',
+  'L 58 862 L 72 888 L 64 914 L 49 940 L 56 966 L 51 986 L 60 1000',
 ].join(' ');
 
 const LEFT_TEAR_FILL_D = `${TEAR_CURVE_D} L 0 1000 L 0 0 Z`;
-const RIGHT_TEAR_FILL_D = `${TEAR_CURVE_D} L 90 1000 L 90 0 Z`;
+const RIGHT_TEAR_FILL_D = `${TEAR_CURVE_D} L 120 1000 L 120 0 Z`;
 
 // Tiny roasted coffee crumbs that scatter outward on split
 const CRUMBS = [
@@ -205,16 +203,26 @@ export function Preloader() {
 
         {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
         <svg
-          viewBox="0 0 90 1000"
+          viewBox="0 0 120 1000"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -right-[45px] z-[1] h-full w-[90px] overflow-visible"
+          className="pointer-events-none absolute inset-y-0 -right-[60px] z-[1] h-full w-[120px] overflow-visible"
         >
           <path
             d={TEAR_CURVE_D}
             fill="none"
-            stroke="#EFE7D8"
-            strokeOpacity={isSplitting ? 0.94 : 0}
-            strokeWidth="14"
+            stroke="#F3ECDF"
+            strokeOpacity={isSplitting ? 0.96 : 0}
+            strokeWidth="16"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            style={{ transition: 'stroke-opacity 180ms ease' }}
+          />
+          <path
+            d={TEAR_CURVE_D}
+            fill="none"
+            stroke="#8C6F47"
+            strokeOpacity={isSplitting ? 0.45 : 0}
+            strokeWidth="6"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
             style={{ transition: 'stroke-opacity 180ms ease' }}
@@ -262,16 +270,26 @@ export function Preloader() {
 
         {/* Organic wavy vertical torn-paper flap — fibrous rim only appears when splitting */}
         <svg
-          viewBox="0 0 90 1000"
+          viewBox="0 0 120 1000"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-y-0 -left-[45px] z-[1] h-full w-[90px] overflow-visible"
+          className="pointer-events-none absolute inset-y-0 -left-[60px] z-[1] h-full w-[120px] overflow-visible"
         >
           <path
             d={TEAR_CURVE_D}
             fill="none"
-            stroke="#EFE7D8"
-            strokeOpacity={isSplitting ? 0.94 : 0}
-            strokeWidth="14"
+            stroke="#F3ECDF"
+            strokeOpacity={isSplitting ? 0.96 : 0}
+            strokeWidth="16"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            style={{ transition: 'stroke-opacity 180ms ease' }}
+          />
+          <path
+            d={TEAR_CURVE_D}
+            fill="none"
+            stroke="#8C6F47"
+            strokeOpacity={isSplitting ? 0.45 : 0}
+            strokeWidth="6"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
             style={{ transition: 'stroke-opacity 180ms ease' }}
@@ -345,14 +363,14 @@ export function Preloader() {
             : { scaleY: 0, opacity: 0 }
         }
         transition={{ duration: isCrack ? 0.42 : 0.14, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none absolute inset-y-0 left-1/2 z-[12] w-[90px] origin-center -translate-x-1/2 will-change-transform"
+        className="pointer-events-none absolute inset-y-0 left-1/2 z-[12] w-[120px] origin-center -translate-x-1/2 will-change-transform"
       >
-        <svg viewBox="0 0 90 1000" preserveAspectRatio="none" className="h-full w-full">
+        <svg viewBox="0 0 120 1000" preserveAspectRatio="none" className="h-full w-full">
           <path
             d={TEAR_CURVE_D}
             fill="none"
-            stroke="#EFE7D8"
-            strokeWidth="2.5"
+            stroke="#F3ECDF"
+            strokeWidth="2.8"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
