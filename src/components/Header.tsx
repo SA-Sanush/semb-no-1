@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Moon, ShoppingBag, Sun } from 'lucide-react';
-import { useTheme } from '../lib/theme';
+import { ShoppingBag } from 'lucide-react';
 import sembData from '../data/sembData.json';
 
 interface HeaderProps {
@@ -39,7 +38,6 @@ function BrewerMarkIcon({ className, strokeWidth = 1.5 }: { className?: string; 
 }
 
 export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
-  const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const [activeSection, setActiveSection] = useState<string>('');
   const [overHero, setOverHero] = useState<boolean>(location.pathname === '/');
@@ -107,50 +105,6 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
       window.removeEventListener('resize', onScroll);
     };
   }, [isHome]);
-
-  const handleThemeToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-    };
-
-    if (prefersReduced || !doc.startViewTransition) {
-      toggleTheme();
-      return;
-    }
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-
-    const transition = doc.startViewTransition(() => {
-      toggleTheme();
-    });
-
-    transition.ready
-      .then(() => {
-        document.documentElement.animate(
-          {
-            clipPath: [
-              `circle(0px at ${x}px ${y}px)`,
-              `circle(${endRadius}px at ${x}px ${y}px)`,
-            ],
-          },
-          {
-            duration: 380,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            pseudoElement: '::view-transition-new(root)',
-          },
-        );
-      })
-      .catch(() => {
-        // Fallback already applied inside startViewTransition callback.
-      });
-  };
 
   const transparent = isHome;
 
@@ -300,29 +254,6 @@ export function Header({ cartCount, onOpenCart, onOpenUxNotes }: HeaderProps) {
             }`}
           >
             Why UPI
-          </button>
-
-          <button
-            type="button"
-            onClick={handleThemeToggle}
-            aria-label={`Switch to ${theme === 'light' ? 'soft dark' : 'light'} mode`}
-            className={`inline-flex h-9 items-center gap-1.5 font-medium transition-colors duration-300 whitespace-nowrap ${
-              transparent
-                ? overHero || inBrewStory
-                  ? 'text-[15px] text-[#D8CEC0] hover:text-[#F5EFE4] 2xl:text-[18px]'
-                  : onAnatomyLight || pastAnatomy
-                    ? 'text-[15px] text-[#3E3228] hover:text-[#1C140E] 2xl:text-[18px]'
-                    : 'text-[15px] text-ink-secondary hover:text-ink-primary 2xl:text-[18px]'
-                : 'rounded-[4px] border border-border-strong px-2.5 text-sm text-ink-primary hover:bg-surface-hover'
-            }`}
-          >
-            {!transparent &&
-              (theme === 'light' ? (
-                <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
-              ))}
-            <span className={transparent ? 'inline' : 'hidden sm:inline'}>Theme</span>
           </button>
 
           <button
