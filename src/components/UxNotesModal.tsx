@@ -114,17 +114,17 @@ export function UxNotesModal({ open, onClose }: UxNotesModalProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#1C140E]/65 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#1C140E]/65 backdrop-blur-[2px] will-change-[opacity]"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.985 }}
+            initial={{ opacity: 0, y: 18, scale: 0.975 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.985 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 max-h-[92svh] w-full max-w-[740px] overflow-y-auto rounded-[8px] border border-[#1C140E]/18 bg-[#F5F1E8] p-5 text-[#1C140E] md:p-7"
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 max-h-[92svh] w-full max-w-[740px] overflow-y-auto rounded-[8px] border border-[#1C140E]/18 bg-[#F5F1E8] p-5 text-[#1C140E] will-change-transform md:p-7"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4">

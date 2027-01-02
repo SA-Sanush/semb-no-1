@@ -495,9 +495,9 @@ export function CheckoutDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             onClick={handleCloseDrawer}
-            className="absolute inset-0 bg-ink-primary/45 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#1C140E]/45 backdrop-blur-[2px] will-change-[opacity]"
           />
 
           {/* Slide-over panel (440px desktop / full-width mobile, pinned header + footer) */}
@@ -505,8 +505,8 @@ export function CheckoutDrawer({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-[100svh] w-full max-w-[440px] flex-col border-l border-[#1C140E]/16 bg-[#F5F1E8] text-[#1C140E]"
+            transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex h-[100svh] w-full max-w-[440px] flex-col border-l border-[#1C140E]/16 bg-[#F5F1E8] text-[#1C140E] will-change-transform"
           >
             {items.length === 0 ? (
               /* Concept 8: Split Morning Mood — Full-Bleed Tap Halves */
@@ -739,7 +739,13 @@ export function CheckoutDrawer({
 
                   {/* Step 1: Delivery (Shipping Label Ledger — bottom underlines, paired Mobile + Pincode) */}
                   {step === 1 && (
-                    <div className="space-y-5 pb-4">
+                    <motion.div
+                      key="checkout-step-1"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                      className="space-y-5 pb-4"
+                    >
                       <ClearableInput
                         id="ck-name"
                         label="Full name"
@@ -814,12 +820,18 @@ export function CheckoutDrawer({
                         placeholder="Near temple or metro gate"
                         shakeKey={shakeKey}
                       />
-                    </div>
+                    </motion.div>
                   )}
 
                   {/* Step 2: Payment (Shipping Label Ledger — open bottom-hairline radio rows) */}
                   {step === 2 && (
-                    <div className="pb-4">
+                    <motion.div
+                      key="checkout-step-2"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                      className="pb-4"
+                    >
                       <button
                         type="button"
                         onClick={() => setStep(1)}
@@ -1040,12 +1052,18 @@ export function CheckoutDrawer({
                           <span>{errors.consent}</span>
                         </p>
                       )}
-                    </div>
+                    </motion.div>
                   )}
 
                   {/* Step 3: Confirmation / COD WhatsApp Gate (Shipping Label Ledger) */}
                   {step === 3 && (
-                    <div className="flex h-full flex-col justify-between py-2">
+                    <motion.div
+                      key="checkout-step-3"
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className="flex h-full flex-col justify-between py-2"
+                    >
                       {confirmedKind === 'verifying' && (
                         <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
                           <div className="h-10 w-10 animate-pulse rounded-full border-2 border-[#8C6F47]/40" />
@@ -1205,7 +1223,7 @@ export function CheckoutDrawer({
                           </div>
                         </div>
                       )}
-                    </div>
+                    </motion.div>
                   )}
                 </>
               )}

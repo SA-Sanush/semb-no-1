@@ -10,13 +10,8 @@ import { HomePage } from './pages/HomePage';
 import { injectJsonLd } from './lib/schema';
 import type { CartItem, PaymentMethod, VariantId } from './lib/pricing';
 
-// Code-split legal routes + drawers/modals so the Hero route stays lean.
-const CheckoutDrawer = lazy(() =>
-  import('./components/CheckoutDrawer').then((m) => ({ default: m.CheckoutDrawer })),
-);
-const UxNotesModal = lazy(() =>
-  import('./components/UxNotesModal').then((m) => ({ default: m.UxNotesModal })),
-);
+import { CheckoutDrawer } from './components/CheckoutDrawer';
+import { UxNotesModal } from './components/UxNotesModal';
 
 const AboutPage = lazy(() =>
   import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })),
@@ -101,7 +96,20 @@ function AppShell() {
 
   useEffect(() => {
     injectJsonLd(location.pathname);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
+
+  // Quietly warm the cart drawer images once idle so the drawer opens with zero pop-in.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const base = import.meta.env.BASE_URL;
+      ['assets/cart-solo-200.webp', 'assets/cart-family-350.webp'].forEach((src) => {
+        const img = new Image();
+        img.src = `${base}${src}`;
+      });
+    }, 600);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const pushToast = useCallback((message: string, tone: ToastTone = 'info') => {
     toastCounter.current += 1;
@@ -201,11 +209,11 @@ function AppShell() {
       <AnimatePresence mode="wait">
         <motion.main
           key={location.pathname}
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="flex-1"
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="flex-1 will-change-transform"
         >
           <Suspense fallback={<RouteFallback />}>
             <Routes location={location}>
@@ -233,29 +241,21 @@ function AppShell() {
         </motion.main>
       </AnimatePresence>
 
-      <Suspense fallback={null}>
-        {drawerOpen && (
-          <CheckoutDrawer
-            open={drawerOpen}
-            items={cartItems}
-            initialPincode={verifiedPincode}
-            paymentMethod={paymentMethod}
-            onChangePaymentMethod={setPaymentMethod}
-            onAddItem={addToCart}
-            onUpdateQty={updateQty}
-            onRemoveItem={removeItem}
-            onClearCart={clearCart}
-            onClose={closeDrawer}
-            onNotify={pushToast}
-          />
-        )}
-      </Suspense>
+      <CheckoutDrawer
+        open={drawerOpen}
+        items={cartItems}
+        initialPincode={verifiedPincode}
+        paymentMethod={paymentMethod}
+        onChangePaymentMethod={setPaymentMethod}
+        onAddItem={addToCart}
+        onUpdateQty={updateQty}
+        onRemoveItem={removeItem}
+        onClearCart={clearCart}
+        onClose={closeDrawer}
+        onNotify={pushToast}
+      />
 
-      <Suspense fallback={null}>
-        {uxNotesOpen && (
-          <UxNotesModal open={uxNotesOpen} onClose={closeUxNotes} />
-        )}
-      </Suspense>
+      <UxNotesModal open={uxNotesOpen} onClose={closeUxNotes} />
 
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
       <CookieBanner />
