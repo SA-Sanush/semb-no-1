@@ -10,10 +10,10 @@ import {
   MessageSquare,
   Minus,
   Plus,
-  ShoppingBag,
   Trash2,
   X,
 } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 import {
   CheckoutDeliverySchema,
   formatINR,
@@ -507,20 +507,111 @@ export function CheckoutDrawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-[100svh] w-full max-w-[440px] flex-col border-l border-border-strong bg-canvas text-ink-primary"
+            className="relative z-10 flex h-[100svh] w-full max-w-[440px] flex-col border-l border-[#1C140E]/16 bg-[#F5F1E8] text-[#1C140E]"
           >
+            {items.length === 0 ? (
+              /* Concept 8: Split Morning Mood — Full-Bleed Tap Halves */
+              <div
+                className="relative flex h-full w-full flex-col"
+                style={{
+                  fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={handleCloseDrawer}
+                  aria-label="Close cart drawer"
+                  className="absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1C140E]/16 bg-[#F5F1E8]/90 text-[#1C140E] backdrop-blur-xs transition-colors hover:bg-[#ECE6DA]"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                {/* Top Half: Solo & slow (200 ml — Warm Ivory) */}
+                <button
+                  type="button"
+                  onClick={() => onAddItem('200ml')}
+                  className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-[#F5F1E8] p-7 text-left text-[#1C140E] transition-colors hover:bg-[#EFE9DC] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#8C6F47]"
+                >
+                  <div className="relative z-10 pr-12">
+                    <h2 className="text-[34px] leading-[1.04] font-medium tracking-[-0.025em] sm:text-[38px]">
+                      Solo &amp;
+                      <br />
+                      slow.
+                    </h2>
+                    <p className="mt-2 text-[13.5px] text-[#5E5348]">
+                      1–3 cups each morning
+                    </p>
+                  </div>
+
+                  <div className="pointer-events-none relative my-auto flex w-full items-center justify-end pr-2">
+                    <img
+                      src={assetUrl('assets/cart-solo-200.webp')}
+                      alt="Single steaming spun-brass South Indian davara tumbler for solo mornings"
+                      width={640}
+                      height={640}
+                      className="h-[190px] w-[190px] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.05] sm:h-[215px] sm:w-[215px]"
+                    />
+                  </div>
+
+                  <div className="relative z-10 flex items-baseline justify-between border-t border-[#1C140E]/14 pt-3.5">
+                    <span className="num-price text-[16px] font-semibold">
+                      200 ml, {formatINR(2390)}
+                    </span>
+                    <span className="text-[12.5px] font-medium text-[#7A5B2B]">
+                      Tap to add
+                    </span>
+                  </div>
+                </button>
+
+                {/* Bottom Half: Family & guests (350 ml — Deep Espresso) */}
+                <button
+                  type="button"
+                  onClick={() => onAddItem('350ml')}
+                  className="group relative flex flex-1 flex-col justify-between overflow-hidden bg-[#1C140E] p-7 text-left text-[#F5EFE4] transition-colors hover:bg-[#231911] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C8B598]"
+                >
+                  <div className="relative z-10">
+                    <h2 className="text-[34px] leading-[1.04] font-medium tracking-[-0.025em] sm:text-[38px]">
+                      Family &amp;
+                      <br />
+                      guests.
+                    </h2>
+                    <p className="mt-2 text-[13.5px] text-[#D8CEC0]/80">
+                      4–5 cups each morning
+                    </p>
+                  </div>
+
+                  <div className="pointer-events-none relative my-auto flex w-full items-center justify-end pr-2">
+                    <img
+                      src={assetUrl('assets/cart-family-350.webp')}
+                      alt="Three steaming spun-brass South Indian davara tumblers arranged for family and guests"
+                      width={640}
+                      height={640}
+                      className="h-[195px] w-[195px] object-contain transition-transform duration-700 ease-out group-hover:scale-[1.05] sm:h-[225px] sm:w-[225px]"
+                    />
+                  </div>
+
+                  <div className="relative z-10 flex items-baseline justify-between border-t border-[#F5EFE4]/16 pt-3.5">
+                    <span className="num-price text-[16px] font-semibold">
+                      350 ml, {formatINR(3090)}
+                    </span>
+                    <span className="text-[12.5px] font-medium text-[#C8B598]">
+                      Tap to add
+                    </span>
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <>
             {/* Header + Goal-Gradient bar */}
             <div className="shrink-0 border-b border-border px-5 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <h2 id="checkout-drawer-title" className="text-lg font-semibold text-ink-primary">
-                    {items.length === 0 ? 'Your cart' : 'Checkout'}
+                    Checkout
                   </h2>
-                  {items.length > 0 && (
-                    <p className="text-xs text-ink-muted">
-                      Step {step} of 3 — {stepLabel}
-                    </p>
-                  )}
+                  <p className="text-xs text-ink-muted">
+                    Step {step} of 3 — {stepLabel}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -532,49 +623,19 @@ export function CheckoutDrawer({
                 </button>
               </div>
 
-              {items.length > 0 && (
-                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[4px] bg-surface">
-                  <motion.div
-                    className="h-full bg-action-upi"
-                    initial={false}
-                    animate={{ width: `${progressPct}%` }}
-                    transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                </div>
-              )}
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[4px] bg-surface">
+                <motion.div
+                  className="h-full bg-action-upi"
+                  initial={false}
+                  animate={{ width: `${progressPct}%` }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </div>
             </div>
 
             {/* Body */}
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3.5">
-              {items.length === 0 ? (
-                <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface text-ink-secondary">
-                    <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold text-ink-primary">
-                    Your cart is empty
-                  </h3>
-                  <p className="mt-1 max-w-[260px] text-sm text-ink-secondary">
-                    Pick a brewer size to preview the transparent UPI-first checkout flow.
-                  </p>
-                  <div className="mt-6 flex w-full flex-col gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => onAddItem('200ml')}
-                      className="cta-primary w-full px-4 text-sm font-medium"
-                    >
-                      Add 200 ml — ₹2,390 UPI
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onAddItem('350ml')}
-                      className="h-12 w-full rounded-[8px] border border-border-strong bg-surface px-4 text-sm font-medium text-ink-primary hover:bg-surface-hover"
-                    >
-                      Add 350 ml — ₹3,090 UPI
-                    </button>
-                  </div>
-                </div>
-              ) : (
+              {true && (
                 <>
                   {/* Line items shown in Steps 1 & 2 */}
                   {step !== 3 && (
@@ -1174,6 +1235,8 @@ export function CheckoutDrawer({
                   </button>
                 )}
               </div>
+            )}
+              </>
             )}
           </motion.div>
         </div>
