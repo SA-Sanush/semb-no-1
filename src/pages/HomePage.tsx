@@ -96,13 +96,13 @@ export function HomePage({
         <section
           id="specs"
           aria-label="Engineering problem and visual brewing & dispatch timeline"
-          className="border-b border-[#1C140E]/15 bg-[#F5F1E8] py-16 md:py-24"
+          className="bg-[#F5F1E8] py-16 md:py-24"
           style={{
             fontFamily: '"Nippo", "IBM Plex Sans", "Noto Sans", system-ui, sans-serif',
           }}
         >
           <div className="mx-auto w-full max-w-[1440px] px-6 md:px-12 2xl:px-[88px]">
-            {/* Top Row: Two Leaks (45% Headline | 55% Split Hairline Columns) — unified Nippo voice */}
+            {/* Top Row: Two Leaks (45% Headline | 55% Split Columns) — unified Nippo voice */}
             <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-5">
                 <h2 className="text-[30px] leading-[1.12] font-medium tracking-[-0.02em] text-[#1C140E] sm:text-[34px] md:text-[38px]">
@@ -111,8 +111,8 @@ export function HomePage({
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-0 lg:col-span-7">
-                <div className="sm:border-r sm:border-[#1C140E]/15 sm:pr-8">
+              <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:col-span-7">
+                <div>
                   <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
                     Hardware leak: thin ~0.5 mm walls
                   </h3>
@@ -122,7 +122,7 @@ export function HomePage({
                   </p>
                 </div>
 
-                <div className="sm:pl-8">
+                <div>
                   <h3 className="text-[15.5px] font-semibold text-[#1C140E]">
                     Checkout leak: hidden fees & COD loss
                   </h3>
@@ -134,11 +134,8 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Full-Width Horizontal Hairline Divider */}
-            <div className="my-12 h-px w-full bg-[#1C140E]/15 md:my-14" aria-hidden="true" />
-
-            {/* Brewing steps — circular macro studio photos on open grid (zero eyebrows, zero badges, zero arrow clutter) */}
-            <div>
+            {/* Brewing steps — circular macro studio photos on open grid */}
+            <div className="mt-14 md:mt-16">
               <h3 className="text-[18px] font-medium tracking-[-0.01em] text-[#1C140E]">
                 Brewing on your counter
               </h3>
@@ -169,18 +166,15 @@ export function HomePage({
               </div>
             </div>
 
-            {/* Crisp solid horizontal hairline divider */}
-            <div className="my-12 h-px w-full bg-[#1C140E]/12 md:my-14" aria-hidden="true" />
-
-            {/* Order & dispatch steps — clean open typography (zero SaaS icon bubbles, zero decorative numbers) */}
-            <div>
+            {/* Order & dispatch steps — clean open typography with zero divider lines */}
+            <div className="mt-14 md:mt-16">
               <h3 className="text-[18px] font-medium tracking-[-0.01em] text-[#1C140E]">
                 Order and dispatch
               </h3>
 
               <div className="mt-7 grid grid-cols-1 gap-10 lg:grid-cols-3">
                 {DISPATCH_STEPS.map((step) => (
-                  <div key={step.title} className="border-t border-[#1C140E]/15 pt-4">
+                  <div key={step.title}>
                     <h4 className="text-[15px] leading-[1.3] font-semibold text-[#1C140E]">
                       {step.title}
                     </h4>
