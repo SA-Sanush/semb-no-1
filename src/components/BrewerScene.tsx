@@ -228,7 +228,7 @@ function BrewerRig({
   const pourStreamMeshRef = useRef<THREE.Mesh | null>(null);
   const pourRippleMeshRef = useRef<THREE.Mesh | null>(null);
   const pourSteamOpacityRef = useRef<number>(0);
-  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.088, -0.055, 0.0), []);
+  const pourSteamOrigin = useMemo(() => new THREE.Vector3(0.088, -0.057, 0.0), []);
 
   // Crisp AO contact crease + soft directional tail cast lower-left beneath the seated Davara foot
   const pourShadowMaterial = useMemo(
@@ -250,18 +250,18 @@ function BrewerRig({
           uniform float uOpacity;
           varying vec2 vUv;
           void main() {
-            // Offset UV center right so the tight dark AO crease sits directly under the Davara foot
-            // while the soft directional shadow stretches toward the lower-left (window light from upper right).
-            vec2 cAO = (vUv - vec2(0.62, 0.52)) * vec2(2.6, 3.0);
+            // Tighter, darker contact crease directly beneath the Davara foot ring,
+            // tapering softly toward the lower-left (window light from upper right).
+            vec2 cAO = (vUv - vec2(0.62, 0.51)) * vec2(2.85, 3.35);
             float dAO = length(cAO);
-            float aoCrease = smoothstep(0.85, 0.0, dAO) * 0.88;
+            float aoCrease = smoothstep(0.76, 0.0, dAO) * 0.94;
 
-            vec2 cCast = (vUv - vec2(0.46, 0.50)) * vec2(2.05, 2.55);
+            vec2 cCast = (vUv - vec2(0.45, 0.49)) * vec2(2.15, 2.65);
             float dCast = length(cCast);
-            float castShadow = smoothstep(1.0, 0.14, dCast) * 0.52;
+            float castShadow = smoothstep(1.0, 0.12, dCast) * 0.54;
 
-            float alpha = clamp(aoCrease + castShadow * 0.72, 0.0, 0.92);
-            gl_FragColor = vec4(vec3(0.035, 0.022, 0.014), alpha * uOpacity);
+            float alpha = clamp(aoCrease + castShadow * 0.72, 0.0, 0.95);
+            gl_FragColor = vec4(vec3(0.03, 0.018, 0.012), alpha * uOpacity);
           }
         `,
       }),
@@ -871,7 +871,7 @@ function BrewerRig({
 
       // Locked plumb at x = 0.088 (~65% viewport X) centered directly above the seated Davara & Tumbler
       brewerGroupRef.current.position.x = THREE.MathUtils.lerp(arcX, 0.088, brewGlide);
-      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.014, brewGlide) + exitLiftY;
+      brewerGroupRef.current.position.y = THREE.MathUtils.lerp(anatomyY, -0.016, brewGlide) + exitLiftY;
       brewerGroupRef.current.position.z =
         THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.015, 0.0, t1) + arcZ, 0.0, brewGlide);
 
@@ -895,12 +895,12 @@ function BrewerRig({
       brewerGroupRef.current.visible = brewerAlpha > 0.01;
     }
 
-    // Seat brass Davara flat onto the middle of the flat travertine top face (x: 0.088 ≈ 65% X, y: -0.108 ≈ 82.7% Y)
+    // Seat brass Davara flat onto the travertine top face (x: 0.088 ≈ 65% X, y: -0.110 ≈ 83.3% Y)
     if (pourCupGroupRef.current) {
       pourCupGroupRef.current.visible = cupInView;
       pourCupGroupRef.current.position.set(
         0.088,
-        -0.108 + cupScrollOffsetY,
+        -0.110 + cupScrollOffsetY,
         0.0,
       );
       pourCupGroupRef.current.rotation.set(0.0, 0.0, 0.0);
@@ -910,7 +910,7 @@ function BrewerRig({
     // Grounded AO contact crease + lower-left directional shadow riding 1:1 with the Davara on stone
     if (pourShadowMeshRef.current) {
       pourShadowMeshRef.current.visible = cupInView;
-      pourShadowMeshRef.current.position.set(0.072, -0.1081 + cupScrollOffsetY, 0.005);
+      pourShadowMeshRef.current.position.set(0.072, -0.1101 + cupScrollOffsetY, 0.005);
       pourShadowMaterial.uniforms.uOpacity.value = cupInView ? 1 : 0;
     }
 
@@ -949,8 +949,8 @@ function BrewerRig({
     }
 
     // Track exact rising milk/kaapi top surface inside Tumbler rim (GLB local 0.0475 → 0.0715)
-    const cupMilkWorldY = -0.108 + cupScrollOffsetY + 0.0475 * 0.66;
-    const cupFullTopWorldY = -0.108 + cupScrollOffsetY + 0.0715 * 0.66;
+    const cupMilkWorldY = -0.110 + cupScrollOffsetY + 0.0475 * 0.66;
+    const cupFullTopWorldY = -0.110 + cupScrollOffsetY + 0.0715 * 0.66;
     const liquidTopWorldY = THREE.MathUtils.lerp(cupMilkWorldY, cupFullTopWorldY, fillT);
 
     // Tapered glossy espresso stream strictly hidden until Keyframe C is reached
@@ -963,7 +963,7 @@ function BrewerRig({
 
       if (visibleStream) {
         // True centerline (z = 0) tucked inside Base_Ring so the opaque front lip occludes the top cleanly
-        const topY = -0.008 + exitLiftY;
+        const topY = -0.010 + exitLiftY;
         const splashTargetY = liquidTopWorldY;
         const curBottomY = THREE.MathUtils.lerp(topY - 0.003, splashTargetY, shootIn);
         const h = Math.max(0.002, topY - curBottomY);
@@ -990,7 +990,7 @@ function BrewerRig({
     }
 
     // Keep hot steam wisps glued 1:1 to the scrolling Tumbler rim once Keyframe C fills
-    pourSteamOrigin.y = -0.055 + exitLiftY;
+    pourSteamOrigin.y = -0.057 + exitLiftY;
     pourSteamOpacityRef.current = readyToPour * smoothstep(0.35, 0.78, pourP) * 0.9;
 
     // Shadow-catcher & baked ContactShadows strictly at Hero rest (fades immediately 0.00 → 0.04 so zero shadow floats over Anatomy).
@@ -1062,7 +1062,7 @@ function BrewerRig({
       {/* Centered Tumbler & Davara anchored flat onto the travertine plinth beneath the brewer spout */}
       <group
         ref={pourCupGroupRef}
-        position={[0.088, -0.108, 0.0]}
+        position={[0.088, -0.110, 0.0]}
         rotation={[0.0, 0.0, 0]}
         scale={0.66}
         visible={false}
@@ -1074,7 +1074,7 @@ function BrewerRig({
       <mesh
         ref={pourShadowMeshRef}
         visible={false}
-        position={[0.072, -0.1081, 0.005]}
+        position={[0.072, -0.1101, 0.005]}
         rotation={[-Math.PI / 2, 0, -0.14]}
         renderOrder={-1}
         material={pourShadowMaterial}

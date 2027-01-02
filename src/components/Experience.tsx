@@ -23,7 +23,6 @@ export function Experience() {
 
   const [anatomyProgress, setAnatomyProgress] = useState(0);
   const [brewProgress, setBrewProgress] = useState(0);
-  const [pourProgress, setPourProgress] = useState(0);
   const [canvasActive, setCanvasActive] = useState(true);
   const [canvasOpacity, setCanvasOpacity] = useState(1);
   const [canvasVisible, setCanvasVisible] = useState(true);
@@ -39,7 +38,7 @@ export function Experience() {
         const brewEl = document.getElementById('brew-story');
         const brewRect = brewEl ? brewEl.getBoundingClientRect() : null;
 
-        // Drive Hero + Anatomy purely from the top Hero + Anatomy span (350vh -> 250vh scrollable)
+        // Drive Hero + Anatomy purely from the top Hero + Anatomy span
         const anatomyEndY = brewEl ? Math.max(1, brewEl.offsetTop - vh) : Math.max(1, rect.height - vh);
         const scrollY = Math.max(0, -rect.top);
         const aP = clamp01(scrollY / Math.max(1, anatomyEndY * 0.86));
@@ -47,20 +46,12 @@ export function Experience() {
         // Drive BrewStory entry glide (0 → 1 as #brew-story scrolls up from bottom edge to top edge)
         const bP = brewRect ? clamp01(1 - brewRect.top / Math.max(1, vh)) : 0;
 
-        // Drive unhurried 0 → 100% pour across the pinned 160vh sticky runway inside #brew-story
-        const maxPin = brewRect ? Math.max(1, brewRect.height - vh) : 1;
-        const pP =
-          brewRect && brewRect.top <= 0
-            ? clamp01(-brewRect.top / (maxPin * 0.92))
-            : 0;
-
         progressRef.current = aP;
         anatomyProgressRef.current = aP;
         brewProgressRef.current = bP;
 
         setAnatomyProgress(aP);
         setBrewProgress(bP);
-        setPourProgress(pP);
 
         // Keep settled brewer + full tumbler crisp (opacity: 1) while #brew-story is still visible;
         // the solid z-30 #buy-box slides cleanly over the z-20 <Canvas> as the user scrolls down.
@@ -107,11 +98,7 @@ export function Experience() {
       <Anatomy progress={anatomyProgress} />
 
       {/* Pinned Chapter 02 → 03: Morning Decoction sticky pour stage synced with persistent 3D brewer */}
-      <BrewStory
-        progress={brewProgress}
-        pourProgress={pourProgress}
-        overlayOpacity={canvasOpacity}
-      />
+      <BrewStory progress={brewProgress} overlayOpacity={canvasOpacity} />
     </div>
   );
 }
